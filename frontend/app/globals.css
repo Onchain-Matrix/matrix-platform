@@ -1,0 +1,14 @@
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0b1220;
+  color: #e2e8f0;
+}
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+.card { background: #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+button { background: #38bdf8; color: #0f172a; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+button:hover { opacity: 0.9; }
+input { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; margin-right: 8px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
