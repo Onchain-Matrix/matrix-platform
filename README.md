@@ -1,21 +1,25 @@
-# Onchain Matrix Credit Platform — Full Scaffold
+# Onchain Matrix Credit Platform
 
-Complete educational starter with:
+Production-ready educational scaffold with:
 
-- **ConnectKit + Wagmi** multi-chain frontend
-- **Solana wallet adapter** (Phantom / Solflare)
-- **ERC4626 vault** (`MatrixVault`) for passive lenders
-- **Improved approval flow** in the UI
+- **OpenZeppelin** safety (Ownable, ReentrancyGuard, SafeERC20)
+- **Health-factor checks** on collateral withdrawal
+- **Chainlink oracle adapter**
+- **ERC4626 vault** for passive lenders
+- **Foundry deploy script** + multi-chain address book
+- **ConnectKit + Wagmi** frontend (Ethereum, BNB, Base, Robinhood Chain)
+- **Solana wallet adapter**
 - **Full Foundry test suite**
 
 ## Supported Chains
-| Chain | ID | Notes |
-|-------|----|-------|
-| Ethereum | 1 | Native |
-| BNB Chain | 56 | Native |
-| Base | 8453 | Native |
-| Robinhood Chain (hood) | 4663 | Custom chain definition |
-| Solana | — | Wallet adapter only (lending is EVM) |
+
+| Chain            | ID   | Loan Token (example) | Collateral (example) | Chainlink Feed          |
+|------------------|------|----------------------|----------------------|-------------------------|
+| Ethereum         | 1    | USDC                 | WETH                 | ETH/USD                 |
+| BNB Chain        | 56   | USDC                 | ETH                  | ETH/USD                 |
+| Base             | 8453 | USDC                 | WETH                 | ETH/USD                 |
+| Robinhood Chain  | 4663 | TBD                  | TBD                  | TBD                     |
+| Solana           | —    | Wallet adapter only  | —                    | —                       |
 
 ## Quick Start — Frontend
 
@@ -25,25 +29,32 @@ npm install
 npm run dev
 ```
 
-## Quick Start — Contracts (Foundry)
+## Quick Start — Contracts
 
 ```bash
 cd contracts
-forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts --no-commit
+forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts smartcontractkit/chainlink-brownie-contracts --no-commit
 forge test
 ```
 
-## Key Additions
-- `MatrixVault.sol` — ERC4626 wrapper that supplies into the market
-- Approval checks + Approve button before supply/repay/collateral actions
-- Solana multi-button in the header
-- Foundry tests covering supply/borrow, interest accrual, liquidation, and limit checks
+## Deploy
 
-## Next Steps for Production
-- Replace placeholder token and market addresses
-- Add proper health-factor checks on collateral withdrawal
-- Full OpenZeppelin usage + audit
-- Real oracle (Chainlink) adapters
-- Deploy scripts and multi-chain address book
+1. Set `PRIVATE_KEY` in your environment.
+2. Edit `script/Deploy.s.sol` with the correct token / feed addresses for the target chain.
+3. Run:
 
-Educational scaffold only — not audited.
+```bash
+forge script script/Deploy.s.sol --rpc-url $RPC_URL --broadcast --verify
+```
+
+After deployment, update the `market` and `vault` fields in `frontend/config/addresses.ts`.
+
+## Key Improvements
+
+- Collateral withdrawal now enforces a health-factor check
+- ChainlinkOracle scales feeds to 1e18
+- Ownable + ReentrancyGuard + SafeERC20
+- Multi-chain address book with real token and feed addresses
+- Deploy script for IRM + Oracle + Market + Vault
+
+**Not audited.** For educational and development use only.
