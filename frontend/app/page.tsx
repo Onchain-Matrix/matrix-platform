@@ -1,22 +1,26 @@
 "use client";
 
+import { useState } from "react";
 import { ConnectKitButton } from "connectkit";
 import { useAccount, useChainId } from "wagmi";
-import Markets from "../components/Markets";
-import Position from "../components/Position";
-import Actions from "../components/Actions";
+import MarketsView from "../components/MarketsView";
+import VaultsView from "../components/VaultsView";
+import P2PView from "../components/P2PView";
 
-const CHAIN_NAMES: Record<number, string> = {
+type Section = "earn" | "borrow" | "p2p";
+
+const CHAINS: Record<number, string> = {
   1: "Ethereum",
   56: "BNB Chain",
   8453: "Base",
-  4663: "Robinhood Chain",
+  4663: "Robinhood",
 };
 
 export default function Home() {
   const { isConnected } = useAccount();
   const chainId = useChainId();
-  const chainName = CHAIN_NAMES[chainId] || `Chain ${chainId}`;
+  const chainName = CHAINS[chainId] || `Chain ${chainId}`;
+  const [section, setSection] = useState<Section>("earn");
 
   return (
     <div className="app">
@@ -25,34 +29,28 @@ export default function Home() {
           <div className="logo">M</div>
           <div>
             <h1>Onchain Matrix</h1>
-            <p>Isolated Credit Markets · {chainName}</p>
+            <p>{isConnected ? chainName : "Connect wallet"}</p>
           </div>
         </div>
-        <div className="connect-wrap">
-          <ConnectKitButton />
-        </div>
+
+        <nav className="nav">
+          <button className={section === "earn" ? "nav-btn active" : "nav-btn"} onClick={() => setSection("earn")}>
+            Earn
+          </button>
+          <button className={section === "borrow" ? "nav-btn active" : "nav-btn"} onClick={() => setSection("borrow")}>
+            Borrow
+          </button>
+          <button className={section === "p2p" ? "nav-btn active" : "nav-btn"} onClick={() => setSection("p2p")}>
+            P2P
+          </button>
+        </nav>
+
+        <ConnectKitButton />
       </header>
 
-      {!isConnected ? (
-        <div className="hero">
-          <h2>Efficient Isolated Lending</h2>
-          <p>
-            Supply assets, borrow against collateral, and manage positions across isolated markets. Built for capital efficiency.
-          </p>
-          <ConnectKitButton />
-          <p style={{ marginTop: 20, fontSize: "0.85rem" }}>
-            Ethereum · BNB Chain · Base · Robinhood Chain
-          </p>
-        </div>
-      ) : (
-        <>
-          <Markets />
-          <div className="grid-2">
-            <Position />
-            <Actions />
-          </div>
-        </>
-      )}
+      {section === "earn" && <VaultsView isConnected={isConnected} />}
+      {section === "borrow" && <MarketsView isConnected={isConnected} />}
+      {section === "p2p" && <P2PView isConnected={isConnected} />}
     </div>
   );
 }
