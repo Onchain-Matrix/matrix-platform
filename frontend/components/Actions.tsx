@@ -13,7 +13,7 @@ const ERC20_ABI = [
 export default function Actions() {
   const [amount, setAmount] = useState("100");
   const [token, setToken] = useState<"loan" | "collateral">("loan");
-  const { address } = useAccount();
+  const { address, chain } = useAccount();
   const chainId = useChainId();
   const market = MARKET_ADDRESSES[chainId] || "0x0000000000000000000000000000000000000000";
   const { writeContract, isPending } = useWriteContract();
@@ -33,19 +33,19 @@ export default function Actions() {
   const needsApproval = allowance !== undefined && allowance < parseUnits(amount || "0", 18);
 
   const approve = () => {
-    if (!address) return;
+    if (!address || !chain) return;
     writeContract({
       address: tokenAddr,
       abi: ERC20_ABI,
       functionName: "approve",
       args: [spender, parseUnits(amount || "0", 18) * 2n],
       account: address,
-      chainId,
+      chain,
     });
   };
 
   const act = (fn: "supply" | "borrow" | "repay" | "supplyCollateral") => {
-    if (!address) return;
+    if (!address || !chain) return;
     const value = parseUnits(amount || "0", 18);
     writeContract({
       address: market,
@@ -53,7 +53,7 @@ export default function Actions() {
       functionName: fn,
       args: [value],
       account: address,
-      chainId,
+      chain,
     });
   };
 
