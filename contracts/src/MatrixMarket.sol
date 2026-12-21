@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-interface IERC20 {
-    function transfer(address to, uint256 amount) external returns (bool);
-    function transferFrom(address from, address to, uint256 amount) external returns (bool);
-    function balanceOf(address account) external view returns (uint256);
-    function approve(address spender, uint256 amount) external returns (bool);
-}
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 interface IOracle {
     function price() external view returns (uint256);
@@ -16,10 +14,16 @@ interface IIRM {
     function borrowRate(uint256 utilization) external view returns (uint256);
 }
 
-contract MatrixMarket {
+/**
+ * @title MatrixMarket
+ * @notice Isolated lending market with health-factor checks, OpenZeppelin safety, and Chainlink-compatible oracle.
+ */
+contract MatrixMarket is Ownable, ReentrancyGuard {
+    using SafeERC20 for IERC20;
+
     IERC20 public immutable loanToken;
     IERC20 public immutable collateralToken;
-    IOracle public immutable oracle;
+    IOracle public oracle;
     IIRM public immutable irm;
     uint256 public immutable lltv;
 
@@ -40,13 +44,26 @@ contract MatrixMarket {
     event SupplyCollateral(address indexed user, uint256 amount);
     event WithdrawCollateral(address indexed user, uint256 amount);
     event Liquidate(address indexed liquidator, address indexed borrower, uint256 repaidAssets, uint256 seizedCollateral);
+    event OracleUpdated(address indexed newOracle);
 
-    constructor(address _loan, address _collateral, address _oracle, address _irm, uint256 _lltv) {
+    constructor(
+        address _loan,
+        address _collateral,
+        address _oracle,
+        address _irm,
+        uint256 _lltv,
+        address _owner
+    ) Ownable(_owner) {
         loanToken = IERC20(_loan);
         collateralToken = IERC20(_collateral);
         oracle = IOracle(_oracle);
         irm = IIRM(_irm);
         lltv = _lltv;
+    }
+
+    function setOracle(address _oracle) external onlyOwner {
+        oracle = IOracle(_oracle);
+        emit OracleUpdated(_oracle);
     }
 
     function accrueInterest() public {
@@ -63,78 +80,88 @@ contract MatrixMarket {
         lastAccrual = block.timestamp;
     }
 
-    function supply(uint256 assets) external {
+    function supply(uint256 assets) external nonReentrant {
         accrueInterest();
         require(assets > 0, "zero assets");
         uint256 shares = totalSupplyShares == 0 ? assets : (assets * totalSupplyShares) / totalSupplyAssets;
         supplyShares[msg.sender] += shares;
         totalSupplyShares += shares;
         totalSupplyAssets += assets;
-        require(loanToken.transferFrom(msg.sender, address(this), assets), "transfer failed");
+        loanToken.safeTransferFrom(msg.sender, address(this), assets);
         emit Supply(msg.sender, assets, shares);
     }
 
-    function withdraw(uint256 assets) external {
+    function withdraw(uint256 assets) external nonReentrant {
         accrueInterest();
         uint256 shares = (assets * totalSupplyShares) / totalSupplyAssets;
         require(supplyShares[msg.sender] >= shares, "insufficient shares");
         supplyShares[msg.sender] -= shares;
         totalSupplyShares -= shares;
         totalSupplyAssets -= assets;
-        require(loanToken.transfer(msg.sender, assets), "transfer failed");
+        loanToken.safeTransfer(msg.sender, assets);
         emit Withdraw(msg.sender, assets, shares);
     }
 
-    function supplyCollateral(uint256 amount) external {
+    function supplyCollateral(uint256 amount) external nonReentrant {
         require(amount > 0, "zero");
         collateralBalance[msg.sender] += amount;
-        require(collateralToken.transferFrom(msg.sender, address(this), amount), "transfer failed");
+        collateralToken.safeTransferFrom(msg.sender, address(this), amount);
         emit SupplyCollateral(msg.sender, amount);
     }
 
-    function withdrawCollateral(uint256 amount) external {
+    function withdrawCollateral(uint256 amount) external nonReentrant {
         require(collateralBalance[msg.sender] >= amount, "insufficient collateral");
         collateralBalance[msg.sender] -= amount;
-        require(collateralToken.transfer(msg.sender, amount), "transfer failed");
+
+        uint256 debt = userBorrowAssets(msg.sender);
+        if (debt > 0) {
+            uint256 price = oracle.price();
+            uint256 remainingCollatValue = (collateralBalance[msg.sender] * price) / 1e18;
+            uint256 maxBorrow = (remainingCollatValue * lltv) / 1e18;
+            require(debt <= maxBorrow, "unhealthy after withdraw");
+        }
+
+        collateralToken.safeTransfer(msg.sender, amount);
         emit WithdrawCollateral(msg.sender, amount);
     }
 
-    function borrow(uint256 assets) external {
+    function borrow(uint256 assets) external nonReentrant {
         accrueInterest();
         require(assets > 0 && assets <= totalSupplyAssets - totalBorrowAssets, "insufficient liquidity");
+
         uint256 price = oracle.price();
         uint256 collatValue = (collateralBalance[msg.sender] * price) / 1e18;
         uint256 maxBorrow = (collatValue * lltv) / 1e18;
-        uint256 currentDebt = totalBorrowShares == 0 ? 0 : (borrowShares[msg.sender] * totalBorrowAssets) / totalBorrowShares;
+        uint256 currentDebt = userBorrowAssets(msg.sender);
         require(currentDebt + assets <= maxBorrow, "exceeds max borrow");
 
         uint256 shares = totalBorrowShares == 0 ? assets : (assets * totalBorrowShares) / totalBorrowAssets;
         borrowShares[msg.sender] += shares;
         totalBorrowShares += shares;
         totalBorrowAssets += assets;
-        require(loanToken.transfer(msg.sender, assets), "transfer failed");
+        loanToken.safeTransfer(msg.sender, assets);
         emit Borrow(msg.sender, assets, shares);
     }
 
-    function repay(uint256 assets) external {
+    function repay(uint256 assets) external nonReentrant {
         accrueInterest();
         uint256 shares = (assets * totalBorrowShares) / totalBorrowAssets;
         require(borrowShares[msg.sender] >= shares, "over-repay");
         borrowShares[msg.sender] -= shares;
         totalBorrowShares -= shares;
         totalBorrowAssets -= assets;
-        require(loanToken.transferFrom(msg.sender, address(this), assets), "transfer failed");
+        loanToken.safeTransferFrom(msg.sender, address(this), assets);
         emit Repay(msg.sender, assets, shares);
     }
 
-    function liquidate(address borrower, uint256 repayAssets) external {
+    function liquidate(address borrower, uint256 repayAssets) external nonReentrant {
         accrueInterest();
         uint256 price = oracle.price();
-        uint256 debt = (borrowShares[borrower] * totalBorrowAssets) / totalBorrowShares;
+        uint256 debt = userBorrowAssets(borrower);
         uint256 collatValue = (collateralBalance[borrower] * price) / 1e18;
         require(debt > (collatValue * lltv) / 1e18, "position healthy");
 
-        uint256 seized = (repayAssets * 1e18 * 105) / (price * 100); // 5% bonus
+        uint256 seized = (repayAssets * 1e18 * 105) / (price * 100);
         require(seized <= collateralBalance[borrower], "not enough collateral");
 
         uint256 shares = (repayAssets * totalBorrowShares) / totalBorrowAssets;
@@ -143,8 +170,8 @@ contract MatrixMarket {
         totalBorrowAssets -= repayAssets;
         collateralBalance[borrower] -= seized;
 
-        require(loanToken.transferFrom(msg.sender, address(this), repayAssets), "repay failed");
-        require(collateralToken.transfer(msg.sender, seized), "seize failed");
+        loanToken.safeTransferFrom(msg.sender, address(this), repayAssets);
+        collateralToken.safeTransfer(msg.sender, seized);
         emit Liquidate(msg.sender, borrower, repayAssets, seized);
     }
 
@@ -152,11 +179,19 @@ contract MatrixMarket {
         return totalSupplyAssets == 0 ? 0 : (totalBorrowAssets * 1e18) / totalSupplyAssets;
     }
 
-    function userSupplyAssets(address user) external view returns (uint256) {
+    function userSupplyAssets(address user) public view returns (uint256) {
         return totalSupplyShares == 0 ? 0 : (supplyShares[user] * totalSupplyAssets) / totalSupplyShares;
     }
 
-    function userBorrowAssets(address user) external view returns (uint256) {
+    function userBorrowAssets(address user) public view returns (uint256) {
         return totalBorrowShares == 0 ? 0 : (borrowShares[user] * totalBorrowAssets) / totalBorrowShares;
+    }
+
+    function healthFactor(address user) external view returns (uint256) {
+        uint256 debt = userBorrowAssets(user);
+        if (debt == 0) return type(uint256).max;
+        uint256 price = oracle.price();
+        uint256 collatValue = (collateralBalance[user] * price) / 1e18;
+        return (collatValue * lltv) / debt;
     }
 }
