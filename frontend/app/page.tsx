@@ -5,7 +5,6 @@ import { useAccount, useChainId } from "wagmi";
 import Markets from "../components/Markets";
 import Position from "../components/Position";
 import Actions from "../components/Actions";
-import { SolanaWallet } from "../components/SolanaWallet";
 
 export default function Home() {
   const { isConnected } = useAccount();
@@ -19,14 +18,13 @@ export default function Home() {
           <p style={{ margin: "4px 0 0", color: "#94a3b8" }}>Hybrid Credit Platform · Chain {chainId}</p>
         </div>
         <ConnectKitButton />
-        <SolanaWallet />
       </div>
 
       {!isConnected ? (
         <div className="card">
           <p>Connect your wallet to interact with isolated lending markets.</p>
           <p style={{ fontSize: "0.9em", color: "#94a3b8" }}>
-            Supported: Ethereum, BNB Chain, Base, Robinhood Chain (4663), and Solana (via adapter).
+            Supported: Ethereum, BNB Chain, Base, and Robinhood Chain (4663).
           </p>
         </div>
       ) : (
