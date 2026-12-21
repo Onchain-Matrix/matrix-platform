@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useWriteContract, useReadContract, useChainId, useAccount } from "wagmi";
-import { MATRIX_MARKET_ABI, MARKET_ADDRESSES } from "../config/contracts";
+import { MATRIX_MARKET_ABI, MARKET_ADDRESSES, LOAN_TOKENS, COLLATERAL_TOKENS } from "../config/contracts";
 import { parseUnits } from "viem";
 
 const ERC20_ABI = [
@@ -18,8 +18,8 @@ export default function Actions() {
   const market = MARKET_ADDRESSES[chainId] || "0x0000000000000000000000000000000000000000";
   const { writeContract, isPending } = useWriteContract();
 
-  const loanToken = "0x0000000000000000000000000000000000000001" as `0x${string}`;
-  const collatToken = "0x0000000000000000000000000000000000000002" as `0x${string}`;
+  const loanToken = LOAN_TOKENS[chainId] || "0x0000000000000000000000000000000000000000";
+  const collatToken = COLLATERAL_TOKENS[chainId] || "0x0000000000000000000000000000000000000000";
   const spender = market;
   const tokenAddr = token === "loan" ? loanToken : collatToken;
 
@@ -33,21 +33,27 @@ export default function Actions() {
   const needsApproval = allowance !== undefined && allowance < parseUnits(amount || "0", 18);
 
   const approve = () => {
+    if (!address) return;
     writeContract({
       address: tokenAddr,
       abi: ERC20_ABI,
       functionName: "approve",
       args: [spender, parseUnits(amount || "0", 18) * 2n],
+      account: address,
+      chainId,
     });
   };
 
   const act = (fn: "supply" | "borrow" | "repay" | "supplyCollateral") => {
+    if (!address) return;
     const value = parseUnits(amount || "0", 18);
     writeContract({
       address: market,
       abi: MATRIX_MARKET_ABI,
       functionName: fn,
       args: [value],
+      account: address,
+      chainId,
     });
   };
 
