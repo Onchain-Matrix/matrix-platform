@@ -11,8 +11,8 @@ const ERC20_ABI = [
 ] as const;
 
 export default function Actions() {
-  const [amount, setAmount] = useState("100");
-  const [token, setToken] = useState<"loan" | "collateral">("loan");
+  const [amount, setAmount] = useState("");
+  const [action, setAction] = useState<"supply" | "borrow" | "repay" | "supplyCollateral">("supply");
   const { address, chain } = useAccount();
   const chainId = useChainId();
   const market = MARKET_ADDRESSES[chainId] || "0x0000000000000000000000000000000000000000";
@@ -20,64 +20,83 @@ export default function Actions() {
 
   const loanToken = LOAN_TOKENS[chainId] || "0x0000000000000000000000000000000000000000";
   const collatToken = COLLATERAL_TOKENS[chainId] || "0x0000000000000000000000000000000000000000";
-  const spender = market;
-  const tokenAddr = token === "loan" ? loanToken : collatToken;
+  const isCollateralAction = action === "supplyCollateral";
+  const tokenAddr = isCollateralAction ? collatToken : loanToken;
 
   const { data: allowance } = useReadContract({
     address: tokenAddr,
     abi: ERC20_ABI,
     functionName: "allowance",
-    args: address && spender ? [address, spender] : undefined,
+    args: address && market ? [address, market] : undefined,
   });
 
-  const needsApproval = allowance !== undefined && allowance < parseUnits(amount || "0", 18);
+  const parsedAmount = parseUnits(amount || "0", 18);
+  const needsApproval = action !== "borrow" && allowance !== undefined && allowance < parsedAmount;
 
-  const approve = () => {
-    if (!address || !chain) return;
-    writeContract({
-      address: tokenAddr,
-      abi: ERC20_ABI,
-      functionName: "approve",
-      args: [spender, parseUnits(amount || "0", 18) * BigInt(2)],
-      account: address,
-      chain,
-    });
-  };
+  const execute = () => {
+    if (!address || !chain || !amount) return;
+    const value = parseUnits(amount, 18);
 
-  const act = (fn: "supply" | "borrow" | "repay" | "supplyCollateral") => {
-    if (!address || !chain) return;
-    const value = parseUnits(amount || "0", 18);
+    if (needsApproval) {
+      writeContract({
+        address: tokenAddr,
+        abi: ERC20_ABI,
+        functionName: "approve",
+        args: [market, value * BigInt(2)],
+        account: address,
+        chain,
+      });
+      return;
+    }
+
     writeContract({
       address: market,
       abi: MATRIX_MARKET_ABI,
-      functionName: fn,
+      functionName: action,
       args: [value],
       account: address,
       chain,
     });
   };
 
+  const actions = [
+    { id: "supply" as const, label: "Supply" },
+    { id: "borrow" as const, label: "Borrow" },
+    { id: "repay" as const, label: "Repay" },
+    { id: "supplyCollateral" as const, label: "Add Collateral" },
+  ];
+
   return (
     <div className="card">
-      <h3>Actions</h3>
-      <div style={{ marginBottom: 12 }}>
-        <label>
-          <input type="radio" checked={token === "loan"} onChange={() => setToken("loan")} /> Loan Token
-        </label>
-        <label style={{ marginLeft: 12 }}>
-          <input type="radio" checked={token === "collateral"} onChange={() => setToken("collateral")} /> Collateral
-        </label>
+      <h3>Manage Position</h3>
+
+      <div className="action-row">
+        {actions.map((a) => (
+          <button
+            key={a.id}
+            className={action === a.id ? "active" : ""}
+            onClick={() => setAction(a.id)}
+          >
+            {a.label}
+          </button>
+        ))}
       </div>
-      <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount" />
-      <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {needsApproval && <button disabled={isPending} onClick={approve}>Approve</button>}
-        <button disabled={isPending || needsApproval} onClick={() => act("supply")}>Supply</button>
-        <button disabled={isPending || needsApproval} onClick={() => act("supplyCollateral")}>Add Collateral</button>
-        <button disabled={isPending} onClick={() => act("borrow")}>Borrow</button>
-        <button disabled={isPending || needsApproval} onClick={() => act("repay")}>Repay</button>
+
+      <div className="input-group">
+        <input
+          type="number"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          placeholder="0.00"
+        />
       </div>
-      {needsApproval && <p style={{ color: "#fbbf24", fontSize: "0.85em" }}>Approval required before this action.</p>}
-      {isPending && <p style={{ color: "#38bdf8" }}>Transaction pending…</p>}
+
+      <button className="btn-primary" disabled={isPending || !amount} onClick={execute}>
+        {isPending ? "Pending…" : needsApproval ? "Approve" : action === "supply" ? "Supply" : action === "borrow" ? "Borrow" : action === "repay" ? "Repay" : "Add Collateral"}
+      </button>
+
+      {needsApproval && !isPending && <p className="warning">Approval required before this action.</p>}
+      {isPending && <p className="pending">Transaction pending…</p>}
     </div>
   );
 }

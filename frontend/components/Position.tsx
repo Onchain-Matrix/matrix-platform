@@ -28,12 +28,26 @@ export default function Position() {
     args: address ? [address] : undefined,
   });
 
+  const fmt = (v: bigint | undefined) =>
+    v ? Number(formatUnits(v, 18)).toLocaleString(undefined, { maximumFractionDigits: 4 }) : "0";
+
   return (
     <div className="card">
       <h3>Your Position</h3>
-      <p>Supplied: {supply ? formatUnits(supply, 18) : "0"}</p>
-      <p>Borrowed: {borrow ? formatUnits(borrow, 18) : "0"}</p>
-      <p>Collateral: {collat ? formatUnits(collat, 18) : "0"}</p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <span style={{ color: "#8b9bb4" }}>Supplied</span>
+          <span style={{ fontWeight: 600 }}>{fmt(supply)}</span>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <span style={{ color: "#8b9bb4" }}>Borrowed</span>
+          <span style={{ fontWeight: 600 }}>{fmt(borrow)}</span>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <span style={{ color: "#8b9bb4" }}>Collateral</span>
+          <span style={{ fontWeight: 600 }}>{fmt(collat)}</span>
+        </div>
+      </div>
     </div>
   );
 }

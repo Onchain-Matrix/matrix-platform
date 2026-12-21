@@ -24,13 +24,24 @@ export default function Markets() {
     functionName: "totalBorrowAssets",
   });
 
+  const utilPct = util ? (Number(util) / 1e16).toFixed(2) : "—";
+  const supplyStr = supply ? Number(formatUnits(supply, 18)).toLocaleString(undefined, { maximumFractionDigits: 2 }) : "—";
+  const borrowStr = borrow ? Number(formatUnits(borrow, 18)).toLocaleString(undefined, { maximumFractionDigits: 2 }) : "—";
+
   return (
-    <div className="card">
-      <h3>Market Overview</h3>
-      <p>Utilization: {util ? (Number(util) / 1e16).toFixed(2) + "%" : "—"}</p>
-      <p>Total Supply: {supply ? formatUnits(supply, 18) : "—"}</p>
-      <p>Total Borrow: {borrow ? formatUnits(borrow, 18) : "—"}</p>
-      <p style={{ fontSize: "0.85em", color: "#94a3b8" }}>Market: {market}</p>
+    <div className="stats">
+      <div className="stat">
+        <div className="stat-label">Utilization</div>
+        <div className="stat-value positive">{utilPct}%</div>
+      </div>
+      <div className="stat">
+        <div className="stat-label">Total Supply</div>
+        <div className="stat-value">{supplyStr}</div>
+      </div>
+      <div className="stat">
+        <div className="stat-label">Total Borrow</div>
+        <div className="stat-value">{borrowStr}</div>
+      </div>
     </div>
   );
 }

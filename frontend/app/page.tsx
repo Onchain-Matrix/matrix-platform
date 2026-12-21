@@ -6,31 +6,48 @@ import Markets from "../components/Markets";
 import Position from "../components/Position";
 import Actions from "../components/Actions";
 
+const CHAIN_NAMES: Record<number, string> = {
+  1: "Ethereum",
+  56: "BNB Chain",
+  8453: "Base",
+  4663: "Robinhood Chain",
+};
+
 export default function Home() {
   const { isConnected } = useAccount();
   const chainId = useChainId();
+  const chainName = CHAIN_NAMES[chainId] || `Chain ${chainId}`;
 
   return (
-    <div className="container">
-      <div className="header">
-        <div>
-          <h1 style={{ margin: 0 }}>Onchain Matrix</h1>
-          <p style={{ margin: "4px 0 0", color: "#94a3b8" }}>Hybrid Credit Platform · Chain {chainId}</p>
+    <div className="app">
+      <header className="header">
+        <div className="brand">
+          <div className="logo">M</div>
+          <div>
+            <h1>Onchain Matrix</h1>
+            <p>Isolated Credit Markets · {chainName}</p>
+          </div>
         </div>
-        <ConnectKitButton />
-      </div>
+        <div className="connect-wrap">
+          <ConnectKitButton />
+        </div>
+      </header>
 
       {!isConnected ? (
-        <div className="card">
-          <p>Connect your wallet to interact with isolated lending markets.</p>
-          <p style={{ fontSize: "0.9em", color: "#94a3b8" }}>
-            Supported: Ethereum, BNB Chain, Base, and Robinhood Chain (4663).
+        <div className="hero">
+          <h2>Efficient Isolated Lending</h2>
+          <p>
+            Supply assets, borrow against collateral, and manage positions across isolated markets. Built for capital efficiency.
+          </p>
+          <ConnectKitButton />
+          <p style={{ marginTop: 20, fontSize: "0.85rem" }}>
+            Ethereum · BNB Chain · Base · Robinhood Chain
           </p>
         </div>
       ) : (
         <>
           <Markets />
-          <div className="grid">
+          <div className="grid-2">
             <Position />
             <Actions />
           </div>
