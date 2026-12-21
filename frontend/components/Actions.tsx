@@ -38,7 +38,7 @@ export default function Actions() {
       address: tokenAddr,
       abi: ERC20_ABI,
       functionName: "approve",
-      args: [spender, parseUnits(amount || "0", 18) * 2n],
+      args: [spender, parseUnits(amount || "0", 18) * BigInt(2)],
       account: address,
       chain,
     });
