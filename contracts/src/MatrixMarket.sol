@@ -53,7 +53,8 @@ contract MatrixMarket is Ownable, ReentrancyGuard {
 
     function _accrueInterest() internal {
         if (block.timestamp == lastUpdate || totalSupplyAssets == 0) return;
-        uint256 rate = IIRM(irm).getBorrowRate(totalSupplyAssets, totalBorrowAssets);
+        uint256 util = (totalBorrowAssets * 1e18) / totalSupplyAssets;
+        uint256 rate = IIRM(irm).borrowRate(util);
         uint256 interest = (totalBorrowAssets * rate * (block.timestamp - lastUpdate)) / 1e18;
         totalBorrowAssets += interest;
         totalSupplyAssets += interest;
