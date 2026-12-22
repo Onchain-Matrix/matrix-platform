@@ -1,0 +1,93 @@
+"use client";
+
+import { useState } from "react";
+import { useAccount, useWriteContract, useReadContract } from "wagmi";
+import { parseUnits } from "viem";
+
+const ERC20_ABI = [
+  { name: "allowance", type: "function", stateMutability: "view", inputs: [{name:"owner",type:"address"},{name:"spender",type:"address"}], outputs: [{type:"uint256"}] },
+  { name: "approve", type: "function", stateMutability: "nonpayable", inputs: [{name:"spender",type:"address"},{name:"amount",type:"uint256"}], outputs: [{type:"bool"}] },
+] as const;
+
+const VAULT_ABI = [
+  { name: "deposit", type: "function", stateMutability: "nonpayable", inputs: [{name:"assets",type:"uint256"},{name:"receiver",type:"address"}], outputs: [{type:"uint256"}] },
+] as const;
+
+type Props = {
+  vault: { name: string; asset: string; address: `0x${string}` };
+  onClose: () => void;
+};
+
+export default function DepositModal({ vault, onClose }: Props) {
+  const [amount, setAmount] = useState("");
+  const { address, chain, isConnected } = useAccount();
+  const { writeContract, isPending } = useWriteContract();
+
+  const { data: allowance } = useReadContract({
+    address: vault.address,
+    abi: ERC20_ABI,
+    functionName: "allowance",
+    args: address ? [address, vault.address] : undefined,
+  });
+
+  const parsed = parseUnits(amount || "0", 18);
+  const needsApproval = allowance !== undefined && allowance < parsed;
+
+  const approve = () => {
+    if (!address || !chain) return;
+    writeContract({
+      address: vault.address,
+      abi: ERC20_ABI,
+      functionName: "approve",
+      args: [vault.address, parsed * BigInt(2)],
+      account: address,
+      chain,
+    });
+  };
+
+  const deposit = () => {
+    if (!address || !chain || !amount) return;
+    writeContract({
+      address: vault.address,
+      abi: VAULT_ABI,
+      functionName: "deposit",
+      args: [parsed, address],
+      account: address,
+      chain,
+    });
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h3>Deposit into {vault.name}</h3>
+          <button className="modal-close" onClick={onClose}>×</button>
+        </div>
+        <div className="modal-body">
+          <label>Amount ({vault.asset})</label>
+          <input
+            type="number"
+            placeholder="0.00"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            disabled={!isConnected}
+          />
+          <div className="modal-actions">
+            {!isConnected ? (
+              <p className="empty-note">Connect wallet to deposit</p>
+            ) : needsApproval ? (
+              <button className="btn-launch" onClick={approve} disabled={isPending || !amount}>
+                {isPending ? "Approving..." : "Approve"}
+              </button>
+            ) : (
+              <button className="btn-launch" onClick={deposit} disabled={isPending || !amount}>
+                {isPending ? "Depositing..." : "Deposit"}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
