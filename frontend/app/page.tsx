@@ -38,7 +38,7 @@ export default function Home() {
             Earn
           </button>
           <button className={section === "borrow" ? "nav-btn active" : "nav-btn"} onClick={() => setSection("borrow")}>
-            Borrow
+            Lend & Borrow
           </button>
           <button className={section === "p2p" ? "nav-btn active" : "nav-btn"} onClick={() => setSection("p2p")}>
             P2P
