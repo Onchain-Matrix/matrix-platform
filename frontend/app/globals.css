@@ -46,20 +46,11 @@ a { color: inherit; text-decoration: none; }
   padding: 120px 24px 80px;
   max-width: 100%;
   margin: 0 auto;
-  background-image: url('/hero-bg.png');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background: #030612;
+  background-image: radial-gradient(ellipse at 20% 10%, rgba(165,65,237,0.15), transparent 50%),
+                    radial-gradient(ellipse at 80% 90%, rgba(32,206,218,0.12), transparent 50%);
   position: relative;
 }
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(7,11,20,0.35);
-  pointer-events: none;
-}
-.hero > * { position: relative; z-index: 1; }
 .hero h1 {
   font-size: 3.2rem;
   font-weight: 700;
@@ -161,13 +152,22 @@ a { color: inherit; text-decoration: none; }
 
 .footer {
   border-top: 1px solid rgba(255,255,255,0.06);
-  padding: 36px 24px;
+  padding: 40px 24px;
   text-align: center;
   color: #64748b;
   font-size: 0.85rem;
+  background: #070A15;
 }
+.footer-links { margin-bottom: 16px; }
 .footer a { color: #94a3b8; margin: 0 14px; }
 .footer a:hover { color: white; }
+.footer-disclaimer {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #475569;
+}
 
 .app { max-width: 1120px; margin: 0 auto; padding: 0 24px 60px; }
 
