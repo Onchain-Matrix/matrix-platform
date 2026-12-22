@@ -43,10 +43,23 @@ a { color: inherit; text-decoration: none; }
 
 .hero {
   text-align: center;
-  padding: 90px 24px 50px;
-  max-width: 860px;
+  padding: 120px 24px 80px;
+  max-width: 100%;
   margin: 0 auto;
+  background-image: url('/hero-bg.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
 }
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(7,11,20,0.35);
+  pointer-events: none;
+}
+.hero > * { position: relative; z-index: 1; }
 .hero h1 {
   font-size: 3.2rem;
   font-weight: 700;
@@ -161,7 +174,7 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 768px) {
   .nav { padding: 14px 16px; }
   .nav-links { display: none; }
-  .hero { padding: 60px 16px 40px; }
+  .hero { padding: 80px 16px 60px; }
   .hero h1 { font-size: 2.1rem; }
   .products { grid-template-columns: 1fr; }
   .table-header, .table-row { grid-template-columns: 1.6fr 1fr 1.2fr; }
