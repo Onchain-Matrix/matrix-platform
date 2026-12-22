@@ -1,15 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { useChainId } from "wagmi";
 import VaultModal from "./VaultModal";
-
-const VAULTS = [
-  { name: "Matrix USDC", asset: "USDC", address: "0x0000000000000000000000000000000000000001" as `0x${string}` },
-  { name: "Matrix USDT", asset: "USDT", address: "0x0000000000000000000000000000000000000002" as `0x${string}` },
-];
+import { ADDRESS_BOOK } from "../config/addresses";
 
 export default function VaultsView({ isConnected }: { isConnected: boolean }) {
-  const [selected, setSelected] = useState<{ vault: typeof VAULTS[0]; mode: "deposit" | "redeem" } | null>(null);
+  const chainId = useChainId();
+  const addrs = ADDRESS_BOOK[chainId];
+  const [selected, setSelected] = useState<{ name: string; asset: string; address: `0x${string}`; mode: "deposit" | "redeem" } | null>(null);
+
+  const vaults = addrs
+    ? [
+        { name: "Matrix USDC", asset: "USDC", address: addrs.loanToken },
+        { name: "Matrix USDT", asset: "USDT", address: addrs.loanToken },
+      ]
+    : [];
 
   return (
     <div>
@@ -18,35 +24,39 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
         <p>Deposit an approved stablecoin and receive ERC-4626 vault shares. The vault allocates across approved lending and RWA strategies.</p>
       </div>
 
-      <div className="table">
-        <div className="table-header">
-          <span>Vault</span>
-          <span>Asset</span>
-          <span>Deposits</span>
-          <span>NAV</span>
-          <span></span>
-        </div>
-        {VAULTS.map((v) => (
-          <div className="table-row" key={v.name}>
-            <div>
-              <div className="vault-name">{v.name}</div>
-              <div className="vault-sub">Stablecoin + RWA vault</div>
-            </div>
-            <span>{v.asset}</span>
-            <span>—</span>
-            <div>
-              <div className="nav-val">{v.asset === "USDC" ? "$1.0872" : "$1.0635"}</div>
-              <div className="nav-change">{v.asset === "USDC" ? "+2.41%" : "+1.98%"}</div>
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button className="btn-sm" onClick={() => setSelected({ vault: v, mode: "deposit" })} disabled={!isConnected}>Deposit</button>
-              <button className="btn-sm" onClick={() => setSelected({ vault: v, mode: "redeem" })} disabled={!isConnected}>Redeem</button>
-            </div>
+      {vaults.length === 0 ? (
+        <p className="empty-note">Switch to Ethereum, BNB Chain, or Base to see vaults.</p>
+      ) : (
+        <div className="table">
+          <div className="table-header">
+            <span>Vault</span>
+            <span>Asset</span>
+            <span>Deposits</span>
+            <span>NAV</span>
+            <span></span>
           </div>
-        ))}
-      </div>
+          {vaults.map((v) => (
+            <div className="table-row" key={v.name}>
+              <div>
+                <div className="vault-name">{v.name}</div>
+                <div className="vault-sub">{addrs?.name} · Stablecoin + RWA</div>
+              </div>
+              <span>{v.asset}</span>
+              <span>—</span>
+              <div>
+                <div className="nav-val">—</div>
+                <div className="nav-change">—</div>
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button className="btn-sm" onClick={() => setSelected({ ...v, mode: "deposit" })} disabled={!isConnected}>Deposit</button>
+                <button className="btn-sm" onClick={() => setSelected({ ...v, mode: "redeem" })} disabled={!isConnected}>Redeem</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
-      {!isConnected && (
+      {!isConnected && vaults.length > 0 && (
         <p className="empty-note">Connect your wallet to deposit or redeem.</p>
       )}
 
@@ -55,7 +65,7 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
       </p>
 
       {selected && (
-        <VaultModal vault={selected.vault} mode={selected.mode} onClose={() => setSelected(null)} />
+        <VaultModal vault={selected} mode={selected.mode} onClose={() => setSelected(null)} />
       )}
     </div>
   );
