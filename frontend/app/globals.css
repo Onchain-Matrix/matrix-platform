@@ -171,6 +171,29 @@ a { color: inherit; text-decoration: none; }
 
 .app { max-width: 1120px; margin: 0 auto; padding: 0 24px 60px; }
 
+.section-header { margin-bottom: 24px; }
+.section-header h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
+.section-header p { color: #94a3b8; font-size: 0.95rem; line-height: 1.5; max-width: 640px; }
+
+.empty-note { color: #94a3b8; margin-top: 16px; font-size: 0.9rem; }
+.disclaimer { font-size: 0.78rem; color: #64748b; margin-top: 20px; line-height: 1.5; max-width: 640px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+.card { background: #0f172a; border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 20px; }
+.card h3 { margin: 0 0 12px; font-size: 1.05rem; }
+.form { display: flex; flex-direction: column; gap: 8px; }
+.form label { font-size: 0.8rem; color: #94a3b8; }
+.form input, .form select {
+  background: #070b14;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: white;
+  font-size: 0.95rem;
+}
+.form input:disabled, .form select:disabled { opacity: 0.5; }
+.btn-sm:disabled { opacity: 0.5; cursor: not-allowed; }
+
 @media (max-width: 768px) {
   .nav { padding: 14px 16px; }
   .nav-links { display: none; }
@@ -178,4 +201,5 @@ a { color: inherit; text-decoration: none; }
   .hero h1 { font-size: 2.1rem; }
   .products { grid-template-columns: 1fr; }
   .table-header, .table-row { grid-template-columns: 1.6fr 1fr 1.2fr; }
+  .grid-2 { grid-template-columns: 1fr; }
 }
