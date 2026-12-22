@@ -51,7 +51,7 @@ export default function Home() {
       </header>
 
       <section className="hero">
-        <h1>Earn More on <span>Stablecoins and RWAs</span></h1>
+        <h1>Earn More on<br /><span>Stablecoins and RWAs</span></h1>
         <p className="sub">Managed vaults that allocate across lending and real-world asset strategies in a transparent, permissionless credit ecosystem.</p>
         <button className="btn-launch" onClick={() => setSection("earn")}>Launch App</button>
       </section>
