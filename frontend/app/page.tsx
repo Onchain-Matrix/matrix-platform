@@ -118,12 +118,17 @@ export default function Home() {
       </div>
 
       <footer className="footer">
-        <div>
+        <div className="footer-links">
           <a href="https://onchainmatrix.com">Website</a>
-          <a href="https://onchainmatrix.gitbook.io/onchain-matrix">Docs</a>
+          <a href="https://onchainmatrix.com/#protocol">Protocol</a>
+          <a href="https://onchainmatrix.gitbook.io/onchain-matrix">Documentation</a>
           <a href="https://github.com/Onchain-Matrix/matrix-platform">GitHub</a>
         </div>
-        <p style={{ marginTop: 14 }}>Onchain Matrix · Ethereum · BNB Chain</p>
+        <p className="footer-disclaimer">
+          This website is an overview for discussion and is not an offer to sell or a solicitation to buy any token or security.
+          Digital assets, smart contracts, credit and tokenized real-world assets carry material risk, including loss of capital.
+        </p>
+        <p style={{ marginTop: 14 }}>© 2026 Onchain Matrix. All rights reserved.</p>
       </footer>
     </div>
   );
