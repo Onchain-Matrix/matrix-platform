@@ -9,14 +9,17 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <div>
-          <h2>Borrow</h2>
-          <p>Isolated markets. Supply collateral and borrow against it, or supply liquidity directly.</p>
+          <h2>Lend & Borrow · Markets</h2>
+          <p>
+            Choose a specific market to supply assets and earn interest, or post approved collateral and borrow against it.
+            Isolation depends on the market. Withdraw supplied assets when liquidity allows.
+          </p>
         </div>
       </div>
 
       {!isConnected ? (
         <div className="empty-state">
-          <p>Connect your wallet to view markets and manage positions.</p>
+          <p>Connect your wallet to supply, borrow, or manage positions in isolated markets.</p>
         </div>
       ) : (
         <>
