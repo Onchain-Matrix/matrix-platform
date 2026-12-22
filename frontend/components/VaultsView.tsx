@@ -12,8 +12,8 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
 
   const vaults = addrs
     ? [
-        { name: "Matrix USDC", asset: "USDC", address: addrs.loanToken },
-        { name: "Matrix USDT", asset: "USDT", address: addrs.loanToken },
+        { name: "Matrix USDC", asset: "USDC", address: addrs.loanToken, apy: "4.8%" },
+        { name: "Matrix USDT", asset: "USDT", address: addrs.loanToken, apy: "4.6%" },
       ]
     : [];
 
@@ -21,16 +21,17 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Earn · Managed Vaults</h2>
-        <p>Deposit an approved stablecoin and receive ERC-4626 vault shares. The vault allocates across approved lending and RWA strategies.</p>
+        <p>Deposit an approved stablecoin and receive ERC-4626 vault shares. The vault allocates across approved lending and RWA strategies. Shares are minted only by the vault contract — they cannot be faked.</p>
       </div>
 
       {vaults.length === 0 ? (
-        <p className="empty-note">Switch to Ethereum, BNB Chain, or Base to see vaults.</p>
+        <p className="empty-note">Switch to Ethereum, Sepolia, BNB Chain, or Base to see vaults.</p>
       ) : (
         <div className="table">
           <div className="table-header">
             <span>Vault</span>
             <span>Asset</span>
+            <span>Est. APY</span>
             <span>Deposits</span>
             <span>NAV</span>
             <span></span>
@@ -42,6 +43,7 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
                 <div className="vault-sub">{addrs?.name} · Stablecoin + RWA</div>
               </div>
               <span>{v.asset}</span>
+              <span style={{ color: "#4ade80" }}>{v.apy}</span>
               <span>—</span>
               <div>
                 <div className="nav-val">—</div>
@@ -60,12 +62,16 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
         <p className="empty-note">Connect your wallet to deposit or redeem.</p>
       )}
 
-      <p className="disclaimer">
-        Vault shares give a redemption claim and eligibility for Stablecoin Airdrops from realized surplus after losses, costs, and reserves. Payouts are not guaranteed. Redemptions settle at net asset value.
+      <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
+        Vault shares give a redemption claim and eligibility for Stablecoin Airdrops from realized surplus after losses, costs, and reserves. Payouts are not guaranteed. Redemptions settle at net value.
       </p>
 
       {selected && (
-        <VaultModal vault={selected} mode={selected.mode} onClose={() => setSelected(null)} />
+        <VaultModal
+          vault={selected}
+          mode={selected.mode}
+          onClose={() => setSelected(null)}
+        />
       )}
     </div>
   );
