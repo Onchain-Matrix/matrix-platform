@@ -1,5 +1,5 @@
 import { defineChain } from "viem";
-import { mainnet, bsc, base } from "wagmi/chains";
+import { mainnet, bsc, base, sepolia } from "wagmi/chains";
 
 export const robinhood = defineChain({
   id: 4663,
@@ -13,4 +13,4 @@ export const robinhood = defineChain({
   },
 });
 
-export const supportedChains = [mainnet, bsc, base, robinhood] as const;
+export const supportedChains = [mainnet, sepolia, bsc, base, robinhood] as const;
