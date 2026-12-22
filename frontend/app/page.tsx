@@ -6,9 +6,10 @@ import { useAccount } from "wagmi";
 import MarketsView from "../components/MarketsView";
 import VaultsView from "../components/VaultsView";
 import P2PView from "../components/P2PView";
+import BasketView from "../components/BasketView";
 import ChainSwitcher from "../components/ChainSwitcher";
 
-type Section = "home" | "earn" | "borrow" | "p2p";
+type Section = "home" | "earn" | "borrow" | "p2p" | "basket";
 
 export default function Home() {
   const { isConnected } = useAccount();
@@ -25,6 +26,7 @@ export default function Home() {
             <button className={section === "earn" ? "active" : ""} onClick={() => setSection("earn")}>Earn</button>
             <button className={section === "borrow" ? "active" : ""} onClick={() => setSection("borrow")}>Lend & Borrow</button>
             <button className={section === "p2p" ? "active" : ""} onClick={() => setSection("p2p")}>P2P</button>
+            <button className={section === "basket" ? "active" : ""} onClick={() => setSection("basket")}>Basket</button>
           </nav>
           <div style={{ display: "flex", alignItems: "center" }}>
             <ChainSwitcher />
@@ -35,6 +37,7 @@ export default function Home() {
           {section === "earn" && <VaultsView isConnected={isConnected} />}
           {section === "borrow" && <MarketsView isConnected={isConnected} />}
           {section === "p2p" && <P2PView isConnected={isConnected} />}
+          {section === "basket" && <BasketView />}
         </div>
       </div>
     );
@@ -50,6 +53,7 @@ export default function Home() {
           <button onClick={() => setSection("earn")}>Earn</button>
           <button onClick={() => setSection("borrow")}>Lend & Borrow</button>
           <button onClick={() => setSection("p2p")}>P2P</button>
+          <button onClick={() => setSection("basket")}>Basket</button>
         </nav>
         <div style={{ display: "flex", alignItems: "center" }}>
           <ChainSwitcher />
