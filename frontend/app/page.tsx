@@ -51,8 +51,8 @@ export default function Home() {
       </header>
 
       <section className="hero">
-        <h1>The Open <span>Credit Platform</span></h1>
-        <p className="sub">Onchain Matrix brings vaults, markets and P2P credit onchain. Deposit, lend, borrow and connect directly with counterparties.</p>
+        <h1>Earn More on <span>Stablecoins and RWAs</span></h1>
+        <p className="sub">Managed vaults that allocate across lending and real-world asset strategies for better risk-adjusted yield.</p>
         <button className="btn-launch" onClick={() => setSection("earn")}>Launch App</button>
       </section>
 
