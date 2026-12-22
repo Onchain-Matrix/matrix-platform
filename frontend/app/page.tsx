@@ -6,6 +6,7 @@ import { useAccount } from "wagmi";
 import MarketsView from "../components/MarketsView";
 import VaultsView from "../components/VaultsView";
 import P2PView from "../components/P2PView";
+import ChainSwitcher from "../components/ChainSwitcher";
 
 type Section = "home" | "earn" | "borrow" | "p2p";
 
@@ -25,7 +26,10 @@ export default function Home() {
             <button className={section === "borrow" ? "active" : ""} onClick={() => setSection("borrow")}>Lend & Borrow</button>
             <button className={section === "p2p" ? "active" : ""} onClick={() => setSection("p2p")}>P2P</button>
           </nav>
-          <ConnectKitButton />
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <ChainSwitcher />
+            <ConnectKitButton />
+          </div>
         </header>
         <div style={{ padding: "24px 0" }}>
           {section === "earn" && <VaultsView isConnected={isConnected} />}
@@ -47,7 +51,10 @@ export default function Home() {
           <button onClick={() => setSection("borrow")}>Lend & Borrow</button>
           <button onClick={() => setSection("p2p")}>P2P</button>
         </nav>
-        <ConnectKitButton />
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <ChainSwitcher />
+          <ConnectKitButton />
+        </div>
       </header>
 
       <section className="hero">
@@ -78,58 +85,6 @@ export default function Home() {
           <p>Direct P2P loans with full control, transparency, and no intermediaries.</p>
         </div>
       </div>
-
-      <div className="table-wrap">
-        <div className="table">
-          <div className="table-header">
-            <span>Vault</span>
-            <span>Asset</span>
-            <span>Deposits</span>
-            <span>NAV</span>
-            <span></span>
-          </div>
-          <div className="table-row" onClick={() => setSection("earn")}>
-            <div>
-              <div className="vault-name">Matrix USDC</div>
-              <div className="vault-sub">Stablecoin yield vault</div>
-            </div>
-            <span>USDC</span>
-            <span>—</span>
-            <div>
-              <div className="nav-val">$1.0872</div>
-              <div className="nav-change">+2.41%</div>
-            </div>
-            <span className="chevron">›</span>
-          </div>
-          <div className="table-row" onClick={() => setSection("earn")}>
-            <div>
-              <div className="vault-name">Matrix USDT</div>
-              <div className="vault-sub">Stablecoin yield vault</div>
-            </div>
-            <span>USDT</span>
-            <span>—</span>
-            <div>
-              <div className="nav-val">$1.0635</div>
-              <div className="nav-change">+1.98%</div>
-            </div>
-            <span className="chevron">›</span>
-          </div>
-        </div>
-      </div>
-
-      <footer className="footer">
-        <div className="footer-links">
-          <a href="https://onchainmatrix.com">Website</a>
-          <a href="https://onchainmatrix.com/#protocol">Protocol</a>
-          <a href="https://onchainmatrix.gitbook.io/onchain-matrix">Documentation</a>
-          <a href="https://github.com/Onchain-Matrix/matrix-platform">GitHub</a>
-        </div>
-        <p className="footer-disclaimer">
-          This website is an overview for discussion and is not an offer to sell or a solicitation to buy any token or security.
-          Digital assets, smart contracts, credit and tokenized real-world assets carry material risk, including loss of capital.
-        </p>
-        <p style={{ marginTop: 14 }}>© 2026 Onchain Matrix. All rights reserved.</p>
-      </footer>
     </div>
   );
 }
