@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import DepositModal from "./DepositModal";
+import VaultModal from "./VaultModal";
 
 const VAULTS = [
   { name: "Matrix USDC", asset: "USDC", address: "0x0000000000000000000000000000000000000001" as `0x${string}` },
@@ -9,7 +9,7 @@ const VAULTS = [
 ];
 
 export default function VaultsView({ isConnected }: { isConnected: boolean }) {
-  const [selected, setSelected] = useState<typeof VAULTS[0] | null>(null);
+  const [selected, setSelected] = useState<{ vault: typeof VAULTS[0]; mode: "deposit" | "redeem" } | null>(null);
 
   return (
     <div>
@@ -38,20 +38,25 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
               <div className="nav-val">{v.asset === "USDC" ? "$1.0872" : "$1.0635"}</div>
               <div className="nav-change">{v.asset === "USDC" ? "+2.41%" : "+1.98%"}</div>
             </div>
-            <button className="btn-sm" onClick={() => setSelected(v)} disabled={!isConnected}>Deposit</button>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button className="btn-sm" onClick={() => setSelected({ vault: v, mode: "deposit" })} disabled={!isConnected}>Deposit</button>
+              <button className="btn-sm" onClick={() => setSelected({ vault: v, mode: "redeem" })} disabled={!isConnected}>Redeem</button>
+            </div>
           </div>
         ))}
       </div>
 
       {!isConnected && (
-        <p className="empty-note">Connect your wallet to deposit into managed vaults.</p>
+        <p className="empty-note">Connect your wallet to deposit or redeem.</p>
       )}
 
       <p className="disclaimer">
         Vault shares give a redemption claim and eligibility for Stablecoin Airdrops from realized surplus after losses, costs, and reserves. Payouts are not guaranteed. Redemptions settle at net asset value.
       </p>
 
-      {selected && <DepositModal vault={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <VaultModal vault={selected.vault} mode={selected.mode} onClose={() => setSelected(null)} />
+      )}
     </div>
   );
 }
