@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.24;
 
 contract MockOracle {
-    uint256 public price;
-    constructor(uint256 _p) { price = _p; }
-    function setPrice(uint256 _p) external { price = _p; }
-    function price() external view returns (uint256) { return price; }
+    uint256 private _price;
+    constructor(uint256 p) { _price = p; }
+    function setPrice(uint256 p) external { _price = p; }
+    function price() external view returns (uint256) { return _price; }
 }

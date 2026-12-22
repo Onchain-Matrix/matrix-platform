@@ -48,6 +48,12 @@ contract MatrixMarket is Ownable, ReentrancyGuard {
         totalSupplyAssets += assets;
     }
 
+    function withdraw(uint256 assets) external nonReentrant {
+        userSupplyAssets[msg.sender] -= assets;
+        totalSupplyAssets -= assets;
+        loanToken.safeTransfer(msg.sender, assets);
+    }
+
     function borrow(uint256 assets) external nonReentrant {
         userBorrowAssets[msg.sender] += assets;
         totalBorrowAssets += assets;
