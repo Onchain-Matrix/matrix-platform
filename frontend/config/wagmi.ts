@@ -16,5 +16,6 @@ export const config = createConfig(
     appName: "Onchain Matrix",
     appDescription: "Hybrid credit platform for Onchain Matrix",
     appUrl: "https://onchainmatrix.com",
+    enableAaveAccount: false,
   })
 );
