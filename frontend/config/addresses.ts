@@ -22,15 +22,14 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
   },
-  // Sepolia — live deployment
   11155111: {
     chainId: 11155111,
     name: "Sepolia",
     loanToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
     collateralToken: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
     chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
-    market: "0xD3BF4D85F2fE8005CC4299D4106cc9076679f455",
-    vault: "0xA61a874dA6f442A1A9c03F84512C6c650Aa55Ae5",
+    market: "0x808FBd2dcb02302629F1dE7BbE105c95e0A70B12",
+    vault: "0x9110961275b68Fd829A5d14A8eD10Dd4fc5B9655",
   },
   56: {
     chainId: 56,
