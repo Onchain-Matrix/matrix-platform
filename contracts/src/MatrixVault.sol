@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol";
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
@@ -8,7 +8,6 @@ import "./MatrixMarket.sol";
 /**
  * @title MatrixVault
  * @notice ERC4626 vault that supplies into a MatrixMarket for passive lenders.
- * Users deposit loanToken and receive vault shares that accrue market interest.
  */
 contract MatrixVault is ERC4626 {
     MatrixMarket public immutable market;
@@ -25,13 +24,18 @@ contract MatrixVault is ERC4626 {
     }
 
     function _deposit(address caller, address receiver, uint256 assets, uint256 shares) internal override {
-        super._deposit(caller, receiver, assets, shares);
+        IERC20(asset()).transferFrom(caller, address(this), assets);
         IERC20(asset()).approve(address(market), assets);
         market.supply(assets);
+        _mint(receiver, shares);
     }
 
     function _withdraw(address caller, address receiver, address owner, uint256 assets, uint256 shares) internal override {
+        if (caller != owner) {
+            _spendAllowance(owner, caller, shares);
+        }
+        _burn(owner, shares);
         market.withdraw(assets);
-        super._withdraw(caller, receiver, owner, assets, shares);
+        IERC20(asset()).transfer(receiver, assets);
     }
 }
