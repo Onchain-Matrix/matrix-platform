@@ -11,6 +11,7 @@ export const robinhood = defineChain({
   blockExplorers: {
     default: { name: "Blockscout", url: "https://robinhoodchain.blockscout.com" },
   },
+  testnet: false,
 });
 
 export const supportedChains = [mainnet, sepolia, bsc, base, robinhood] as const;
