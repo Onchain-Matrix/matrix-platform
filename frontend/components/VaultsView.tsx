@@ -11,32 +11,50 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
   const { isConnected: wagmiConnected } = useAccount();
   const connectedChainId = useChainId();
   const { preferredChainId } = useChainPreference();
-  const selectedChainId = wagmiConnected ? connectedChainId : preferredChainId;
+  const globalChainId = wagmiConnected ? connectedChainId : preferredChainId;
 
+  // Local filter: "all" by default so users see every chain's vault
+  const [filterChain, setFilterChain] = useState<number | "all">("all");
   const [selected, setSelected] = useState<{ name: string; asset: string; address: `0x${string}`; mode: "deposit" | "redeem" } | null>(null);
 
-  const visibleVaults = VAULTS.filter((v) => v.chainId === selectedChainId);
+  const visibleVaults = filterChain === "all"
+    ? VAULTS
+    : VAULTS.filter((v) => v.chainId === filterChain);
 
   return (
     <div>
       <div className="section-header">
-        <h2>Earn · Managed Vaults</h2>
-        <p>One vault per chain. Deposit USDC or USDT — both are accepted into the same vault. The list filters to the chain you select.</p>
+        <h2>Earn · Treasury Vaults</h2>
+        <p>One vault per chain. Deposit USDC or USDT — both are accepted into the same vault. Filter by chain or view all.</p>
       </div>
 
-      <div className="table" style={{ marginTop: 24 }}>
+      <div style={{ marginTop: 16, marginBottom: 8 }}>
+        <label style={{ fontSize: 13, marginRight: 8 }}>Filter chain:</label>
+        <select
+          value={filterChain}
+          onChange={(e) => setFilterChain(e.target.value === "all" ? "all" : Number(e.target.value))}
+          style={{ background: "#1a1a2e", color: "#fff", border: "1px solid #333", borderRadius: 6, padding: "6px 10px" }}
+        >
+          <option value="all">All chains</option>
+          {Object.values(ADDRESS_BOOK).map((c) => (
+            <option key={c.chainId} value={c.chainId}>{c.name}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="table" style={{ marginTop: 16 }}>
         <div className="table-header">
           <span>Chain</span>
           <span>Vault</span>
           <span>Accepted Assets</span>
           <span>Est. APY</span>
-          <span>Deposits</span>
-          <span>NAV</span>
+          <span>Rate Type</span>
+          <span>Pool TVL</span>
           <span></span>
         </div>
         {visibleVaults.length === 0 && (
           <div className="table-row">
-            <span style={{ color: "#888", gridColumn: "1 / -1" }}>No vault for this chain yet.</span>
+            <span style={{ color: "#888", gridColumn: "1 / -1" }}>No vault for this filter.</span>
           </div>
         )}
         {visibleVaults.map((vault) => {
@@ -51,12 +69,9 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
                 <div className="vault-sub">{vault.symbol}</div>
               </div>
               <span style={{ fontWeight: 500 }}>{assetsLabel}</span>
-              <span style={{ color: "#4ade80" }}>4.8%</span>
-              <span>—</span>
-              <div>
-                <div className="nav-val">—</div>
-                <div className="nav-change">—</div>
-              </div>
+              <span style={{ color: "#4ade80" }}>5.2%</span>
+              <span style={{ fontSize: 12, color: "#aaa" }}>Variable (LP fees + lending)</span>
+              <span title="Total assets deposited in this vault by all users">—</span>
               <div style={{ display: "flex", gap: 8 }}>
                 <button
                   className="btn-sm"
@@ -83,7 +98,7 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
       )}
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Vault shares give a redemption claim and eligibility for Stablecoin Airdrops from realized surplus after losses, costs, and reserves. Payouts are not guaranteed. One vault per chain — USDC and USDT are treated equally.
+        <strong>Pool TVL</strong> is the total value of all deposits in the vault (not your personal balance). APY is variable and comes from lending interest plus liquidity-pool fees on RWA strategies. Vault shares give a redemption claim. Payouts are not guaranteed. USDC and USDT are treated equally within each chain's vault.
       </p>
 
       {selected && (
