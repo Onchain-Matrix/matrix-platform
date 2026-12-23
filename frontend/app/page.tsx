@@ -11,6 +11,8 @@ import ChainSwitcher from "../components/ChainSwitcher";
 import History from "../components/History";
 import Faucet from "../components/Faucet";
 
+const LOGO = "https://raw.githubusercontent.com/Onchain-Matrix/brand-assets/main/logo_horizontal.png";
+
 type Section = "home" | "earn" | "borrow" | "p2p" | "basket";
 
 function WalletButton() {
@@ -85,7 +87,7 @@ export default function Home() {
       <div className="app">
         <header className="nav">
           <div className="brand" onClick={() => setSection("home")} style={{ cursor: "pointer" }}>
-            <img src="/logo.png" alt="Onchain Matrix" style={{ height: 40 }} />
+            <img src={LOGO} alt="Onchain Matrix" style={{ height: 40 }} />
           </div>
           <nav className="nav-links">
             <button className={section === "earn" ? "active" : ""} onClick={() => setSection("earn")}>Earn</button>
@@ -123,7 +125,7 @@ export default function Home() {
     <div>
       <header className="nav">
         <div className="brand">
-          <img src="/logo.png" alt="Onchain Matrix" style={{ height: 48 }} />
+          <img src={LOGO} alt="Onchain Matrix" style={{ height: 48 }} />
         </div>
         <nav className="nav-links">
           <button onClick={() => setSection("earn")}>Earn</button>
