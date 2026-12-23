@@ -1,5 +1,7 @@
 "use client";
 
+import LiveData from "./LiveData";
+
 const BASKET = [
   { name: "OUSG (Ondo Treasuries)", allocation: 35, apy: 4.9, volatility: "Low", athDistance: "Near ATH", source: "Ondo", oracle: "Chainlink + Pyth" },
   { name: "syrupUSDC (Maple)", allocation: 25, apy: 5.2, volatility: "Low", athDistance: "-8% from ATH", source: "Maple", oracle: "Chainlink + Pyth" },
@@ -17,7 +19,7 @@ export default function BasketView() {
     <div>
       <div className="section-header">
         <h2>RWA Basket · $500k Simulation</h2>
-        <p>How $500k of stablecoins could be allocated across accepted RWAs and liquidity pools. Allocations are unequal by design — weighted toward lower volatility and distance from extremes. Oracle redundancy shown per asset.</p>
+        <p>Unequal allocations weighted toward lower volatility and distance from extremes. Dual-oracle recommended.</p>
       </div>
 
       <div className="card" style={{ marginTop: 24 }}>
@@ -33,12 +35,7 @@ export default function BasketView() {
 
       <div className="table" style={{ marginTop: 24 }}>
         <div className="table-header">
-          <span>Asset</span>
-          <span>Allocation</span>
-          <span>APY</span>
-          <span>Volatility</span>
-          <span>Price Context</span>
-          <span>Oracle</span>
+          <span>Asset</span><span>Allocation</span><span>APY</span><span>Volatility</span><span>Price Context</span><span>Oracle</span>
         </div>
         {BASKET.map((a) => (
           <div className="table-row" key={a.name}>
@@ -52,9 +49,9 @@ export default function BasketView() {
         ))}
       </div>
 
-      <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Metrics drawn from Ondo, Maple, Centrifuge, Uniswap, and PancakeSwap. Volatility and ATH/ATL distance inform allocation size. Dual-oracle (Chainlink + Pyth/TWAP) recommended for production. Yields are illustrative and not guaranteed.
-      </p>
+      <div style={{ marginTop: 32 }}>
+        <LiveData />
+      </div>
     </div>
   );
 }

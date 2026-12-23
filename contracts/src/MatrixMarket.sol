@@ -6,11 +6,12 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "./interfaces/IIRM.sol";
-import "./interfaces/AggregatorV3Interface.sol";
+import "./interfaces/IOracle.sol";
 
 /**
  * @title MatrixMarket
  * @notice Isolated lending market with interest accrual, health checks, and liquidation.
+ * Uses IOracle (DualOracle recommended) for price with redundancy.
  */
 contract MatrixMarket is Ownable, ReentrancyGuard {
     using SafeERC20 for IERC20;
@@ -127,11 +128,7 @@ contract MatrixMarket is Ownable, ReentrancyGuard {
     }
 
     function _getPrice() internal view returns (uint256) {
-        (, int256 answer,,,) = AggregatorV3Interface(oracle).latestRoundData();
-        require(answer > 0, "bad price");
-        uint8 dec = AggregatorV3Interface(oracle).decimals();
-        if (dec < 18) return uint256(answer) * (10 ** (18 - dec));
-        return uint256(answer) / (10 ** (dec - 18));
+        return IOracle(oracle).price();
     }
 
     function healthFactor(address user) external view returns (uint256) {
