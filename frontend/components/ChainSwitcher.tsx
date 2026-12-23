@@ -2,17 +2,22 @@
 
 import { useAccount, useSwitchChain, useChainId } from "wagmi";
 import { supportedChains } from "../config/chains";
+import { useChainPreference } from "../context/ChainPreference";
 
 export default function ChainSwitcher() {
   const { isConnected } = useAccount();
-  const chainId = useChainId();
+  const connectedChainId = useChainId();
   const { switchChain } = useSwitchChain();
+  const { preferredChainId, setPreferredChainId } = useChainPreference();
+
+  const displayChainId = isConnected ? connectedChainId : preferredChainId;
 
   return (
     <select
-      value={chainId}
+      value={displayChainId}
       onChange={(e) => {
         const id = Number(e.target.value);
+        setPreferredChainId(id);
         if (isConnected) {
           switchChain({ chainId: id });
         }
