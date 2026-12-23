@@ -8,6 +8,8 @@ import VaultsView from "../components/VaultsView";
 import P2PView from "../components/P2PView";
 import BasketView from "../components/BasketView";
 import ChainSwitcher from "../components/ChainSwitcher";
+import History from "../components/History";
+import Faucet from "../components/Faucet";
 
 type Section = "home" | "earn" | "borrow" | "p2p" | "basket";
 
@@ -34,8 +36,19 @@ export default function Home() {
           </div>
         </header>
         <div style={{ padding: "24px 0" }}>
-          {section === "earn" && <VaultsView isConnected={isConnected} />}
-          {section === "borrow" && <MarketsView isConnected={isConnected} />}
+          {section === "earn" && (
+            <>
+              <VaultsView isConnected={isConnected} />
+              <Faucet />
+              <div style={{ marginTop: 32 }}><History /></div>
+            </>
+          )}
+          {section === "borrow" && (
+            <>
+              <MarketsView isConnected={isConnected} />
+              <div style={{ marginTop: 32 }}><History /></div>
+            </>
+          )}
           {section === "p2p" && <P2PView isConnected={isConnected} />}
           {section === "basket" && <BasketView />}
         </div>
