@@ -10,6 +10,7 @@ import BasketView from "../components/BasketView";
 import ChainSwitcher from "../components/ChainSwitcher";
 import History from "../components/History";
 import Faucet from "../components/Faucet";
+import HowItWorks from "../components/HowItWorks";
 
 const LOGO = "https://raw.githubusercontent.com/Onchain-Matrix/brand-assets/main/logo_horizontal.png";
 
@@ -26,50 +27,17 @@ function WalletButton() {
         if (ckConnected || isConnected) {
           return (
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <button
-                onClick={show}
-                style={{
-                  padding: "8px 14px",
-                  background: "#1a1a1a",
-                  color: "#fff",
-                  border: "1px solid #333",
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  fontSize: 14,
-                }}
-              >
+              <button onClick={show} style={{ padding: "8px 14px", background: "#1a1a1a", color: "#fff", border: "1px solid #333", borderRadius: 8, cursor: "pointer", fontSize: 14 }}>
                 {ensName || short}
               </button>
-              <button
-                onClick={() => disconnect()}
-                style={{
-                  padding: "8px 12px",
-                  background: "transparent",
-                  color: "#f87171",
-                  border: "1px solid #f87171",
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  fontSize: 13,
-                }}
-              >
+              <button onClick={() => disconnect()} style={{ padding: "8px 12px", background: "transparent", color: "#f87171", border: "1px solid #f87171", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>
                 Disconnect
               </button>
             </div>
           );
         }
         return (
-          <button
-            onClick={show}
-            style={{
-              padding: "8px 16px",
-              background: "#6366f1",
-              color: "#fff",
-              border: "none",
-              borderRadius: 8,
-              cursor: "pointer",
-              fontWeight: 600,
-            }}
-          >
+          <button onClick={show} style={{ padding: "8px 16px", background: "#6366f1", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>
             Connect Wallet
           </button>
         );
@@ -101,19 +69,8 @@ export default function Home() {
           </div>
         </header>
         <div style={{ padding: "24px 0" }}>
-          {section === "earn" && (
-            <>
-              <VaultsView isConnected={isConnected} />
-              <Faucet />
-              <div style={{ marginTop: 32 }}><History /></div>
-            </>
-          )}
-          {section === "borrow" && (
-            <>
-              <MarketsView isConnected={isConnected} />
-              <div style={{ marginTop: 32 }}><History /></div>
-            </>
-          )}
+          {section === "earn" && (<><VaultsView isConnected={isConnected} /><Faucet /><div style={{ marginTop: 32 }}><History /></div></>)}
+          {section === "borrow" && (<><MarketsView isConnected={isConnected} /><div style={{ marginTop: 32 }}><History /></div></>)}
           {section === "p2p" && <P2PView isConnected={isConnected} />}
           {section === "basket" && <BasketView />}
         </div>
@@ -124,9 +81,7 @@ export default function Home() {
   return (
     <div>
       <header className="nav">
-        <div className="brand">
-          <img src={LOGO} alt="Onchain Matrix" style={{ height: 48 }} />
-        </div>
+        <div className="brand"><img src={LOGO} alt="Onchain Matrix" style={{ height: 48 }} /></div>
         <nav className="nav-links">
           <button onClick={() => setSection("earn")}>Earn</button>
           <button onClick={() => setSection("borrow")}>Lend & Borrow</button>
@@ -153,7 +108,7 @@ export default function Home() {
       <div className="products">
         <div className="product-card" onClick={() => setSection("earn")}>
           <div className="product-icon">🏦</div>
-          <h3>Managed Vaults</h3>
+          <h3>Treasury Vaults</h3>
           <p>Curated strategies managed onchain for diversified yield across lending and RWA.</p>
         </div>
         <div className="product-card" onClick={() => setSection("borrow")}>
@@ -167,6 +122,8 @@ export default function Home() {
           <p>Direct P2P loans with full control, transparency, and no intermediaries.</p>
         </div>
       </div>
+
+      <HowItWorks />
     </div>
   );
 }
