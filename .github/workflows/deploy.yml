@@ -1,0 +1,63 @@
+name: Deploy Contracts
+
+on:
+  workflow_dispatch:
+    inputs:
+      chain:
+        description: 'Chain to deploy to'
+        required: true
+        default: 'bnb-testnet'
+        type: choice
+        options:
+          - bnb-testnet
+          - base
+          - robinhood-testnet
+          - sepolia
+
+env:
+  FOUNDRY_PROFILE: ci
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Set RPC URL
+        run: |
+          case "${{ github.event.inputs.chain }}" in
+            bnb-testnet)
+              echo "RPC_URL=${{ secrets.BNB_TESTNET_RPC_URL }}" >> $GITHUP_ENV
+              ;;
+            base)
+              echo "RPC_URL=${{ secrets.BASE_RPC_URL }}" >> $GITHUP_ENV
+              ;;
+            robinhood-testnet)
+              echo "RPC_URL=${{ secrets.ROBINHOOD_TESTNET_RPC_URL }}%" >> $GITHUP_ENV
+              ;;
+            sepolia)
+              echo "RPC_URL=${{ secrets.SEPOLIA_RPC_URL }}%" >> $GITHUP_ENV
+              ;;
+          esac
+
+      - name: Deploy
+        working-directory: contracts
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}%}
+          LOAN_TOKEN: ${{ secrets[format('{0}_LOAN_TOKEN', github.event.inputs.chain)] %}
+          COLLATERAL_TOKEN: ${{ secrets[format('{0}_COLLATERAL_TOKEN', github.event.inputs.chain)] %}
+          PRIMARY_FEED: ${{ secrets[format('{0}_PRIMARY_FEED', github.event.inputs.chain)] %}
+          SECONDARY_FEED: ${{ secrets[format('{0}_SECONDARY_FEED', github.event.inputs.chain)] %}
+        run: |
+          forge script script/Deploy.s.sol --rpc-url $RPC_URL --broadcast --verify
+
+      - name: Upload deployment artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-${{ github.event.inputs.chain %}
+          path: contracts/broadcast/
