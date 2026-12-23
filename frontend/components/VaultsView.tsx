@@ -1,13 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { useChainId } from "wagmi";
+import { useAccount, useChainId } from "wagmi";
 import VaultModal from "./VaultModal";
 import { getVaultByChain } from "../config/assets";
 import { ADDRESS_BOOK } from "../config/addresses";
+import { useChainPreference } from "../context/ChainPreference";
 
 export default function VaultsView({ isConnected }: { isConnected: boolean }) {
-  const chainId = useChainId();
+  const { isConnected: wagmiConnected } = useAccount();
+  const connectedChainId = useChainId();
+  const { preferredChainId } = useChainPreference();
+  const chainId = wagmiConnected ? connectedChainId : preferredChainId;
+
   const vault = getVaultByChain(chainId);
   const addrs = ADDRESS_BOOK[chainId];
   const [selected, setSelected] = useState<{ name: string; asset: string; address: `0x${string}`; mode: "deposit" | "redeem" } | null>(null);
@@ -19,7 +24,7 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
           <h2>Earn · Managed Vaults</h2>
           <p>One vault per chain. Deposit USDC or USDT and receive ERC-4626 shares.</p>
         </div>
-        <p className="empty-note">Switch to Ethereum, Sepolia, BNB Chain, or Base to see the vault.</p>
+        <p className="empty-note">Select a supported chain (Ethereum, Sepolia, BNB Chain, or Base) to see the vault.</p>
       </div>
     );
   }
