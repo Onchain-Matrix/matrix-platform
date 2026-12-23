@@ -17,7 +17,7 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
       <div>
         <div className="section-header">
           <h2>Earn · Managed Vaults</h2>
-          <p>One vault per chain. Deposit any accepted stablecoin and receive ERC-4626 shares.</p>
+          <p>One vault per chain. Deposit USDC or USDT and receive ERC-4626 shares.</p>
         </div>
         <p className="empty-note">Switch to Ethereum, Sepolia, BNB Chain, or Base to see the vault.</p>
       </div>
@@ -25,16 +25,18 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
   }
 
   const vaultAddress = (vault.address || addrs?.vault || "0x0000000000000000000000000000000000000000") as `0x${string}`;
+  const assetsLabel = vault.acceptedAssets.filter(a => a === "USDC" || a === "USDT").join(" / ") || vault.acceptedAssets.join(" / ");
 
   return (
     <div>
       <div className="section-header">
         <h2>Earn · Managed Vaults</h2>
-        <p>One vault per chain. Deposit any accepted stablecoin (USDC, USDT, etc.) and receive ERC-4626 vault shares. The vault does not distinguish between stablecoins — all deposits are fungible within the strategy.</p>
+        <p>One vault per chain. Deposit USDC or USDT — both are accepted into the same vault and treated equally. You receive ERC-4626 shares representing your claim.</p>
       </div>
 
       <div className="table" style={{ marginTop: 24 }}>
         <div className="table-header">
+          <span>Chain</span>
           <span>Vault</span>
           <span>Accepted Assets</span>
           <span>Est. APY</span>
@@ -43,11 +45,12 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
           <span></span>
         </div>
         <div className="table-row">
+          <span style={{ fontWeight: 600 }}>{addrs?.name || "—"}</span>
           <div>
             <div className="vault-name">{vault.name}</div>
-            <div className="vault-sub">{addrs?.name} · {vault.description}</div>
+            <div className="vault-sub">{vault.symbol}</div>
           </div>
-          <span>{vault.acceptedAssets.join(", ")}</span>
+          <span style={{ fontWeight: 500 }}>{assetsLabel}</span>
           <span style={{ color: "#4ade80" }}>4.8%</span>
           <span>—</span>
           <div>
@@ -57,7 +60,7 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
           <div style={{ display: "flex", gap: 8 }}>
             <button
               className="btn-sm"
-              onClick={() => setSelected({ name: vault.name, asset: vault.acceptedAssets[0], address: vaultAddress, mode: "deposit" })}
+              onClick={() => setSelected({ name: vault.name, asset: "USDC / USDT", address: vaultAddress, mode: "deposit" })}
               disabled={!isConnected}
             >
               Deposit
@@ -78,7 +81,7 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
       )}
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Vault shares give a redemption claim and eligibility for Stablecoin Airdrops from realized surplus after losses, costs, and reserves. Payouts are not guaranteed. Redemptions settle at net value. One vault per chain — stablecoins are treated equally.
+        Vault shares give a redemption claim and eligibility for Stablecoin Airdrops from realized surplus after losses, costs, and reserves. Payouts are not guaranteed. Redemptions settle at net value. One vault per chain — USDC and USDT are treated equally.
       </p>
 
       {selected && (
