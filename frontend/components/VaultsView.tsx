@@ -36,7 +36,7 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
         </div>
         {visibleVaults.length === 0 && (
           <div className="table-row">
-            <span colSpan={7} style={{ color: "#888" }}>No vault for this chain yet.</span>
+            <span style={{ color: "#888", gridColumn: "1 / -1" }}>No vault for this chain yet.</span>
           </div>
         )}
         {visibleVaults.map((vault) => {
