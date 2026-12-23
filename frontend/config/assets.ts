@@ -1,7 +1,6 @@
 /**
  * Collateral assets and vaults for Onchain Matrix.
- * Collateral includes quality metrics used for acceptance and risk parameters.
- * Vaults are one per chain (stablecoin-agnostic).
+ * Focus on tokenized RWAs (stocks, commodities, metals) from legitimate issuers.
  */
 
 export interface CollateralAsset {
@@ -10,131 +9,31 @@ export interface CollateralAsset {
   address: `0x${string}`;
   chainId: number;
   decimals: number;
-  // Quality metrics (used for listing and risk)
-  liquidityScore: number;      // 0-100, higher = deeper on-chain liquidity
-  volatilityScore: number;     // 0-100, lower = better for collateral
-  oracleReliability: number;   // 0-100, Chainlink + backup availability
-  marketCapUsd: number;        // approximate
-  recommendedLltv: number;     // basis points, e.g. 8600 = 86%
+  liquidityScore: number;
+  volatilityScore: number;
+  oracleReliability: number;
+  marketCapUsd: number;
+  recommendedLltv: number;     // basis points — ~6200 = 62% for equities (Morpho-style)
   notes: string;
-  // Optional LP / yield metrics for RWA pools
-  lpApr?: string;              // approximate fee APR for providing liquidity
-  volume24h?: string;          // 24h trading volume
-  poolSize?: string;           // main DEX pool TVL
-  category?: string;           // e.g. "RWA Stock"
+  category?: string;           // "RWA Stock" | "RWA Commodity" | "RWA Metal"
+  issuer?: string;
 }
 
 export interface VaultInfo {
   chainId: number;
   name: string;
-  symbol: string;              // vault share symbol
+  symbol: string;
   address?: `0x${string}`;
   acceptedAssets: string[];
   description: string;
 }
 
 export const COLLATERAL_ASSETS: CollateralAsset[] = [
-  // --- Traditional --- 
-  // Ethereum
-  {
-    symbol: "WETH",
-    name: "Wrapped Ether",
-    address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-    chainId: 1,
-    decimals: 18,
-    liquidityScore: 98,
-    volatilityScore: 45,
-    oracleReliability: 99,
-    marketCapUsd: 400_000_000_000,
-    recommendedLltv: 8600,
-    notes: "Highest liquidity, primary Chainlink ETH/USD feed, deep Uniswap/Curve pools.",
-  },
-  {
-    symbol: "WBTC",
-    name: "Wrapped Bitcoin",
-    address: "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
-    chainId: 1,
-    decimals: 8,
-    liquidityScore: 92,
-    volatilityScore: 50,
-    oracleReliability: 98,
-    marketCapUsd: 1_300_000_000_000,
-    recommendedLltv: 8000,
-    notes: "Strong liquidity, reliable BTC/USD Chainlink feed.",
-  },
-  {
-    symbol: "wstETH",
-    name: "Wrapped stETH",
-    address: "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
-    chainId: 1,
-    decimals: 18,
-    liquidityScore: 85,
-    volatilityScore: 42,
-    oracleReliability: 95,
-    marketCapUsd: 35_000_000_000,
-    recommendedLltv: 8200,
-    notes: "Liquid staking derivative, good oracle coverage.",
-  },
-  // BNB Chain
-  {
-    symbol: "ETH",
-    name: "Binance-Peg Ethereum",
-    address: "0x2170Ed0880ac9A755fd29B2688956BD959F933F8",
-    chainId: 56,
-    decimals: 18,
-    liquidityScore: 90,
-    volatilityScore: 45,
-    oracleReliability: 96,
-    marketCapUsd: 400_000_000_000,
-    recommendedLltv: 8500,
-    notes: "Deep liquidity on PancakeSwap and other BSC DEXes.",
-  },
-  {
-    symbol: "BTCB",
-    name: "Binance-Peg Bitcoin",
-    address: "0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c",
-    chainId: 56,
-    decimals: 18,
-    liquidityScore: 88,
-    volatilityScore: 50,
-    oracleReliability: 95,
-    marketCapUsd: 1_300_000_000_000,
-    recommendedLltv: 8000,
-    notes: "Widely used on BSC, solid oracle support.",
-  },
-  {
-    symbol: "WBNB",
-    name: "Wrapped BNB",
-    address: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
-    chainId: 56,
-    decimals: 18,
-    liquidityScore: 95,
-    volatilityScore: 55,
-    oracleReliability: 97,
-    marketCapUsd: 90_000_000_000,
-    recommendedLltv: 7800,
-    notes: "Native asset of BNB Chain.",
-  },
-  // Base
-  {
-    symbol: "WETH",
-    name: "Wrapped Ether",
-    address: "0x4200000000000000000000000000000000000006",
-    chainId: 8453,
-    decimals: 18,
-    liquidityScore: 94,
-    volatilityScore: 45,
-    oracleReliability: 98,
-    marketCapUsd: 400_000_000_000,
-    recommendedLltv: 8600,
-    notes: "Canonical WETH on Base.",
-  },
-
-  // --- Tokenized Stocks / RWAs ---
+  // --- Tokenized Stocks ---
   // Ethereum - Ondo
   {
     symbol: "NVDAon",
-    name: "NVIDIA (Ondo Tokenized)",
+    name: "NVIDIA (Ondo)",
     address: "0x2D1F1c4C1aE2C1aE2C1aE2C1aE2C1aE2C1aE2C1a",
     chainId: 1,
     decimals: 18,
@@ -142,29 +41,86 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
     volatilityScore: 55,
     oracleReliability: 85,
     marketCapUsd: 36_000_000,
-    recommendedLltv: 7000,
-    notes: "Ondo tokenized NVDA. Good secondary markets. LP APR varies with volume.",
-    lpApr: "3–50%",
-    volume24h: "$1–4M",
-    poolSize: "$1.5–3M",
+    recommendedLltv: 6200,
+    notes: "Ondo tokenized NVDA.",
     category: "RWA Stock",
+    issuer: "Ondo",
   },
   {
     symbol: "TSLAon",
-    name: "Tesla (Ondo Tokenized)",
-    address: "0xF6b1... placeholder",
+    name: "Tesla (Ondo)",
+    address: "0xf6b1117ec07684D3958caD8BEb1b302bfD21103f",
     chainId: 1,
     decimals: 18,
     liquidityScore: 75,
     volatilityScore: 60,
     oracleReliability: 85,
     marketCapUsd: 25_000_000,
-    recommendedLltv: 6800,
-    notes: "Ondo tokenized TSLA. Strong volume on Ethereum.",
-    lpApr: "2–20%",
-    volume24h: "$3–4M",
-    poolSize: "$2–9M",
+    recommendedLltv: 6200,
+    notes: "Ondo tokenized TSLA.",
     category: "RWA Stock",
+    issuer: "Ondo",
+  },
+  {
+    symbol: "AAPLon",
+    name: "Apple (Ondo)",
+    address: "0xplaceholder_aaplon",
+    chainId: 1,
+    decimals: 18,
+    liquidityScore: 72,
+    volatilityScore: 40,
+    oracleReliability: 85,
+    marketCapUsd: 20_000_000,
+    recommendedLltv: 6500,
+    notes: "Ondo tokenized AAPL.",
+    category: "RWA Stock",
+    issuer: "Ondo",
+  },
+  // Ethereum - xStocks
+  {
+    symbol: "NVDAx",
+    name: "NVIDIA (xStocks)",
+    address: "0xplaceholder_nvdax",
+    chainId: 1,
+    decimals: 18,
+    liquidityScore: 65,
+    volatilityScore: 55,
+    oracleReliability: 82,
+    marketCapUsd: 150_000_000,
+    recommendedLltv: 6200,
+    notes: "xStocks (Backed) NVDA.",
+    category: "RWA Stock",
+    issuer: "xStocks",
+  },
+  {
+    symbol: "TSLAx",
+    name: "Tesla (xStocks)",
+    address: "0x8aD3c73F833d3F9A523aB01476625F269aEB7Cf0",
+    chainId: 1,
+    decimals: 18,
+    liquidityScore: 68,
+    volatilityScore: 60,
+    oracleReliability: 82,
+    marketCapUsd: 50_000_000,
+    recommendedLltv: 6200,
+    notes: "xStocks Tesla.",
+    category: "RWA Stock",
+    issuer: "xStocks",
+  },
+  {
+    symbol: "AAPLx",
+    name: "Apple (xStocks)",
+    address: "0x9d275685dC284C8eB1C79f6ABA7a63Dc75ec890a",
+    chainId: 1,
+    decimals: 18,
+    liquidityScore: 70,
+    volatilityScore: 40,
+    oracleReliability: 82,
+    marketCapUsd: 40_000_000,
+    recommendedLltv: 6500,
+    notes: "xStocks Apple.",
+    category: "RWA Stock",
+    issuer: "xStocks",
   },
   // BNB Chain - bStocks
   {
@@ -177,12 +133,10 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
     volatilityScore: 55,
     oracleReliability: 80,
     marketCapUsd: 170_000_000,
-    recommendedLltv: 7200,
-    notes: "Binance bStocks NVDA. Highest volume among tokenized stocks. Strong PancakeSwap pools.",
-    lpApr: "10–30%",
-    volume24h: "$40–90M",
-    poolSize: "$0.5–1.3M",
+    recommendedLltv: 6200,
+    notes: "Binance bStocks NVDA.",
     category: "RWA Stock",
+    issuer: "bStocks",
   },
   {
     symbol: "TSLAB",
@@ -194,47 +148,72 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
     volatilityScore: 60,
     oracleReliability: 80,
     marketCapUsd: 50_000_000,
-    recommendedLltv: 7000,
-    notes: "Binance bStocks TSLA. Solid BSC liquidity.",
-    lpApr: "5–25%",
-    volume24h: "High",
-    poolSize: "Decent",
+    recommendedLltv: 6200,
+    notes: "Binance bStocks TSLA.",
     category: "RWA Stock",
+    issuer: "bStocks",
   },
-  // Ethereum / multi - xStocks (example on ETH)
+
+  // --- Commodities & Metals ---
   {
-    symbol: "NVDAx",
-    name: "NVIDIA (xStock)",
-    address: "0xplaceholder_nvdax_eth",
+    symbol: "PAXG",
+    name: "PAX Gold",
+    address: "0x45804880De22913dAFE09f4980848ECE6EcbAf78",
+    chainId: 1,
+    decimals: 18,
+    liquidityScore: 90,
+    volatilityScore: 25,
+    oracleReliability: 95,
+    marketCapUsd: 500_000_000,
+    recommendedLltv: 7500,
+    notes: "Tokenized gold (1 token ≈ 1 troy oz).",
+    category: "RWA Metal",
+    issuer: "Paxos",
+  },
+  {
+    symbol: "XAUT",
+    name: "Tether Gold",
+    address: "0x68749665FF8D2d112Fa859AA293F07A622782F38",
+    chainId: 1,
+    decimals: 6,
+    liquidityScore: 85,
+    volatilityScore: 25,
+    oracleReliability: 92,
+    marketCapUsd: 400_000_000,
+    recommendedLltv: 7500,
+    notes: "Tokenized gold.",
+    category: "RWA Metal",
+    issuer: "Tether",
+  },
+  {
+    symbol: "SLVon",
+    name: "iShares Silver Trust (Ondo)",
+    address: "0xplaceholder_slvon",
+    chainId: 1,
+    decimals: 18,
+    liquidityScore: 60,
+    volatilityScore: 35,
+    oracleReliability: 80,
+    marketCapUsd: 23_000_000,
+    recommendedLltv: 7000,
+    notes: "Ondo tokenized silver ETF.",
+    category: "RWA Metal",
+    issuer: "Ondo",
+  },
+  {
+    symbol: "GLDx",
+    name: "SPDR Gold Shares (xStocks)",
+    address: "0xplaceholder_gldx",
     chainId: 1,
     decimals: 18,
     liquidityScore: 65,
-    volatilityScore: 55,
+    volatilityScore: 25,
     oracleReliability: 82,
-    marketCapUsd: 150_000_000,
-    recommendedLltv: 7000,
-    notes: "xStocks (Backed) NVDA. Available on multiple chains. Kamino vaults up to ~5%.",
-    lpApr: "8–35% (Solana)",
-    volume24h: "$0.7–1.2M spot",
-    poolSize: "$1–5M",
-    category: "RWA Stock",
-  },
-  {
-    symbol: "TSLAx",
-    name: "Tesla (xStock)",
-    address: "0xplaceholder_tslax",
-    chainId: 1,
-    decimals: 18,
-    liquidityScore: 68,
-    volatilityScore: 60,
-    oracleReliability: 82,
-    marketCapUsd: 50_000_000,
-    recommendedLltv: 6800,
-    notes: "xStocks Tesla. Strong multi-chain presence.",
-    lpApr: "5–20%",
-    volume24h: "$1–8M",
-    poolSize: "$1–5M",
-    category: "RWA Stock",
+    marketCapUsd: 7_000_000,
+    recommendedLltv: 7500,
+    notes: "xStocks tokenized gold ETF.",
+    category: "RWA Metal",
+    issuer: "xStocks",
   },
 ];
 
@@ -243,22 +222,22 @@ export const VAULTS: VaultInfo[] = [
     chainId: 1,
     name: "Matrix Ethereum Vault",
     symbol: "mETH",
-    acceptedAssets: ["USDC", "USDT", "DAI"],
-    description: "Single vault per chain accepting major stablecoins. Allocates across lending and RWA strategies on Ethereum.",
+    acceptedAssets: ["USDC", "USDT"],
+    description: "Treasury vault for Ethereum. Accepts USDC and USDT equally.",
   },
   {
     chainId: 56,
     name: "Matrix BNB Vault",
     symbol: "mBNB",
-    acceptedAssets: ["USDC", "USDT", "BUSD"],
-    description: "Single vault for BNB Chain. Accepts major stablecoins without distinguishing USDT vs USDC.",
+    acceptedAssets: ["USDC", "USDT"],
+    description: "Treasury vault for BNB Chain. Accepts USDC and USDT equally.",
   },
   {
     chainId: 8453,
     name: "Matrix Base Vault",
     symbol: "mBASE",
     acceptedAssets: ["USDC", "USDT"],
-    description: "Single vault for Base. Stablecoin deposits are fungible within the vault.",
+    description: "Treasury vault for Base. Accepts USDC and USDT equally.",
   },
   {
     chainId: 11155111,
@@ -266,7 +245,7 @@ export const VAULTS: VaultInfo[] = [
     symbol: "mSEP",
     address: "0x9110961275b68Fd829A5d14A8eD10Dd4fc5B9655",
     acceptedAssets: ["USDC", "USDT"],
-    description: "Testnet vault for Sepolia.",
+    description: "Testnet treasury vault for Sepolia.",
   },
 ];
 
