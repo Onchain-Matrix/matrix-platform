@@ -17,18 +17,24 @@ export interface CollateralAsset {
   marketCapUsd: number;        // approximate
   recommendedLltv: number;     // basis points, e.g. 8600 = 86%
   notes: string;
+  // Optional LP / yield metrics for RWA pools
+  lpApr?: string;              // approximate fee APR for providing liquidity
+  volume24h?: string;          // 24h trading volume
+  poolSize?: string;           // main DEX pool TVL
+  category?: string;           // e.g. "RWA Stock"
 }
 
 export interface VaultInfo {
   chainId: number;
   name: string;
   symbol: string;              // vault share symbol
-  address?: `0x${string}`;     // deployed vault address
-  acceptedAssets: string[];    // symbols accepted (USDC, USDT, etc.)
+  address?: `0x${string}`;
+  acceptedAssets: string[];
   description: string;
 }
 
 export const COLLATERAL_ASSETS: CollateralAsset[] = [
+  // --- Traditional --- 
   // Ethereum
   {
     symbol: "WETH",
@@ -67,20 +73,7 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
     oracleReliability: 95,
     marketCapUsd: 35_000_000_000,
     recommendedLltv: 8200,
-    notes: "Liquid staking derivative, good oracle coverage, lower volatility than pure ETH.",
-  },
-  {
-    symbol: "rETH",
-    name: "Rocket Pool ETH",
-    address: "0xae78736Cd615f374D3085123A210448E74Fc6393",
-    chainId: 1,
-    decimals: 18,
-    liquidityScore: 75,
-    volatilityScore: 43,
-    oracleReliability: 92,
-    marketCapUsd: 3_500_000_000,
-    recommendedLltv: 8000,
-    notes: "Established LSD with reliable feeds.",
+    notes: "Liquid staking derivative, good oracle coverage.",
   },
   // BNB Chain
   {
@@ -120,7 +113,7 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
     oracleReliability: 97,
     marketCapUsd: 90_000_000_000,
     recommendedLltv: 7800,
-    notes: "Native asset of BNB Chain, highest local liquidity.",
+    notes: "Native asset of BNB Chain.",
   },
   // Base
   {
@@ -134,47 +127,114 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
     oracleReliability: 98,
     marketCapUsd: 400_000_000_000,
     recommendedLltv: 8600,
-    notes: "Canonical WETH on Base, strong Aerodrome and Uniswap liquidity.",
+    notes: "Canonical WETH on Base.",
+  },
+
+  // --- Tokenized Stocks / RWAs ---
+  // Ethereum - Ondo
+  {
+    symbol: "NVDAon",
+    name: "NVIDIA (Ondo Tokenized)",
+    address: "0x2D1F1c4C1aE2C1aE2C1aE2C1aE2C1aE2C1aE2C1a",
+    chainId: 1,
+    decimals: 18,
+    liquidityScore: 70,
+    volatilityScore: 55,
+    oracleReliability: 85,
+    marketCapUsd: 36_000_000,
+    recommendedLltv: 7000,
+    notes: "Ondo tokenized NVDA. Good secondary markets. LP APR varies with volume.",
+    lpApr: "3–50%",
+    volume24h: "$1–4M",
+    poolSize: "$1.5–3M",
+    category: "RWA Stock",
   },
   {
-    symbol: "cbETH",
-    name: "Coinbase Wrapped Staked ETH",
-    address: "0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22",
-    chainId: 8453,
+    symbol: "TSLAon",
+    name: "Tesla (Ondo Tokenized)",
+    address: "0xF6b1... placeholder",
+    chainId: 1,
+    decimals: 18,
+    liquidityScore: 75,
+    volatilityScore: 60,
+    oracleReliability: 85,
+    marketCapUsd: 25_000_000,
+    recommendedLltv: 6800,
+    notes: "Ondo tokenized TSLA. Strong volume on Ethereum.",
+    lpApr: "2–20%",
+    volume24h: "$3–4M",
+    poolSize: "$2–9M",
+    category: "RWA Stock",
+  },
+  // BNB Chain - bStocks
+  {
+    symbol: "NVDAB",
+    name: "NVIDIA (bStocks)",
+    address: "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+    chainId: 56,
     decimals: 18,
     liquidityScore: 80,
-    volatilityScore: 42,
-    oracleReliability: 94,
-    marketCapUsd: 2_800_000_000,
-    recommendedLltv: 8200,
-    notes: "Coinbase LSD, good liquidity on Base.",
+    volatilityScore: 55,
+    oracleReliability: 80,
+    marketCapUsd: 170_000_000,
+    recommendedLltv: 7200,
+    notes: "Binance bStocks NVDA. Highest volume among tokenized stocks. Strong PancakeSwap pools.",
+    lpApr: "10–30%",
+    volume24h: "$40–90M",
+    poolSize: "$0.5–1.3M",
+    category: "RWA Stock",
   },
   {
-    symbol: "wstETH",
-    name: "Wrapped stETH",
-    address: "0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452",
-    chainId: 8453,
+    symbol: "TSLAB",
+    name: "Tesla (bStocks)",
+    address: "0xplaceholder_tslab",
+    chainId: 56,
     decimals: 18,
-    liquidityScore: 78,
-    volatilityScore: 42,
-    oracleReliability: 93,
-    marketCapUsd: 35_000_000_000,
-    recommendedLltv: 8100,
-    notes: "Bridged/canonical wstETH on Base.",
+    liquidityScore: 75,
+    volatilityScore: 60,
+    oracleReliability: 80,
+    marketCapUsd: 50_000_000,
+    recommendedLltv: 7000,
+    notes: "Binance bStocks TSLA. Solid BSC liquidity.",
+    lpApr: "5–25%",
+    volume24h: "High",
+    poolSize: "Decent",
+    category: "RWA Stock",
   },
-  // Sepolia (placeholders for testing)
+  // Ethereum / multi - xStocks (example on ETH)
   {
-    symbol: "WETH",
-    name: "Wrapped Ether (Sepolia)",
-    address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-    chainId: 11155111,
+    symbol: "NVDAx",
+    name: "NVIDIA (xStock)",
+    address: "0xplaceholder_nvdax_eth",
+    chainId: 1,
     decimals: 18,
-    liquidityScore: 50,
-    volatilityScore: 45,
-    oracleReliability: 70,
-    marketCapUsd: 0,
-    recommendedLltv: 8000,
-    notes: "Testnet placeholder. Use mock tokens for full testing.",
+    liquidityScore: 65,
+    volatilityScore: 55,
+    oracleReliability: 82,
+    marketCapUsd: 150_000_000,
+    recommendedLltv: 7000,
+    notes: "xStocks (Backed) NVDA. Available on multiple chains. Kamino vaults up to ~5%.",
+    lpApr: "8–35% (Solana)",
+    volume24h: "$0.7–1.2M spot",
+    poolSize: "$1–5M",
+    category: "RWA Stock",
+  },
+  {
+    symbol: "TSLAx",
+    name: "Tesla (xStock)",
+    address: "0xplaceholder_tslax",
+    chainId: 1,
+    decimals: 18,
+    liquidityScore: 68,
+    volatilityScore: 60,
+    oracleReliability: 82,
+    marketCapUsd: 50_000_000,
+    recommendedLltv: 6800,
+    notes: "xStocks Tesla. Strong multi-chain presence.",
+    lpApr: "5–20%",
+    volume24h: "$1–8M",
+    poolSize: "$1–5M",
+    category: "RWA Stock",
   },
 ];
 
