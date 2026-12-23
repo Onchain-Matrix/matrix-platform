@@ -1,6 +1,7 @@
 /**
  * Collateral assets and vaults for Onchain Matrix.
  * Focus on tokenized RWAs (stocks, commodities, metals) from legitimate issuers.
+ * Addresses verified from issuer registries and on-chain sources.
  */
 
 export interface CollateralAsset {
@@ -13,9 +14,9 @@ export interface CollateralAsset {
   volatilityScore: number;
   oracleReliability: number;
   marketCapUsd: number;
-  recommendedLltv: number;     // basis points — ~6200 = 62% for equities (Morpho-style)
+  recommendedLltv: number;
   notes: string;
-  category?: string;           // "RWA Stock" | "RWA Commodity" | "RWA Metal"
+  category?: string;
   issuer?: string;
 }
 
@@ -30,11 +31,11 @@ export interface VaultInfo {
 
 export const COLLATERAL_ASSETS: CollateralAsset[] = [
   // --- Tokenized Stocks ---
-  // Ethereum - Ondo
+  // Ethereum - Ondo (verified)
   {
     symbol: "NVDAon",
     name: "NVIDIA (Ondo)",
-    address: "0x2D1F1c4C1aE2C1aE2C1aE2C1aE2C1aE2C1aE2C1a",
+    address: "0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE",
     chainId: 1,
     decimals: 18,
     liquidityScore: 70,
@@ -64,7 +65,7 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
   {
     symbol: "AAPLon",
     name: "Apple (Ondo)",
-    address: "0xplaceholder_aaplon",
+    address: "0x14c3abF95Cb9C93a8b82C1CdCB76D72Cb87b2d4c",
     chainId: 1,
     decimals: 18,
     liquidityScore: 72,
@@ -79,7 +80,7 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
   {
     symbol: "MSFTon",
     name: "Microsoft (Ondo)",
-    address: "0xplaceholder_msfton",
+    address: "0xB812837b81a3a6b81d7CD74CfB19A7f2784555E5",
     chainId: 1,
     decimals: 18,
     liquidityScore: 70,
@@ -92,36 +93,21 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
     issuer: "Ondo",
   },
   {
-    symbol: "AMZNon",
-    name: "Amazon (Ondo)",
-    address: "0xplaceholder_amznon",
+    symbol: "GOOGLon",
+    name: "Alphabet (Ondo)",
+    address: "0xbA47214eDd2bb43099611b208f75E4b42FDcfEDc",
     chainId: 1,
     decimals: 18,
     liquidityScore: 68,
-    volatilityScore: 45,
+    volatilityScore: 42,
     oracleReliability: 85,
     marketCapUsd: 15_000_000,
-    recommendedLltv: 6200,
-    notes: "Ondo tokenized AMZN.",
+    recommendedLltv: 6400,
+    notes: "Ondo tokenized GOOGL.",
     category: "RWA Stock",
     issuer: "Ondo",
   },
-  // Ethereum - xStocks
-  {
-    symbol: "NVDAx",
-    name: "NVIDIA (xStocks)",
-    address: "0xplaceholder_nvdax",
-    chainId: 1,
-    decimals: 18,
-    liquidityScore: 65,
-    volatilityScore: 55,
-    oracleReliability: 82,
-    marketCapUsd: 150_000_000,
-    recommendedLltv: 6200,
-    notes: "xStocks (Backed) NVDA.",
-    category: "RWA Stock",
-    issuer: "xStocks",
-  },
+  // Ethereum - xStocks (verified)
   {
     symbol: "TSLAx",
     name: "Tesla (xStocks)",
@@ -152,21 +138,6 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
     category: "RWA Stock",
     issuer: "xStocks",
   },
-  {
-    symbol: "GOOGLx",
-    name: "Alphabet (xStocks)",
-    address: "0xplaceholder_googlx",
-    chainId: 1,
-    decimals: 18,
-    liquidityScore: 66,
-    volatilityScore: 42,
-    oracleReliability: 82,
-    marketCapUsd: 30_000_000,
-    recommendedLltv: 6400,
-    notes: "xStocks Alphabet.",
-    category: "RWA Stock",
-    issuer: "xStocks",
-  },
   // BNB Chain - bStocks
   {
     symbol: "NVDAB",
@@ -186,7 +157,7 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
   {
     symbol: "TSLAB",
     name: "Tesla (bStocks)",
-    address: "0xplaceholder_tslab",
+    address: "0x5b1910eAaD6450E50f816082Aa078C41F10C292f",
     chainId: 56,
     decimals: 18,
     liquidityScore: 75,
@@ -198,23 +169,8 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
     category: "RWA Stock",
     issuer: "bStocks",
   },
-  {
-    symbol: "AAPLB",
-    name: "Apple (bStocks)",
-    address: "0xplaceholder_aaplb",
-    chainId: 56,
-    decimals: 18,
-    liquidityScore: 72,
-    volatilityScore: 40,
-    oracleReliability: 80,
-    marketCapUsd: 35_000_000,
-    recommendedLltv: 6500,
-    notes: "Binance bStocks AAPL.",
-    category: "RWA Stock",
-    issuer: "bStocks",
-  },
 
-  // --- Commodities & Metals ---
+  // --- Metals ---
   {
     symbol: "PAXG",
     name: "PAX Gold",
@@ -244,66 +200,6 @@ export const COLLATERAL_ASSETS: CollateralAsset[] = [
     notes: "Tokenized gold.",
     category: "RWA Metal",
     issuer: "Tether",
-  },
-  {
-    symbol: "SLVon",
-    name: "iShares Silver Trust (Ondo)",
-    address: "0xplaceholder_slvon",
-    chainId: 1,
-    decimals: 18,
-    liquidityScore: 60,
-    volatilityScore: 35,
-    oracleReliability: 80,
-    marketCapUsd: 23_000_000,
-    recommendedLltv: 7000,
-    notes: "Ondo tokenized silver ETF.",
-    category: "RWA Metal",
-    issuer: "Ondo",
-  },
-  {
-    symbol: "GLDx",
-    name: "SPDR Gold Shares (xStocks)",
-    address: "0xplaceholder_gldx",
-    chainId: 1,
-    decimals: 18,
-    liquidityScore: 65,
-    volatilityScore: 25,
-    oracleReliability: 82,
-    marketCapUsd: 7_000_000,
-    recommendedLltv: 7500,
-    notes: "xStocks tokenized gold ETF.",
-    category: "RWA Metal",
-    issuer: "xStocks",
-  },
-  {
-    symbol: "OILon",
-    name: "Oil (Ondo)",
-    address: "0xplaceholder_oilon",
-    chainId: 1,
-    decimals: 18,
-    liquidityScore: 55,
-    volatilityScore: 50,
-    oracleReliability: 75,
-    marketCapUsd: 12_000_000,
-    recommendedLltv: 5800,
-    notes: "Ondo tokenized oil exposure.",
-    category: "RWA Commodity",
-    issuer: "Ondo",
-  },
-  {
-    symbol: "GASx",
-    name: "Natural Gas (xStocks)",
-    address: "0xplaceholder_gasx",
-    chainId: 1,
-    decimals: 18,
-    liquidityScore: 50,
-    volatilityScore: 55,
-    oracleReliability: 75,
-    marketCapUsd: 8_000_000,
-    recommendedLltv: 5500,
-    notes: "xStocks natural gas.",
-    category: "RWA Commodity",
-    issuer: "xStocks",
   },
 ];
 
