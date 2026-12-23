@@ -1,6 +1,10 @@
 /**
- * Multi-chain address book for Onchain Matrix markets.
+ * Multi-chain address book for Onchain Matrix.
+ * All contracts are deployed from the same owner address across EVM chains.
+ * Update market/vault after each deployment.
  */
+
+export const DEPLOYER = "0x06174575CAa02D508Ce45b194bD868C3b434BeFA" as const;
 
 export interface ChainAddresses {
   chainId: number;
@@ -37,6 +41,15 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     loanToken: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
     collateralToken: "0x2170Ed0880ac9A755fd29B2688956BD959F933F8",
     chainlinkFeed: "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e",
+    market: "0x0000000000000000000000000000000000000000",
+    vault: "0x0000000000000000000000000000000000000000",
+  },
+  97: {
+    chainId: 97,
+    name: "BNB Testnet",
+    loanToken: "0x0000000000000000000000000000000000000000",
+    collateralToken: "0x0000000000000000000000000000000000000000",
+    chainlinkFeed: "0x0000000000000000000000000000000000000000",
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
   },
