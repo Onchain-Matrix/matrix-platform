@@ -22,7 +22,7 @@ export default function Home() {
       <div className="app">
         <header className="nav">
           <div className="brand" onClick={() => setSection("home")} style={{ cursor: "pointer" }}>
-            <img src="/logo.svg" alt="Onchain Matrix" style={{ height: 36 }} />
+            <img src="/logo.png" alt="Onchain Matrix" style={{ height: 36 }} />
           </div>
           <nav className="nav-links">
             <button className={section === "earn" ? "active" : ""} onClick={() => setSection("earn")}>Earn</button>
@@ -60,7 +60,7 @@ export default function Home() {
     <div>
       <header className="nav">
         <div className="brand">
-          <img src="/logo.svg" alt="Onchain Matrix" style={{ height: 40 }} />
+          <img src="/logo.png" alt="Onchain Matrix" style={{ height: 40 }} />
         </div>
         <nav className="nav-links">
           <button onClick={() => setSection("earn")}>Earn</button>
