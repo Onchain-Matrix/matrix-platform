@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAccount, useWriteContract, useChainId } from "wagmi";
 import { parseUnits } from "viem";
 import { MATRIX_MARKET_ABI, MARKET_ADDRESSES, LOAN_TOKENS, COLLATERAL_TOKENS } from "../config/contracts";
+import CollateralList from "./CollateralList";
 
 const ERC20_ABI = [
   { name: "approve", type: "function", stateMutability: "nonpayable", inputs: [{name:"spender",type:"address"},{name:"amount",type:"uint256"}], outputs: [{type:"bool"}] },
@@ -51,7 +52,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Lend & Borrow · Isolated Markets</h2>
-        <p>Supply assets to earn interest or post approved collateral and borrow against it. Each market is isolated.</p>
+        <p>Supply assets to earn interest or post approved collateral and borrow against it. Each market is isolated. Collateral is accepted based on liquidity, volatility, and oracle reliability.</p>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginTop: 24 }}>
@@ -59,11 +60,11 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
           <h3>Available Markets</h3>
           <div style={{ marginTop: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #222" }}>
-              <span>USDC / WETH</span>
+              <span>Stablecoin / WETH</span>
               <span style={{ color: "#4ade80" }}>Supply 3.2% · Borrow 5.1%</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0" }}>
-              <span>USDT / WETH</span>
+              <span>Stablecoin / WBTC</span>
               <span style={{ color: "#4ade80" }}>Supply 3.0% · Borrow 4.9%</span>
             </div>
           </div>
@@ -88,8 +89,10 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
         </div>
       </div>
 
+      <CollateralList />
+
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Withdraw supplied assets when market liquidity allows. Isolation depends on the market. Monitor your health factor if borrowing.
+        Withdraw supplied assets when market liquidity allows. Isolation depends on the market. Monitor your health factor if borrowing. Collateral quality scores inform listing and LLTV.
       </p>
     </div>
   );
