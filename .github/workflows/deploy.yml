@@ -36,45 +36,45 @@ jobs:
 
       - name: Set RPC URL
         run: |
-          case "${{ github.event.inputs.chain }}" in
+          case "${{ github.event.inputs.chain }}`" in
             bnb-testnet)
-              echo "RPC_URL=${{ secrets.BNB_TESTNET_RPC_URL }}" >> $GITHUB_ENV
+              echo "RPC_URL=${{ secrets.BNB_TESTNET_RPC_URL }}`" >> $`G`I`T`H`U`B_`E`N`V
               ;;
             base)
-              echo "RPC_URL=${{ secrets.BASE_RPC_URL }}" >> $GITHUB_ENV
+              echo "RPC_URL=${{ secrets.BASE_RPC_URL }}`" >> $`G`I`T`H`U`B_`E`N`V
               ;;
             arbitrum)
-              echo "RPC_URL=${{ secrets.ARBITRUM_RPC_URL }}" >> $GITHUB_ENV
+              echo "RPC_URL=${{ secrets.ARBITRUM_RPC_URL }}`" >> $`G`I`T`H`U`B_`E`N`V
               ;;
             robinhood-testnet)
-              echo "RPC_URL=${{ secrets.ROBINHOOD_TESTNET_RPC_URL }}" >> $GITHUB_ENV
+              echo "RPC_URL=${{ secrets.ROBINHOOD_TESTNET_RPC_URL }}`" >> $`G`I`T`H`U`B_`E`N`V
               ;;
             sepolia)
-              echo "RPC_URL=${{ secrets.SEPOLIA_RPC_URL }}" >> $GITHUB_ENV
+              echo "RPC_URL=${{ secrets.SEPOLIA_RPC_URL }}`" >> $`G`I`T`H`U`B_`E`N`V
               ;;
-          esac
+          `e`s`a`c
 
       - name: Deploy Market + Vault
         working-directory: contracts
         env:
-          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
-          LOAN_TOKEN: ${{ secrets[format('{0}_LOAN_TOKEN', github.event.inputs.chain)] }}
-          COLLATERAL_TOKEN: ${{ secrets[format('{0}_COLLATERAL_TOKEN', github.event.inputs.chain)] }}
-          PRIMARY_FEED: ${{ secrets[format('{0}_PRIMARY_FEED', github.event.inputs.chain)] }}
-          SECONDARY_FEED: ${{ secrets[format('{0}_SECONDARY_FEED', github.event.inputs.chain)] }}
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}`
+          LOAN_TOKEN: ${{ secrets[format('{0}_LOAN_TOKEN', github.event.inputs.chain)] }}`
+          COLLATERAL_TOKEN: ${{ secrets[format('{0}_COLLATERAL_TOKEN', github.event.inputs.chain)] }}`
+          PRIMARY_FEED: ${{ secrets[format('{0}_PRIMARY_FEED', github.event.inputs.chain)] }}`
+          SECONDARY_FEED: ${{ secrets[format('{0}_SECONDARY_FEED', github.event.inputs.chain)] }}`
         run: |
-          forge script script/Deploy.s.sol --rpc-url $RPC_URL --broadcast
+          forge script script/Deploy.s.sol --rpc-url $`R`P`C_`U`R`L --broadcast
 
       - name: Deploy Mock Tokens
-        if: ${{ github.event.inputs.deploy_mocks == 'true' }}
+        if: ${{ github.event.inputs.deploy_mocks == 'true' }}`
         working-directory: contracts
         env:
-          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}`
         run: |
-          forge script script/DeployMocks.s.sol --rpc-url $RPC_URL --broadcast
+          forge script script/DeployMocks.s.sol --rpc-url $`R`P`C_`U`R`L --broadcast
 
       - name: Upload deployment artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: deployment-${{ github.event.inputs.chain }}
+          name: deployment-${{ github.event.inputs.chain }}`
           path: contracts/broadcast/
