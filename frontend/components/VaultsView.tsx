@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useAccount, useChainId } from "wagmi";
 import VaultModal from "./VaultModal";
-import { getVaultByChain } from "../config/assets";
+import { VAULTS } from "../config/assets";
 import { ADDRESS_BOOK } from "../config/addresses";
 import { useChainPreference } from "../context/ChainPreference";
 
@@ -11,32 +11,17 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
   const { isConnected: wagmiConnected } = useAccount();
   const connectedChainId = useChainId();
   const { preferredChainId } = useChainPreference();
-  const chainId = wagmiConnected ? connectedChainId : preferredChainId;
+  const selectedChainId = wagmiConnected ? connectedChainId : preferredChainId;
 
-  const vault = getVaultByChain(chainId);
-  const addrs = ADDRESS_BOOK[chainId];
   const [selected, setSelected] = useState<{ name: string; asset: string; address: `0x${string}`; mode: "deposit" | "redeem" } | null>(null);
 
-  if (!vault) {
-    return (
-      <div>
-        <div className="section-header">
-          <h2>Earn · Managed Vaults</h2>
-          <p>One vault per chain. Deposit USDC or USDT and receive ERC-4626 shares.</p>
-        </div>
-        <p className="empty-note">Select a supported chain (Ethereum, Sepolia, BNB Chain, or Base) to see the vault.</p>
-      </div>
-    );
-  }
-
-  const vaultAddress = (vault.address || addrs?.vault || "0x0000000000000000000000000000000000000000") as `0x${string}`;
-  const assetsLabel = vault.acceptedAssets.filter(a => a === "USDC" || a === "USDT").join(" / ") || vault.acceptedAssets.join(" / ");
+  const visibleVaults = VAULTS.filter((v) => v.chainId === selectedChainId);
 
   return (
     <div>
       <div className="section-header">
         <h2>Earn · Managed Vaults</h2>
-        <p>One vault per chain. Deposit USDC or USDT — both are accepted into the same vault and treated equally. You receive ERC-4626 shares representing your claim.</p>
+        <p>One vault per chain. Deposit USDC or USDT — both are accepted into the same vault. The list filters to the chain you select.</p>
       </div>
 
       <div className="table" style={{ marginTop: 24 }}>
@@ -49,36 +34,48 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
           <span>NAV</span>
           <span></span>
         </div>
-        <div className="table-row">
-          <span style={{ fontWeight: 600 }}>{addrs?.name || "—"}</span>
-          <div>
-            <div className="vault-name">{vault.name}</div>
-            <div className="vault-sub">{vault.symbol}</div>
+        {visibleVaults.length === 0 && (
+          <div className="table-row">
+            <span colSpan={7} style={{ color: "#888" }}>No vault for this chain yet.</span>
           </div>
-          <span style={{ fontWeight: 500 }}>{assetsLabel}</span>
-          <span style={{ color: "#4ade80" }}>4.8%</span>
-          <span>—</span>
-          <div>
-            <div className="nav-val">—</div>
-            <div className="nav-change">—</div>
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button
-              className="btn-sm"
-              onClick={() => setSelected({ name: vault.name, asset: "USDC / USDT", address: vaultAddress, mode: "deposit" })}
-              disabled={!isConnected}
-            >
-              Deposit
-            </button>
-            <button
-              className="btn-sm"
-              onClick={() => setSelected({ name: vault.name, asset: vault.symbol, address: vaultAddress, mode: "redeem" })}
-              disabled={!isConnected}
-            >
-              Redeem
-            </button>
-          </div>
-        </div>
+        )}
+        {visibleVaults.map((vault) => {
+          const addrs = ADDRESS_BOOK[vault.chainId];
+          const vaultAddress = (vault.address || addrs?.vault || "0x0000000000000000000000000000000000000000") as `0x${string}`;
+          const assetsLabel = vault.acceptedAssets.filter(a => a === "USDC" || a === "USDT").join(" / ") || vault.acceptedAssets.join(" / ");
+          return (
+            <div className="table-row" key={vault.chainId}>
+              <span style={{ fontWeight: 600 }}>{addrs?.name || "—"}</span>
+              <div>
+                <div className="vault-name">{vault.name}</div>
+                <div className="vault-sub">{vault.symbol}</div>
+              </div>
+              <span style={{ fontWeight: 500 }}>{assetsLabel}</span>
+              <span style={{ color: "#4ade80" }}>4.8%</span>
+              <span>—</span>
+              <div>
+                <div className="nav-val">—</div>
+                <div className="nav-change">—</div>
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  className="btn-sm"
+                  onClick={() => setSelected({ name: vault.name, asset: "USDC / USDT", address: vaultAddress, mode: "deposit" })}
+                  disabled={!isConnected}
+                >
+                  Deposit
+                </button>
+                <button
+                  className="btn-sm"
+                  onClick={() => setSelected({ name: vault.name, asset: vault.symbol, address: vaultAddress, mode: "redeem" })}
+                  disabled={!isConnected}
+                >
+                  Redeem
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {!isConnected && (
@@ -86,7 +83,7 @@ export default function VaultsView({ isConnected }: { isConnected: boolean }) {
       )}
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Vault shares give a redemption claim and eligibility for Stablecoin Airdrops from realized surplus after losses, costs, and reserves. Payouts are not guaranteed. Redemptions settle at net value. One vault per chain — USDC and USDT are treated equally.
+        Vault shares give a redemption claim and eligibility for Stablecoin Airdrops from realized surplus after losses, costs, and reserves. Payouts are not guaranteed. One vault per chain — USDC and USDT are treated equally.
       </p>
 
       {selected && (
