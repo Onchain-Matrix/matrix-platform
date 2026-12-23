@@ -1,7 +1,6 @@
 /**
  * Multi-chain address book for Onchain Matrix.
- * All contracts are deployed from the same owner address across EVM chains.
- * Update market/vault after each deployment.
+ * All contracts deployed from the same owner: 0x06174575CAa02D508Ce45b194bD868C3b434BeFA
  */
 
 export const DEPLOYER = "0x06174575CAa02D508Ce45b194bD868C3b434BeFA" as const;
@@ -32,8 +31,8 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     loanToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
     collateralToken: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
     chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
-    market: "0x808FBd2dcb02302629F1dE7BbE105c95e0A70B12",
-    vault: "0x9110961275b68Fd829A5d14A8eD10Dd4fc5B9655",
+    market: "0xDE3e2EB8d37cE9eCDbC9f8F2e67f3B27053b5C9e",
+    vault: "0xb24f5C53D389776d1D1Bcf62e818FE32b0e3b5DA",
   },
   56: {
     chainId: 56,
@@ -47,9 +46,9 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
   97: {
     chainId: 97,
     name: "BNB Testnet",
-    loanToken: "0x0000000000000000000000000000000000000000",
-    collateralToken: "0x0000000000000000000000000000000000000000",
-    chainlinkFeed: "0x0000000000000000000000000000000000000000",
+    loanToken: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+    collateralToken: "0x2170Ed0880ac9A755fd29B2688956BD959F933F8",
+    chainlinkFeed: "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e",
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
   },
