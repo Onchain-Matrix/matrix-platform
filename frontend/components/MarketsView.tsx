@@ -6,7 +6,6 @@ import { parseUnits, formatUnits } from "viem";
 import { MATRIX_MARKET_ABI, MARKET_ADDRESSES } from "../config/contracts";
 import { getCollateralByChain } from "../config/assets";
 import { useChainPreference } from "../context/ChainPreference";
-import ConfirmModal from "./ConfirmModal";
 
 const ERC20_ABI = [
   { name: "approve", type: "function", stateMutability: "nonpayable", inputs: [{name:"spender",type:"address"},{name:"amount",type:"uint256"}], outputs: [{type:"bool"}] },
@@ -17,14 +16,16 @@ const STABLES: Record<number, { USDC: `0x${string}`; USDT: `0x${string}` }> = {
   56: { USDC: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", USDT: "0x55d398326f99059fF775485246999027B3197955" },
   8453: { USDC: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", USDT: "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2" },
   11155111: { USDC: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", USDT: "0xdAC17F958D2ee523a2206206994597C13D831ec7" },
+  97: { USDC: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", USDT: "0x55d398326f99059fF775485246999027B3197955" },
 };
 
 export default function MarketsView({ isConnected }: { isConnected: boolean }) {
-  const [amount, setAmount] = useState("");
+  const [supplyAmount, setSupplyAmount] = useState("");
   const [collateralAmount, setCollateralAmount] = useState("");
+  const [borrowAmount, setBorrowAmount] = useState("");
   const [supplyToken, setSupplyToken] = useState<"USDC" | "USDT">("USDC");
+  const [borrowToken, setBorrowToken] = useState<"USDC" | "USDT">("USDC");
   const [selectedCollateral, setSelectedCollateral] = useState("");
-  const [pending, setPending] = useState<{type: string; label: string} | null>(null);
   const { address, chain, isConnected: wagmiConnected } = useAccount();
   const connectedChainId = useChainId();
   const { preferredChainId } = useChainPreference();
@@ -33,12 +34,12 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
 
   const market = MARKET_ADDRESSES[chainId] || "0x0000000000000000000000000000000000000000";
   const stables = STABLES[chainId] || STABLES[1];
-  const loanTokenAddr = stables[supplyToken];
+  const supplyTokenAddr = stables[supplyToken];
+  const borrowTokenAddr = stables[borrowToken];
 
   const rwaCollaterals = getCollateralByChain(chainId).filter(a => a.category === "RWA Stock" || a.category === "RWA Commodity" || a.category === "RWA Metal");
   const selectedCol = rwaCollaterals.find(c => c.symbol === selectedCollateral);
 
-  // Live position reads
   const { data: userSupply } = useReadContract({
     address: market,
     abi: MATRIX_MARKET_ABI,
@@ -71,24 +72,24 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const format = (v: bigint | undefined) => v ? Number(formatUnits(v, 18)).toFixed(2) : "0.00";
 
   const approveSupply = () => {
-    if (!address || !chain || !amount) return;
+    if (!address || !chain || !supplyAmount) return;
     writeContract({
-      address: loanTokenAddr,
+      address: supplyTokenAddr,
       abi: ERC20_ABI,
       functionName: "approve",
-      args: [market, parseUnits(amount, 18)],
+      args: [market, parseUnits(supplyAmount, 18)],
       account: address,
       chain,
     });
   };
 
   const doSupply = () => {
-    if (!address || !chain || !amount) return;
+    if (!address || !chain || !supplyAmount) return;
     writeContract({
       address: market,
       abi: MATRIX_MARKET_ABI,
       functionName: "supply",
-      args: [parseUnits(amount, 18)],
+      args: [parseUnits(supplyAmount, 18)],
       account: address,
       chain,
     });
@@ -119,12 +120,12 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   };
 
   const doBorrow = () => {
-    if (!address || !chain || !amount) return;
+    if (!address || !chain || !borrowAmount) return;
     writeContract({
       address: market,
       abi: MATRIX_MARKET_ABI,
       functionName: "borrow",
-      args: [parseUnits(amount, 18)],
+      args: [parseUnits(borrowAmount, 18)],
       account: address,
       chain,
     });
@@ -141,14 +142,14 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Lend & Borrow · Isolated Markets</h2>
-        <p>Supply stablecoins to earn. Deposit RWA collateral then borrow. Positions are read live from the market contract.</p>
+        <p>Supply stablecoins to earn. Deposit RWA collateral then borrow USDC or USDT. Positions are read live from the market contract.</p>
       </div>
 
       {isConnected && market !== "0x0000000000000000000000000000000000000000" && (
         <div className="card" style={{ marginTop: 16, marginBottom: 24 }}>
           <h3>Your Position</h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginTop: 12 }}>
-            <div><div style={{ fontSize: 12, color: "#888" }}>Supplied</div><div style={{ fontSize: 18 }}>{format(userSupply as bigint)} USDC/USDT</div></div>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Supplied</div><div style={{ fontSize: 18 }}>{format(userSupply as bigint)}</div></div>
             <div><div style={{ fontSize: 12, color: "#888" }}>Borrowed</div><div style={{ fontSize: 18 }}>{format(userBorrow as bigint)}</div></div>
             <div><div style={{ fontSize: 12, color: "#888" }}>Collateral</div><div style={{ fontSize: 18 }}>{format(userCollateral as bigint)}</div></div>
             <div><div style={{ fontSize: 12, color: "#888" }}>Health Factor</div><div style={{ fontSize: 18, color: health && (health as bigint) < 1e18 ? "#f87171" : "#4ade80" }}>{health ? Number(formatUnits(health as bigint, 18)).toFixed(2) : "—"}</div></div>
@@ -159,33 +160,43 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
         <div className="card">
           <h3>Supply to Earn</h3>
-          <p style={{ fontSize: 13, color: "#aaa", margin: "8px 0 12px" }}>1. Approve → 2. Supply. Interest accrues on-chain.</p>
-          <select value={supplyToken} onChange={(e) => setSupplyToken(e.target.value as "USDC" | "USDT")} style={{ width: "100%", padding: 8, marginBottom: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}>
+          <p style={{ fontSize: 13, color: "#aaa", margin: "8px 0 12px" }}>Choose the stablecoin you want to lend.</p>
+          <label style={{ fontSize: 13 }}>Asset</label>
+          <select value={supplyToken} onChange={(e) => setSupplyToken(e.target.value as "USDC" | "USDT")} style={{ width: "100%", padding: 8, marginTop: 4, marginBottom: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}>
             <option value="USDC">USDC</option>
             <option value="USDT">USDT</option>
           </select>
-          <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount" style={{ width: "100%", padding: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
+          <label style={{ fontSize: 13 }}>Amount</label>
+          <input type="number" value={supplyAmount} onChange={(e) => setSupplyAmount(e.target.value)} placeholder="0.00" style={{ width: "100%", padding: 8, marginTop: 4, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            <button onClick={approveSupply} disabled={!isConnected || !amount} style={{ flex: 1, padding: 10, background: "#333", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}>1. Approve</button>
-            <button onClick={doSupply} disabled={!isConnected || !amount} style={{ flex: 1, padding: 10, background: "#4ade80", color: "#000", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}>2. Supply</button>
+            <button onClick={approveSupply} disabled={!isConnected || !supplyAmount} style={{ flex: 1, padding: 10, background: "#333", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}>1. Approve</button>
+            <button onClick={doSupply} disabled={!isConnected || !supplyAmount} style={{ flex: 1, padding: 10, background: "#4ade80", color: "#000", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}>2. Supply</button>
           </div>
         </div>
 
         <div className="card">
           <h3>Borrow Against RWA</h3>
-          <p style={{ fontSize: 13, color: "#aaa", margin: "8px 0 12px" }}>1. Approve collateral → 2. Deposit collateral → 3. Borrow.</p>
-          <select value={selectedCollateral} onChange={(e) => setSelectedCollateral(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}>
+          <p style={{ fontSize: 13, color: "#aaa", margin: "8px 0 12px" }}>Choose collateral, deposit it, then borrow USDC or USDT.</p>
+          <label style={{ fontSize: 13 }}>Collateral Token</label>
+          <select value={selectedCollateral} onChange={(e) => setSelectedCollateral(e.target.value)} style={{ width: "100%", padding: 8, marginTop: 4, marginBottom: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}>
             <option value="">Select RWA collateral</option>
             {rwaCollaterals.map(c => (
               <option key={c.symbol + c.address} value={c.symbol}>{c.symbol} — {c.name}</option>
             ))}
           </select>
-          <input type="number" value={collateralAmount} onChange={(e) => setCollateralAmount(e.target.value)} placeholder="Collateral amount" style={{ width: "100%", padding: 8, marginBottom: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
-          <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Borrow amount" style={{ width: "100%", padding: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
+          <label style={{ fontSize: 13 }}>Collateral Amount</label>
+          <input type="number" value={collateralAmount} onChange={(e) => setCollateralAmount(e.target.value)} placeholder="0.00" style={{ width: "100%", padding: 8, marginTop: 4, marginBottom: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
+          <label style={{ fontSize: 13 }}>Borrow Asset</label>
+          <select value={borrowToken} onChange={(e) => setBorrowToken(e.target.value as "USDC" | "USDT")} style={{ width: "100%", padding: 8, marginTop: 4, marginBottom: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}>
+            <option value="USDC">USDC</option>
+            <option value="USDT">USDT</option>
+          </select>
+          <label style={{ fontSize: 13 }}>Borrow Amount</label>
+          <input type="number" value={borrowAmount} onChange={(e) => setBorrowAmount(e.target.value)} placeholder="0.00" style={{ width: "100%", padding: 8, marginTop: 4, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
             <button onClick={approveCollateral} disabled={!isConnected || !selectedCollateral || !collateralAmount} style={{ flex: 1, padding: 8, background: "#333", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>1. Approve</button>
             <button onClick={depositCollateral} disabled={!isConnected || !collateralAmount} style={{ flex: 1, padding: 8, background: "#555", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>2. Deposit</button>
-            <button onClick={doBorrow} disabled={!isConnected || !amount} style={{ flex: 1, padding: 8, background: "#6366f1", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>3. Borrow</button>
+            <button onClick={doBorrow} disabled={!isConnected || !borrowAmount} style={{ flex: 1, padding: 8, background: "#6366f1", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>3. Borrow</button>
           </div>
         </div>
       </div>
@@ -213,7 +224,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Interest accrues on-chain via the InterestRateModel. Health factor is checked on borrow and collateral withdrawal. DualOracle provides price redundancy. Deployed market addresses are in the address book (Sepolia has live contracts).
+        Interest accrues on-chain. Health factor is checked on borrow and collateral withdrawal. DualOracle provides price redundancy.
       </p>
     </div>
   );
