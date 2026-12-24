@@ -8,14 +8,16 @@ const SIZES = [
   { label: "$10M", value: 10_000_000 },
 ];
 
-// Illustrative basket for simulation only. Real allocation follows the open policy (any name that passes gates, sized to drawdown + 8% pool cap).
+// Illustrative basket based on real venues and typical fee ranges for tokenized stock LPs.
+// Real vault follows open policy: only names that pass depth/price gates on the deposit chain.
 const SIM_BASKET = [
-  { name: "NVDAon / USDC", chain: "Ethereum", allocation: 22, lpApr: 11.5 },
-  { name: "TSLAon / USDC", chain: "Ethereum", allocation: 18, lpApr: 10.2 },
-  { name: "NVDAB / USDT", chain: "BNB Chain", allocation: 20, lpApr: 16.8 },
-  { name: "PAXG / USDC", chain: "Ethereum", allocation: 15, lpApr: 8.4 },
-  { name: "MSFTon / USDC", chain: "Ethereum", allocation: 12, lpApr: 9.1 },
-  { name: "Idle cash", chain: "—", allocation: 13, lpApr: 0 },
+  { name: "NVDAB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 20, lpApr: 18.5 },
+  { name: "TSLAB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 15, lpApr: 16.2 },
+  { name: "NVDAon / USDC", chain: "Ethereum", venue: "Uniswap V4", allocation: 18, lpApr: 12.4 },
+  { name: "TSLAon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 12, lpApr: 10.8 },
+  { name: "NVDAx / USDC", chain: "Solana", venue: "Raydium CLMM", allocation: 15, lpApr: 14.1 },
+  { name: "PAXG / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 10, lpApr: 7.6 },
+  { name: "Idle cash", chain: "—", venue: "—", allocation: 10, lpApr: 0 },
 ];
 
 export default function BasketView() {
@@ -37,7 +39,7 @@ export default function BasketView() {
           <li>Chain is fixed by where the stablecoin was deposited. No bridging.</li>
           <li>USDC vault uses USDC pairs only. USDT vault uses USDT pairs only.</li>
           <li>Any tokenized stock, commodity, or metal whose book on this chain passes the depth and price gates is eligible. Not a fixed blue-chip list.</li>
-          <li>The deepest real book on that chain that still passes the gates is selected. Brand is not a reason.</li>
+          <li>The deepest real book on that chain that still passes the gates is selected (Uniswap, PancakeSwap, Raydium, Meteora, etc.). Brand is not a reason.</li>
           <li>Size is drawdown target times the 8% pool cap. Never the whole vault. Never fixed weights.</li>
           <li>Actions: add (one bite), trim, harvest (bank the gain), close, or hold. Idle cash stays idle if no book passes.</li>
           <li>No yield chase. A thin book with a high printed rate is closed.</li>
@@ -45,9 +47,9 @@ export default function BasketView() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3>Simulation — Example Basket</h3>
+        <h3>Simulation — Example Basket Across LP Platforms</h3>
         <p style={{ fontSize: 13, color: "#aaa", marginTop: 4 }}>
-          Illustrative only. Real vault does not use fixed weights. Shows what projected LP fee income could look like if these books pass the gates.
+          Illustrative only. Real vault does not use fixed weights. Fee APRs are typical ranges from tokenized stock pools on PancakeSwap, Uniswap, Raydium, and Meteora. Actual fees vary with volume.
         </p>
 
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
@@ -78,9 +80,10 @@ export default function BasketView() {
           <div className="table-header">
             <span>Asset / Pair</span>
             <span>Chain</span>
-            <span>Allocation</span>
+            <span>Venue</span>
+            <span>Alloc.</span>
             <span>LP Fee APR</span>
-            <span>Annual Fees on Size</span>
+            <span>Annual Fees</span>
           </div>
           {SIM_BASKET.map((a) => {
             const portion = (a.allocation / 100) * size;
@@ -89,6 +92,7 @@ export default function BasketView() {
               <div className="table-row" key={a.name}>
                 <span>{a.name}</span>
                 <span>{a.chain}</span>
+                <span style={{ fontSize: 12 }}>{a.venue}</span>
                 <span>{a.allocation}%</span>
                 <span style={{ color: a.lpApr > 0 ? "#4ade80" : "#888" }}>{a.lpApr > 0 ? `${a.lpApr}%` : "—"}</span>
                 <span>${fees.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
@@ -99,10 +103,14 @@ export default function BasketView() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3>Example Eligible Names (when books pass)</h3>
-        <p style={{ marginTop: 8, fontSize: 14, color: "#aaa" }}>
-          NVDAon, TSLAon, MSFTon, AAPLon, AMZNon, GOOGLon, PAXG, XAUT, and others — only if their pool on the deposit chain has sufficient TVL, 2% depth, and a reliable price source. Open on one chain never opens it on another.
-        </p>
+        <h3>Major LP Venues for Tokenized RWAs</h3>
+        <ul style={{ marginTop: 12, paddingLeft: 20, lineHeight: 1.7, color: "#ccc", fontSize: 14 }}>
+          <li><strong>PancakeSwap</strong> (BNB Chain) — deepest bStocks liquidity (NVDAB, TSLAB, etc.). Often highest fee APR on high-volume pairs.</li>
+          <li><strong>Uniswap V3/V4</strong> (Ethereum, Base, Robinhood Chain) — Ondo, xStocks, and Robinhood stock tokens.</li>
+          <li><strong>Raydium CLMM</strong> (Solana) — largest venue for xStocks and Backpack tokenized equities. $10B+ cumulative volume.</li>
+          <li><strong>Meteora DLMM</strong> (Solana) — concentrated liquidity for xStocks. Efficient for narrower ranges.</li>
+          <li>Aerodrome (Base), Orca (Solana), and others also host tokenized stock pools.</li>
+        </ul>
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
