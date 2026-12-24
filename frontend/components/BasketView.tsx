@@ -120,14 +120,20 @@ export default function BasketView() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3>Major LP Venues for Tokenized RWAs</h3>
-        <ul style={{ marginTop: 12, paddingLeft: 20, lineHeight: 1.7, color: "#ccc", fontSize: 14 }}>
-          <li><strong>PancakeSwap</strong> (BNB Chain) — deepest bStocks liquidity (NVDAB, TSLAB, SPCXB, etc.).</li>
-          <li><strong>Uniswap V3/V4</strong> (Ethereum, Base, Robinhood Chain) — Ondo and other stock tokens.</li>
-          <li><strong>Raydium CLMM</strong> (Solana) — largest venue for xStocks. $10B+ cumulative volume.</li>
-          <li><strong>Meteora DLMM</strong> (Solana) — concentrated liquidity for xStocks.</li>
-          <li>Aerodrome (Base), Orca (Solana), and others also host tokenized stock pools.</li>
-        </ul>
+        <h3>Top 10 LP Platforms for RWAs</h3>
+        <p style={{ fontSize: 13, color: "#aaa", marginTop: 4 }}>Ranked by current relevance and depth for tokenized stocks, commodities, and metals.</p>
+        <ol style={{ marginTop: 12, paddingLeft: 20, lineHeight: 1.8, color: "#ccc", fontSize: 14 }}>
+          <li><strong>Raydium</strong> (Solana) — Largest venue for xStocks and Backpack. $10B+ cumulative equity volume.</li>
+          <li><strong>PancakeSwap</strong> (BNB Chain) — Deepest bStocks liquidity (NVDAB, TSLAB, SPCXB). Often highest fee APRs.</li>
+          <li><strong>Uniswap V3 / V4</strong> (Ethereum, Base, Robinhood Chain) — Primary venue for Ondo and Robinhood stock tokens.</li>
+          <li><strong>Meteora</strong> (Solana) — Strong DLMM liquidity for xStocks. Efficient concentrated ranges.</li>
+          <li><strong>Aerodrome</strong> (Base) — Main DEX for Coinbase tokenized stocks (NVDAc, TSLAc, etc.).</li>
+          <li><strong>Orca</strong> (Solana) — Whirlpool pools for xStocks. Cleaner fee-only venue.</li>
+          <li><strong>Curve</strong> (Ethereum and others) — Relevant for commodity and metal pairs (PAXG, XAUT).</li>
+          <li><strong>Balancer</strong> (Ethereum, Arbitrum) — Weighted RWA baskets and some commodity pairs.</li>
+          <li><strong>Pendle</strong> (multi-chain) — Main yield-trading venue for tokenized stocks (fixed yield, PT/YT).</li>
+          <li><strong>Venus</strong> (BNB Chain) — Lending + LP integration. Accepts many bStocks as collateral.</li>
+        </ol>
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
