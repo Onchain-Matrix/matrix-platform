@@ -13,7 +13,6 @@ on:
           - bnb-testnet
           - base
           - arbitrum
-          - robinhood-testnet
       deploy_mocks:
         description: 'Also deploy mock tokens (USDC/USDT/RWA)'
         required: false
@@ -36,88 +35,42 @@ jobs:
 
       - name: Set RPC URL
         run: |
-          case "${{ github.event.inputs.chain }}`" in
+          case "${{ github.event.inputs.chain }}" in
             bnb-testnet)
-              echo "RPC_URL=${{ secrets.BNB_TESTNET_RPC_URL }}`" >> $G`I`T`H`U`B_`E`N`V
+              echo "RPC_URL=${{ secrets.BNB_TESTNET_RPC_URL }}" >> $GITHUB_ENV
               ;;
             base)
-              echo "RPC_URL=${{ secrets.BASE_RPC_URL }}`" >> $G`I`T`H`U`B_`E`N`V
+              echo "RPC_URL=${{ secrets.BASE_RPC_URL }}" >> $GITHUB_ENV
               ;;
             arbitrum)
-              echo "RPC_URL=${{ secrets.ARBITRUM_RPC_URL }}`" >> $G`I`T`H`U`B_`E`N`V
-              ;;
-            robinhood-testnet)
-              echo "RPC_URL=${{ secrets.ROBINHOOD_TESTNET_RPC_URL }}`" >> $G`I`T`H`U`B_`E`N`V
+              echo "RPC_URL=${{ secrets.ARBITRUM_RPC_URL }}" >> $GITHUB_ENV
               ;;
             sepolia)
-              echo "RPC_URL=${{ secrets.SEPOLIA_RPC_URL }}`" >> $G`I`T`H`U`B_`E`N`V
+              echo "RPC_URL=${{ secrets.SEPOLIA_RPC_URL }}" >> $GITHUB_ENV
               ;;
-          `e`s`a`c
+          esac
 
       - name: Deploy Market + Vault
         working-directory: contracts
         env:
-          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}`
-          LOAN_TOKEN: ${{ secrets[format('{0}_LOAN_TOKEN', github.event.inputs.chain)] }}`
-          COLLATERAL_TOKEN: ${{ secrets[format('{0}_COLLATERAL_TOKEN', github.event.inputs.chain)] }}`
-          PRIMARY_FEED: ${{ secrets[format('{0}_PRIMARY_FEED', github.event.inputs.chain)] }}`
-          SECONDARY_FEED: ${{ secrets[format('{0}_SECONDARY_FEED', github.event.inputs.chain)] }}`
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          LOAN_TOKEN: ${{ secrets.LOAN_TOKEN }}
+          COLLATERAL_TOKEN: ${{ secrets.COLLATERAL_TOKEN }}
+          PRIMARY_FEED: ${{ secrets.PRIMARY_FEED }}
+          SECONDARY_FEED: ${{ secrets.SECONDARY_FEED }}
         run: |
-          forge script script/Deploy.s.sol --rpc-url $R`P`C_`U`R`L --broadcast
+          forge script script/Deploy.s.sol --rpc-url $RPC_URL --broadcast
 
       - name: Deploy Mock Tokens
-        if: ${{ github.event.inputs.deploy_mocks == 'true' }}`
+        if: ${{ github.event.inputs.deploy_mocks == 'true' }}
         working-directory: contracts
         env:
-          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}`
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
         run: |
-          forge script script/DeployMocks.s.sol --rpc-url $R`P`C_`U`R`L --broadcast
+          forge script script/DeployMocks.s.sol --rpc-url $RPC_URL --broadcast
 
       - name: Upload deployment artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: deployment-${{ github.event.inputs.chain }}`
+          name: deployment-${{ github.event.inputs.chain }}
           path: contracts/broadcast/
-
-  ipfs-deploy:
-    runs-on: ubuntu-latest
-    needs: deploy
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install dependencies
-        working-directory: frontend
-        run: npm ci
-
-      - name: Build frontend
-        working-directory: frontend
-        run: npm run build
-        env:
-          NEXT_PUBLIC_DEPLOY_ENV: ipfs
-
-      - name: Install IPFS CLI
-        run: |
-          wget https://dist.ipfs.tech/kubo/v0.29.0/kubo_v0.29.0_linux-amd64.tar.gz
-          tar -xvzf kubo_v0.29.0_linux-amd64.tar.gz
-          sudo bash kubo/install.sh
-
-      - name: Pin frontend to IPFS
-        id: ipfs
-        run: |
-          ipfs daemon --init &>
-          sleep 5
-          HASH=$(ipfs add -r -Q frontend/out)
-          echo "hash=$HASH" >> $G`I`T`H`U`B_`E`N`V
-          echo "IPFS hash: $HASH"
-          echo "Gateway URL: https://cloudflare-ipfs.com/ipfs/$HASH"
-
-      - name: Upload IPFS hash as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ipfs-hash
-          path: frontend/out/
