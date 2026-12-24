@@ -8,16 +8,23 @@ const SIZES = [
   { label: "$10M", value: 10_000_000 },
 ];
 
-// Illustrative basket based on real venues and typical fee ranges for tokenized stock LPs.
-// Real vault follows open policy: only names that pass depth/price gates on the deposit chain.
+// Illustrative basket. Most allocations under 5%. Any can be over 10% if the book is deep.
+// Links point to the LP platform so you can verify the pool.
 const SIM_BASKET = [
-  { name: "NVDAB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 20, lpApr: 18.5 },
-  { name: "TSLAB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 15, lpApr: 16.2 },
-  { name: "NVDAon / USDC", chain: "Ethereum", venue: "Uniswap V4", allocation: 18, lpApr: 12.4 },
-  { name: "TSLAon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 12, lpApr: 10.8 },
-  { name: "NVDAx / USDC", chain: "Solana", venue: "Raydium CLMM", allocation: 15, lpApr: 14.1 },
-  { name: "PAXG / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 10, lpApr: 7.6 },
-  { name: "Idle cash", chain: "—", venue: "—", allocation: 10, lpApr: 0 },
+  { name: "NVDAB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 12, lpApr: 18.5, link: "https://pancakeswap.finance/liquidity/pool/bsc/0x8FB4243b553aC29BA088aCf00B9B7dA24bD6690C" },
+  { name: "TSLAB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 8, lpApr: 16.2, link: "https://pancakeswap.finance/liquidity/pools?chain=bsc" },
+  { name: "NVDAon / USDC", chain: "Ethereum", venue: "Uniswap V4", allocation: 7, lpApr: 12.4, link: "https://app.uniswap.org/explore/pools/ethereum/0xa9a6651fba74df1aab94065ffaabe750d6ed835b94a9e28925ec79beec2d5f73" },
+  { name: "TSLAon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 6, lpApr: 10.8, link: "https://app.uniswap.org/explore/pools" },
+  { name: "NVDAx / USDC", chain: "Solana", venue: "Raydium CLMM", allocation: 5, lpApr: 14.1, link: "https://raydium.io/clmm/" },
+  { name: "PAXG / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 4, lpApr: 7.6, link: "https://app.uniswap.org/explore/pools" },
+  { name: "MSFTon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 4, lpApr: 9.1, link: "https://app.uniswap.org/explore/pools" },
+  { name: "AAPLon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 3, lpApr: 8.4, link: "https://app.uniswap.org/explore/pools" },
+  { name: "AMZNon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 3, lpApr: 8.0, link: "https://app.uniswap.org/explore/pools" },
+  { name: "GOOGLon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 3, lpApr: 7.8, link: "https://app.uniswap.org/explore/pools" },
+  { name: "QQQx / USDC", chain: "Solana", venue: "Raydium", allocation: 4, lpApr: 11.2, link: "https://raydium.io/clmm/" },
+  { name: "SPYx / USDC", chain: "Solana", venue: "Meteora", allocation: 4, lpApr: 10.5, link: "https://app.meteora.ag/" },
+  { name: "XAUT / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 3, lpApr: 6.9, link: "https://app.uniswap.org/explore/pools" },
+  { name: "Idle cash", chain: "—", venue: "—", allocation: 24, lpApr: 0, link: "" },
 ];
 
 export default function BasketView() {
@@ -40,7 +47,7 @@ export default function BasketView() {
           <li>USDC vault uses USDC pairs only. USDT vault uses USDT pairs only.</li>
           <li>Any tokenized stock, commodity, or metal whose book on this chain passes the depth and price gates is eligible. Not a fixed blue-chip list.</li>
           <li>The deepest real book on that chain that still passes the gates is selected (Uniswap, PancakeSwap, Raydium, Meteora, etc.). Brand is not a reason.</li>
-          <li>Size is drawdown target times the 8% pool cap. Never the whole vault. Never fixed weights.</li>
+          <li>Size is drawdown target times the 8% pool cap. Never the whole vault. Never fixed weights. Most positions stay under 5%. Any can exceed 10% only if the book is deep enough.</li>
           <li>Actions: add (one bite), trim, harvest (bank the gain), close, or hold. Idle cash stays idle if no book passes.</li>
           <li>No yield chase. A thin book with a high printed rate is closed.</li>
         </ul>
@@ -49,7 +56,7 @@ export default function BasketView() {
       <div className="card" style={{ marginTop: 16 }}>
         <h3>Simulation — Example Basket Across LP Platforms</h3>
         <p style={{ fontSize: 13, color: "#aaa", marginTop: 4 }}>
-          Illustrative only. Real vault does not use fixed weights. Fee APRs are typical ranges from tokenized stock pools on PancakeSwap, Uniswap, Raydium, and Meteora. Actual fees vary with volume.
+          Illustrative only. Real vault does not use fixed weights. Click any asset to open the pool on its LP platform and verify. Fee APRs are typical ranges. Actual fees vary with volume. Most positions under 5%.
         </p>
 
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
@@ -90,7 +97,13 @@ export default function BasketView() {
             const fees = portion * (a.lpApr / 100);
             return (
               <div className="table-row" key={a.name}>
-                <span>{a.name}</span>
+                <span>
+                  {a.link ? (
+                    <a href={a.link} target="_blank" rel="noreferrer" style={{ color: "#6366f1" }}>{a.name}</a>
+                  ) : (
+                    a.name
+                  )}
+                </span>
                 <span>{a.chain}</span>
                 <span style={{ fontSize: 12 }}>{a.venue}</span>
                 <span>{a.allocation}%</span>
@@ -105,16 +118,16 @@ export default function BasketView() {
       <div className="card" style={{ marginTop: 16 }}>
         <h3>Major LP Venues for Tokenized RWAs</h3>
         <ul style={{ marginTop: 12, paddingLeft: 20, lineHeight: 1.7, color: "#ccc", fontSize: 14 }}>
-          <li><strong>PancakeSwap</strong> (BNB Chain) — deepest bStocks liquidity (NVDAB, TSLAB, etc.). Often highest fee APR on high-volume pairs.</li>
-          <li><strong>Uniswap V3/V4</strong> (Ethereum, Base, Robinhood Chain) — Ondo, xStocks, and Robinhood stock tokens.</li>
-          <li><strong>Raydium CLMM</strong> (Solana) — largest venue for xStocks and Backpack tokenized equities. $10B+ cumulative volume.</li>
-          <li><strong>Meteora DLMM</strong> (Solana) — concentrated liquidity for xStocks. Efficient for narrower ranges.</li>
+          <li><strong>PancakeSwap</strong> (BNB Chain) — deepest bStocks liquidity (NVDAB, TSLAB, etc.).</li>
+          <li><strong>Uniswap V3/V4</strong> (Ethereum, Base, Robinhood Chain) — Ondo and other stock tokens.</li>
+          <li><strong>Raydium CLMM</strong> (Solana) — largest venue for xStocks. $10B+ cumulative volume.</li>
+          <li><strong>Meteora DLMM</strong> (Solana) — concentrated liquidity for xStocks.</li>
           <li>Aerodrome (Base), Orca (Solana), and others also host tokenized stock pools.</li>
         </ul>
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        The vault does not chase a fixed list or equal weights. It holds idle cash until a name on the deposit chain passes the gates, then sizes a position against drawdown and the 8% pool cap. Fees are swept to idle. User does not pick the name. Simulation is illustrative of projected fee income only.
+        The vault does not chase a fixed list or equal weights. It holds idle cash until a name on the deposit chain passes the gates, then sizes a position against drawdown and the 8% pool cap. Most positions stay under 5%. Fees are swept to idle. User does not pick the name. Simulation is illustrative of projected fee income only. Click any asset name to open the pool on its LP platform.
       </p>
     </div>
   );
