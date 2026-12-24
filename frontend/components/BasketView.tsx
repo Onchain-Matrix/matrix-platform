@@ -1,60 +1,35 @@
 "use client";
 
-const BASKET = [
-  { name: "NVDAon / USDC (Ondo)", chain: "Ethereum", allocation: 20, lpApr: 12, volume: "$1–4M", pool: "Uniswap", notes: "Fee APR from trading" },
-  { name: "NVDAB / USDT (bStocks)", chain: "BNB Chain", allocation: 25, lpApr: 18, volume: "$40–90M", pool: "PancakeSwap", notes: "Highest volume tokenized stock" },
-  { name: "TSLAon / USDC (Ondo)", chain: "Ethereum", allocation: 15, lpApr: 10, volume: "$3–4M", pool: "Uniswap", notes: "Fee APR" },
-  { name: "TSLAB / USDT (bStocks)", chain: "BNB Chain", allocation: 15, lpApr: 14, volume: "High", pool: "PancakeSwap", notes: "Fee APR" },
-  { name: "NVDAx / USDC (xStocks)", chain: "Solana", allocation: 15, lpApr: 15, volume: "$0.7–1.2M", pool: "Raydium", notes: "Fee APR" },
-  { name: "TSLAx / USDC (xStocks)", chain: "Solana", allocation: 10, lpApr: 12, volume: "$1–8M", pool: "Raydium", notes: "Fee APR" },
-];
-
 export default function BasketView() {
-  const total = 500_000;
-  const weightedApr = BASKET.reduce((sum, a) => sum + (a.allocation / 100) * a.lpApr, 0);
-  const annual = (total * weightedApr) / 100;
-
   return (
     <div>
       <div className="section-header">
-        <h2>RWA Basket · $500k Simulation</h2>
-        <p>Tokenized stocks from multiple chains providing liquidity to USDC/USDT pools and collecting trading-fee APY. Not lending interest.</p>
+        <h2>RWA Basket · Allocation Policy</h2>
+        <p>Tokenized stocks, commodities, and metals that pass depth and price gates on the deposit chain. Yield is the trading fee. Principal is the goal.</p>
       </div>
 
       <div className="card" style={{ marginTop: 24 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-          <span>Weighted Fee APR</span>
-          <span style={{ color: "#4ade80", fontWeight: 600 }}>{weightedApr.toFixed(1)}%</span>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span>Est. Annual Fees on $500k</span>
-          <span style={{ color: "#4ade80", fontWeight: 600 }}>${annual.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-        </div>
+        <h3>How Allocation Works</h3>
+        <ul style={{ marginTop: 12, paddingLeft: 20, lineHeight: 1.7, color: "#ccc" }}>
+          <li>Chain is fixed by where the stablecoin was deposited. No bridging.</li>
+          <li>USDC vault uses USDC pairs only. USDT vault uses USDT pairs only.</li>
+          <li>Any tokenized stock, commodity, or metal whose book on this chain passes the depth and price gates is eligible. Not a fixed blue-chip list.</li>
+          <li>The deepest real book on that chain that still passes the gates is selected. Brand is not a reason.</li>
+          <li>Size is drawdown target times the 8% pool cap. Never the whole vault. Never fixed weights.</li>
+          <li>Actions: add (one bite), trim, harvest (bank the gain), close, or hold. Idle cash stays idle if no book passes.</li>
+          <li>No yield chase. A thin book with a high printed rate is closed.</li>
+        </ul>
       </div>
 
-      <div className="table" style={{ marginTop: 24 }}>
-        <div className="table-header">
-          <span>Pool</span>
-          <span>Chain</span>
-          <span>Allocation</span>
-          <span>Fee APR</span>
-          <span>24h Volume</span>
-          <span>DEX</span>
-        </div>
-        {BASKET.map((a) => (
-          <div className="table-row" key={a.name}>
-            <span>{a.name}</span>
-            <span>{a.chain}</span>
-            <span>{a.allocation}%</span>
-            <span style={{ color: "#4ade80" }}>{a.lpApr}%</span>
-            <span>{a.volume}</span>
-            <span>{a.pool}</span>
-          </div>
-        ))}
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3>Example Eligible Names (when books pass)</h3>
+        <p style={{ marginTop: 8, fontSize: 14, color: "#aaa" }}>
+          NVDAon, TSLAon, MSFTon, AAPLon, AMZNon, GOOGLon, PAXG, XAUT, and others — only if their pool on the deposit chain has sufficient TVL, 2% depth, and a reliable price source. Open on one chain never opens it on another.
+        </p>
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Yield comes from trading fees earned by providing liquidity to tokenized stock / stablecoin pools. Impermanent loss applies. Allocations are unequal based on volume and liquidity depth.
+        The vault does not chase a fixed list or equal weights. It holds idle cash until a name on the deposit chain passes the gates, then sizes a position against drawdown and the 8% pool cap. Fees are swept to idle. User does not pick the name.
       </p>
     </div>
   );
