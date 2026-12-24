@@ -22,6 +22,7 @@ type Props = {
 
 export default function VaultModal({ vault, mode, onClose }: Props) {
   const [amount, setAmount] = useState("");
+  const [stable, setStable] = useState<"USDC" | "USDT">("USDC");
   const { address, chain, isConnected } = useAccount();
   const { writeContract, isPending } = useWriteContract();
 
@@ -82,7 +83,16 @@ export default function VaultModal({ vault, mode, onClose }: Props) {
           <button className="modal-close" onClick={onClose}>×</button>
         </div>
         <div className="modal-body">
-          <label>Amount ({mode === "deposit" ? vault.asset : "shares"})</label>
+          {mode === "deposit" && (
+            <>
+              <label>Asset</label>
+              <select value={stable} onChange={(e) => setStable(e.target.value as "USDC" | "USDT")} style={{ width: "100%", padding: 8, marginTop: 4, marginBottom: 12, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}>
+                <option value="USDC">USDC</option>
+                <option value="USDT">USDT</option>
+              </select>
+            </>
+          )}
+          <label>Amount ({mode === "deposit" ? stable : "shares"})</label>
           <input
             type="number"
             placeholder="0.00"
