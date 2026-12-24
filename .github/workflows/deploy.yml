@@ -13,6 +13,8 @@ on:
           - bnb-testnet
           - base
           - arbitrum
+          - ethereum
+          - bnb
       deploy_mocks:
         description: 'Also deploy mock tokens (USDC/USDT/RWA)'
         required: false
@@ -33,20 +35,50 @@ jobs:
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
 
-      - name: Set RPC URL
+      - name: Set chain config (RPC + tokens + feeds)
         run: |
           case "${{ github.event.inputs.chain }}" in
-            bnb-testnet)
-              echo "RPC_URL=${{ secrets.BNB_TESTNET_RPC_URL }}" >> $GITHUB_ENV
-              ;;
-            base)
-              echo "RPC_URL=${{ secrets.BASE_RPC_URL }}" >> $GITHUB_ENV
-              ;;
-            arbitrum)
-              echo "RPC_URL=${{ secrets.ARBITRUM_RPC_URL }}" >> $GITHUB_ENV
-              ;;
             sepolia)
               echo "RPC_URL=${{ secrets.SEPOLIA_RPC_URL }}" >> $GITHUB_ENV
+              echo "LOAN_TOKEN=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" >> $GITHUB_ENV
+              echo "COLLATERAL_TOKEN=0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" >> $GITHUB_ENV
+              echo "PRIMARY_FEED=0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419" >> $GITHUB_ENV
+              echo "SECONDARY_FEED=0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419" >> $GITHUB_ENV
+              ;;
+            bnb-testnet)
+              echo "RPC_URL=${{ secrets.BNB_TESTNET_RPC_URL }}" >> $GITHUB_ENV
+              echo "LOAN_TOKEN=0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d" >> $GITHUB_ENV
+              echo "COLLATERAL_TOKEN=0x2170Ed0880ac9A755fd29B2688956BD959F933F8" >> $GITHUB_ENV
+              echo "PRIMARY_FEED=0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e" >> $GITHUB_ENV
+              echo "SECONDARY_FEED=0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e" >> $GITHUB_ENV
+              ;;
+            ethereum)
+              echo "RPC_URL=https://eth.llamarpc.com" >> $GITHUB_ENV
+              echo "LOAN_TOKEN=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" >> $GITHUB_ENV
+              echo "COLLATERAL_TOKEN=0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" >> $GITHUB_ENV
+              echo "PRIMARY_FEED=0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419" >> $GITHUB_ENV
+              echo "SECONDARY_FEED=0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419" >> $GITHUB_ENV
+              ;;
+            bnb)
+              echo "RPC_URL=https://bsc-dataseed.binance.org" >> $GITHUB_ENV
+              echo "LOAN_TOKEN=0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d" >> $GITHUB_ENV
+              echo "COLLATERAL_TOKEN=0x2170Ed0880ac9A755fd29B2688956BD959F933F8" >> $GITHUB_ENV
+              echo "PRIMARY_FEED=0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e" >> $GITHUB_ENV
+              echo "SECONDARY_FEED=0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e" >> $GITHUB_ENV
+              ;;
+            base)
+              echo "RPC_URL=https://mainnet.base.org" >> $GITHUB_ENV
+              echo "LOAN_TOKEN=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" >> $GITHUB_ENV
+              echo "COLLATERAL_TOKEN=0x4200000000000000000000000000000000000006" >> $GITHUB_ENV
+              echo "PRIMARY_FEED=0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70" >> $GITHUB_ENV
+              echo "SECONDARY_FEED=0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70" >> $GITHUB_ENV
+              ;;
+            arbitrum)
+              echo "RPC_URL=https://arb1.arbitrum.io/rpc" >> $GITHUB_ENV
+              echo "LOAN_TOKEN=0xaf88d065e77c8cC2239327C5EDb3A432268e5831" >> $GITHUB_ENV
+              echo "COLLATERAL_TOKEN=0x82aF49447D8a07e3bd95BD0d56f35241523fBab1" >> $GITHUB_ENV
+              echo "PRIMARY_FEED=0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612" >> $GITHUB_ENV
+              echo "SECONDARY_FEED=0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612" >> $GITHUB_ENV
               ;;
           esac
 
@@ -54,10 +86,6 @@ jobs:
         working-directory: contracts
         env:
           PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
-          LOAN_TOKEN: ${{ secrets.LOAN_TOKEN }}
-          COLLATERAL_TOKEN: ${{ secrets.COLLATERAL_TOKEN }}
-          PRIMARY_FEED: ${{ secrets.PRIMARY_FEED }}
-          SECONDARY_FEED: ${{ secrets.SECONDARY_FEED }}
         run: |
           forge script script/Deploy.s.sol --rpc-url $RPC_URL --broadcast
 
