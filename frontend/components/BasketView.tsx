@@ -52,6 +52,7 @@ export default function BasketView() {
           <li>USDC vault uses USDC pairs only. USDT vault uses USDT pairs only.</li>
           <li>Any tokenized stock, commodity, or metal whose book on this chain passes the minimum depth and price gates is eligible. Not a fixed blue-chip list.</li>
           <li>A strong underlying (e.g. ORCL, high-quality large-cap) can still be allocated even if the on-chain pool is thinner, as long as basic gates are met. Pool size is not the only criterion.</li>
+          <li>When the existing book is thin, the vault can become the major (or primary) liquidity provider for that tokenized asset. This is an intended outcome for high-conviction names.</li>
           <li>Among eligible names, the deepest real book on that chain that still passes the gates is preferred (Uniswap, PancakeSwap, Raydium, Meteora, etc.). Brand is not a reason.</li>
           <li>Size is drawdown target times the 8% pool cap. Never the whole vault. Never fixed weights. Most positions stay under 5%. Any can exceed 10% only if the book is deep enough.</li>
           <li>Actions: add (one bite), trim, harvest (bank the gain), close, or hold. Idle cash stays idle if no book passes.</li>
@@ -62,7 +63,7 @@ export default function BasketView() {
       <div className="card" style={{ marginTop: 16 }}>
         <h3>Simulation — Example Basket (19 assets)</h3>
         <p style={{ fontSize: 13, color: "#aaa", marginTop: 4 }}>
-          Illustrative only. Real vault does not use fixed weights. Click any asset to open the pool on its LP platform and verify. Fee APRs are typical ranges. Actual fees vary with volume. Most positions under 5%. Includes ORCL as an example of a strong underlying with a thinner book.
+          Illustrative only. Real vault does not use fixed weights. Click any asset to open the pool on its LP platform and verify. Fee APRs are typical ranges. Actual fees vary with volume. Most positions under 5%. Includes ORCL as an example of a strong underlying where the vault can become major liquidity.
         </p>
 
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
@@ -139,7 +140,7 @@ export default function BasketView() {
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        The vault does not chase a fixed list or equal weights. It holds idle cash until a name on the deposit chain passes the gates, then sizes a position against drawdown and the 8% pool cap. Strong underlyings can be included even with thinner books. Most positions stay under 5%. Fees are swept to idle. User does not pick the name. Simulation is illustrative of projected fee income only. Click any asset name to open the pool on its LP platform.
+        The vault does not chase a fixed list or equal weights. It holds idle cash until a name on the deposit chain passes the gates, then sizes a position against drawdown and the 8% pool cap. Strong underlyings can be included even with thinner books — the vault can become the major liquidity provider for those names. Most positions stay under 5%. Fees are swept to idle. User does not pick the name. Simulation is illustrative of projected fee income only. Click any asset name to open the pool on its LP platform.
       </p>
     </div>
   );
