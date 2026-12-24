@@ -1,6 +1,20 @@
 "use client";
 
+import { useState } from "react";
+
+const SIZES = [
+  { label: "$100k", value: 100_000 },
+  { label: "$500k", value: 500_000 },
+  { label: "$10M", value: 10_000_000 },
+];
+
+// Illustrative projected fee APR from LP trading fees (variable). Not a guarantee.
+const PROJECTED_FEE_APR = 0.12;
+
 export default function BasketView() {
+  const [size, setSize] = useState(500_000);
+  const annualFees = size * PROJECTED_FEE_APR;
+
   return (
     <div>
       <div className="section-header">
@@ -22,6 +36,35 @@ export default function BasketView() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
+        <h3>Simulation — Projected Fee Income</h3>
+        <p style={{ fontSize: 13, color: "#aaa", marginTop: 4 }}>Illustrative only. Based on a projected 12% variable fee APR from RWA liquidity pools. Actual fees depend on volume.</p>
+        <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
+          {SIZES.map((s) => (
+            <button
+              key={s.value}
+              onClick={() => setSize(s.value)}
+              style={{
+                padding: "8px 16px",
+                background: size === s.value ? "#6366f1" : "#222",
+                color: "#fff",
+                border: "1px solid #333",
+                borderRadius: 6,
+                cursor: "pointer",
+              }}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <div style={{ marginTop: 20, fontSize: 18 }}>
+          On <strong>{SIZES.find((s) => s.value === size)?.label}</strong> at 12% projected fee APR:<br />
+          <span style={{ color: "#4ade80", fontWeight: 600 }}>
+            ~${annualFees.toLocaleString(undefined, { maximumFractionDigits: 0 })} per year in trading fees
+          </span>
+        </div>
+      </div>
+
+      <div className="card" style={{ marginTop: 16 }}>
         <h3>Example Eligible Names (when books pass)</h3>
         <p style={{ marginTop: 8, fontSize: 14, color: "#aaa" }}>
           NVDAon, TSLAon, MSFTon, AAPLon, AMZNon, GOOGLon, PAXG, XAUT, and others — only if their pool on the deposit chain has sufficient TVL, 2% depth, and a reliable price source. Open on one chain never opens it on another.
@@ -29,7 +72,7 @@ export default function BasketView() {
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        The vault does not chase a fixed list or equal weights. It holds idle cash until a name on the deposit chain passes the gates, then sizes a position against drawdown and the 8% pool cap. Fees are swept to idle. User does not pick the name.
+        The vault does not chase a fixed list or equal weights. It holds idle cash until a name on the deposit chain passes the gates, then sizes a position against drawdown and the 8% pool cap. Fees are swept to idle. User does not pick the name. Simulation is illustrative of projected fee income only.
       </p>
     </div>
   );
