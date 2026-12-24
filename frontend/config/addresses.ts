@@ -1,6 +1,12 @@
 /**
  * Multi-chain address book for Onchain Matrix.
  * All contracts deployed from the same owner: 0x06174575CAa02D508Ce45b194bD868C3b434BeFA
+ *
+ * Live testnet deployments:
+ * - Sepolia: market + vault set
+ * - BNB Testnet: market + vault set
+ *
+ * Mainnet (Ethereum, BNB, Base) still need deployment via GitHub Actions workflow.
  */
 
 export const DEPLOYER = "0x06174575CAa02D508Ce45b194bD868C3b434BeFA" as const;
@@ -19,9 +25,9 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
   1: {
     chainId: 1,
     name: "Ethereum",
-    loanToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    collateralToken: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-    chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
+    loanToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", // USDC
+    collateralToken: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", // WETH (placeholder)
+    chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", // ETH/USD
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
   },
@@ -37,9 +43,9 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
   56: {
     chainId: 56,
     name: "BNB Chain",
-    loanToken: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
-    collateralToken: "0x2170Ed0880ac9A755fd29B2688956BD959F933F8",
-    chainlinkFeed: "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e",
+    loanToken: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", // USDC
+    collateralToken: "0x2170Ed0880ac9A755fd29B2688956BD959F933F8", // ETH
+    chainlinkFeed: "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e", // ETH/USD
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
   },
@@ -55,9 +61,9 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
   8453: {
     chainId: 8453,
     name: "Base",
-    loanToken: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-    collateralToken: "0x4200000000000000000000000000000000000006",
-    chainlinkFeed: "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70",
+    loanToken: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", // USDC
+    collateralToken: "0x4200000000000000000000000000000000000006", // WETH
+    chainlinkFeed: "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70", // ETH/USD
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
   },
