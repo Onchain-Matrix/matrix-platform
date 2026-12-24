@@ -8,23 +8,27 @@ const SIZES = [
   { label: "$10M", value: 10_000_000 },
 ];
 
-// Illustrative basket. Most allocations under 5%. Any can be over 10% if the book is deep.
-// Links point to the LP platform so you can verify the pool.
+// 18 assets. Most under 5%. A couple can be higher if the book is deep.
 const SIM_BASKET = [
-  { name: "NVDAB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 12, lpApr: 18.5, link: "https://pancakeswap.finance/liquidity/pool/bsc/0x8FB4243b553aC29BA088aCf00B9B7dA24bD6690C" },
-  { name: "TSLAB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 8, lpApr: 16.2, link: "https://pancakeswap.finance/liquidity/pools?chain=bsc" },
-  { name: "NVDAon / USDC", chain: "Ethereum", venue: "Uniswap V4", allocation: 7, lpApr: 12.4, link: "https://app.uniswap.org/explore/pools/ethereum/0xa9a6651fba74df1aab94065ffaabe750d6ed835b94a9e28925ec79beec2d5f73" },
-  { name: "TSLAon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 6, lpApr: 10.8, link: "https://app.uniswap.org/explore/pools" },
-  { name: "NVDAx / USDC", chain: "Solana", venue: "Raydium CLMM", allocation: 5, lpApr: 14.1, link: "https://raydium.io/clmm/" },
+  { name: "NVDAB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 8, lpApr: 18.5, link: "https://pancakeswap.finance/liquidity/pool/bsc/0x8FB4243b553aC29BA088aCf00B9B7dA24bD6690C" },
+  { name: "TSLAB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 6, lpApr: 16.2, link: "https://pancakeswap.finance/liquidity/pools?chain=bsc" },
+  { name: "NVDAon / USDC", chain: "Ethereum", venue: "Uniswap V4", allocation: 5, lpApr: 12.4, link: "https://app.uniswap.org/explore/pools/ethereum/0xa9a6651fba74df1aab94065ffaabe750d6ed835b94a9e28925ec79beec2d5f73" },
+  { name: "TSLAon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 4, lpApr: 10.8, link: "https://app.uniswap.org/explore/pools" },
+  { name: "NVDAx / USDC", chain: "Solana", venue: "Raydium CLMM", allocation: 4, lpApr: 14.1, link: "https://raydium.io/clmm/" },
   { name: "PAXG / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 4, lpApr: 7.6, link: "https://app.uniswap.org/explore/pools" },
-  { name: "MSFTon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 4, lpApr: 9.1, link: "https://app.uniswap.org/explore/pools" },
+  { name: "MSFTon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 3, lpApr: 9.1, link: "https://app.uniswap.org/explore/pools" },
   { name: "AAPLon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 3, lpApr: 8.4, link: "https://app.uniswap.org/explore/pools" },
   { name: "AMZNon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 3, lpApr: 8.0, link: "https://app.uniswap.org/explore/pools" },
   { name: "GOOGLon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 3, lpApr: 7.8, link: "https://app.uniswap.org/explore/pools" },
-  { name: "QQQx / USDC", chain: "Solana", venue: "Raydium", allocation: 4, lpApr: 11.2, link: "https://raydium.io/clmm/" },
-  { name: "SPYx / USDC", chain: "Solana", venue: "Meteora", allocation: 4, lpApr: 10.5, link: "https://app.meteora.ag/" },
+  { name: "QQQx / USDC", chain: "Solana", venue: "Raydium", allocation: 3, lpApr: 11.2, link: "https://raydium.io/clmm/" },
+  { name: "SPYx / USDC", chain: "Solana", venue: "Meteora", allocation: 3, lpApr: 10.5, link: "https://app.meteora.ag/" },
   { name: "XAUT / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 3, lpApr: 6.9, link: "https://app.uniswap.org/explore/pools" },
-  { name: "Idle cash", chain: "—", venue: "—", allocation: 24, lpApr: 0, link: "" },
+  { name: "METAon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 3, lpApr: 8.7, link: "https://app.uniswap.org/explore/pools" },
+  { name: "NFLXon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 2, lpApr: 9.4, link: "https://app.uniswap.org/explore/pools" },
+  { name: "INTCon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 2, lpApr: 7.2, link: "https://app.uniswap.org/explore/pools" },
+  { name: "COINon / USDC", chain: "Ethereum", venue: "Uniswap V3", allocation: 2, lpApr: 11.5, link: "https://app.uniswap.org/explore/pools" },
+  { name: "SPCXB / USDT", chain: "BNB Chain", venue: "PancakeSwap V3", allocation: 3, lpApr: 13.8, link: "https://pancakeswap.finance/liquidity/pools?chain=bsc" },
+  { name: "Idle cash", chain: "—", venue: "—", allocation: 36, lpApr: 0, link: "" },
 ];
 
 export default function BasketView() {
@@ -54,7 +58,7 @@ export default function BasketView() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3>Simulation — Example Basket Across LP Platforms</h3>
+        <h3>Simulation — Example Basket (18 assets)</h3>
         <p style={{ fontSize: 13, color: "#aaa", marginTop: 4 }}>
           Illustrative only. Real vault does not use fixed weights. Click any asset to open the pool on its LP platform and verify. Fee APRs are typical ranges. Actual fees vary with volume. Most positions under 5%.
         </p>
@@ -118,7 +122,7 @@ export default function BasketView() {
       <div className="card" style={{ marginTop: 16 }}>
         <h3>Major LP Venues for Tokenized RWAs</h3>
         <ul style={{ marginTop: 12, paddingLeft: 20, lineHeight: 1.7, color: "#ccc", fontSize: 14 }}>
-          <li><strong>PancakeSwap</strong> (BNB Chain) — deepest bStocks liquidity (NVDAB, TSLAB, etc.).</li>
+          <li><strong>PancakeSwap</strong> (BNB Chain) — deepest bStocks liquidity (NVDAB, TSLAB, SPCXB, etc.).</li>
           <li><strong>Uniswap V3/V4</strong> (Ethereum, Base, Robinhood Chain) — Ondo and other stock tokens.</li>
           <li><strong>Raydium CLMM</strong> (Solana) — largest venue for xStocks. $10B+ cumulative volume.</li>
           <li><strong>Meteora DLMM</strong> (Solana) — concentrated liquidity for xStocks.</li>
