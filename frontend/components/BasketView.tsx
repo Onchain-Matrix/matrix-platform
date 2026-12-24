@@ -8,12 +8,21 @@ const SIZES = [
   { label: "$10M", value: 10_000_000 },
 ];
 
-// Illustrative projected fee APR from LP trading fees (variable). Not a guarantee.
-const PROJECTED_FEE_APR = 0.12;
+// Illustrative basket for simulation only. Real allocation follows the open policy (any name that passes gates, sized to drawdown + 8% pool cap).
+const SIM_BASKET = [
+  { name: "NVDAon / USDC", chain: "Ethereum", allocation: 22, lpApr: 11.5 },
+  { name: "TSLAon / USDC", chain: "Ethereum", allocation: 18, lpApr: 10.2 },
+  { name: "NVDAB / USDT", chain: "BNB Chain", allocation: 20, lpApr: 16.8 },
+  { name: "PAXG / USDC", chain: "Ethereum", allocation: 15, lpApr: 8.4 },
+  { name: "MSFTon / USDC", chain: "Ethereum", allocation: 12, lpApr: 9.1 },
+  { name: "Idle cash", chain: "—", allocation: 13, lpApr: 0 },
+];
 
 export default function BasketView() {
   const [size, setSize] = useState(500_000);
-  const annualFees = size * PROJECTED_FEE_APR;
+
+  const weightedApr = SIM_BASKET.reduce((sum, a) => sum + (a.allocation / 100) * a.lpApr, 0);
+  const annualFees = size * (weightedApr / 100);
 
   return (
     <div>
@@ -36,8 +45,11 @@ export default function BasketView() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3>Simulation — Projected Fee Income</h3>
-        <p style={{ fontSize: 13, color: "#aaa", marginTop: 4 }}>Illustrative only. Based on a projected 12% variable fee APR from RWA liquidity pools. Actual fees depend on volume.</p>
+        <h3>Simulation — Example Basket</h3>
+        <p style={{ fontSize: 13, color: "#aaa", marginTop: 4 }}>
+          Illustrative only. Real vault does not use fixed weights. Shows what projected LP fee income could look like if these books pass the gates.
+        </p>
+
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
           {SIZES.map((s) => (
             <button
@@ -56,11 +68,33 @@ export default function BasketView() {
             </button>
           ))}
         </div>
+
         <div style={{ marginTop: 20, fontSize: 18 }}>
-          On <strong>{SIZES.find((s) => s.value === size)?.label}</strong> at 12% projected fee APR:<br />
-          <span style={{ color: "#4ade80", fontWeight: 600 }}>
-            ~${annualFees.toLocaleString(undefined, { maximumFractionDigits: 0 })} per year in trading fees
-          </span>
+          Weighted projected fee APR: <span style={{ color: "#4ade80", fontWeight: 600 }}>{weightedApr.toFixed(1)}%</span><br />
+          On <strong>{SIZES.find((s) => s.value === size)?.label}</strong>: ~<span style={{ color: "#4ade80", fontWeight: 600 }}>${annualFees.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span> per year in trading fees
+        </div>
+
+        <div className="table" style={{ marginTop: 20 }}>
+          <div className="table-header">
+            <span>Asset / Pair</span>
+            <span>Chain</span>
+            <span>Allocation</span>
+            <span>LP Fee APR</span>
+            <span>Annual Fees on Size</span>
+          </div>
+          {SIM_BASKET.map((a) => {
+            const portion = (a.allocation / 100) * size;
+            const fees = portion * (a.lpApr / 100);
+            return (
+              <div className="table-row" key={a.name}>
+                <span>{a.name}</span>
+                <span>{a.chain}</span>
+                <span>{a.allocation}%</span>
+                <span style={{ color: a.lpApr > 0 ? "#4ade80" : "#888" }}>{a.lpApr > 0 ? `${a.lpApr}%` : "—"}</span>
+                <span>${fees.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
 
