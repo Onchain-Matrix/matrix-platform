@@ -23,6 +23,7 @@ type Props = {
 export default function VaultModal({ vault, mode, onClose }: Props) {
   const [amount, setAmount] = useState("");
   const [stable, setStable] = useState<"USDC" | "USDT">("USDC");
+  const [rateType, setRateType] = useState<"fixed" | "variable">("fixed");
   const { address, chain, isConnected } = useAccount();
   const { writeContract, isPending } = useWriteContract();
 
@@ -90,6 +91,17 @@ export default function VaultModal({ vault, mode, onClose }: Props) {
                 <option value="USDC">USDC</option>
                 <option value="USDT">USDT</option>
               </select>
+
+              <label>Rate Type</label>
+              <select value={rateType} onChange={(e) => setRateType(e.target.value as "fixed" | "variable")} style={{ width: "100%", padding: 8, marginTop: 4, marginBottom: 12, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}>
+                <option value="fixed">Fixed — 5.2% (lending)</option>
+                <option value="variable">Variable — projected LP fees</option>
+              </select>
+              <p style={{ fontSize: 12, color: "#888", marginTop: -8, marginBottom: 12 }}>
+                {rateType === "fixed"
+                  ? "Fixed rate from isolated lending markets."
+                  : "Projected APY from trading fees on RWA liquidity pools. Actual fees vary with volume."}
+              </p>
             </>
           )}
           <label>Amount ({mode === "deposit" ? stable : "shares"})</label>
