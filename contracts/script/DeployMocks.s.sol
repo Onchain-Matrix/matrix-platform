@@ -12,13 +12,13 @@ contract DeployMocks is Script {
         vm.startBroadcast(pk);
 
         // Stables (6 decimals)
-        MockERC20 usdc = new MockERC20("Mock USDC", "mUSDC", 6, owner);
-        MockERC20 usdt = new MockERC20("Mock USDT", "mUSDT", 6, owner);
+        MockERC20 usdc = new MockERC20("Mock USDC", "mUSDC", 6);
+        MockERC20 usdt = new MockERC20("Mock USDT", "mUSDT", 6);
 
         // RWA-style tokens (18 decimals)
-        MockERC20 nvda = new MockERC20("Mock NVDAon", "mNVDA", 18, owner);
-        MockERC20 tsla = new MockERC20("Mock TSLAx", "mTSLA", 18, owner);
-        MockERC20 paxg = new MockERC20("Mock PAXG", "mPAXG", 18, owner);
+        MockERC20 nvda = new MockERC20("Mock NVDAon", "mNVDA", 18);
+        MockERC20 tsla = new MockERC20("Mock TSLAx", "mTSLA", 18);
+        MockERC20 paxg = new MockERC20("Mock PAXG", "mPAXG", 18);
 
         // Mint large supplies to owner for testing
         uint256 stableAmount = 1_000_000 * 10**6;
