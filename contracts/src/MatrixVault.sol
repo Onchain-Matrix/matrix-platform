@@ -9,7 +9,7 @@ import "./MatrixMarket.sol";
 /**
  * @title MatrixVault
  * @notice ERC-4626 vault that supplies into a MatrixMarket.
- * Shares represent a claim on the market position plus accrued interest.
+ * totalAssets reads the live market position so interest is reflected in share price.
  */
 contract MatrixVault is ERC4626 {
     using SafeERC20 for IERC20;
@@ -23,7 +23,6 @@ contract MatrixVault is ERC4626 {
         market = _market;
     }
 
-    /// @notice Assets the vault currently has supplied in the market (includes interest).
     function totalAssets() public view override returns (uint256) {
         return market.userSupplyAssets(address(this));
     }
@@ -42,5 +41,15 @@ contract MatrixVault is ERC4626 {
         _burn(owner, shares);
         market.withdraw(assets);
         IERC20(asset()).safeTransfer(receiver, assets);
+    }
+
+    /// @notice Preview how many shares a deposit would mint at the current index.
+    function previewDeposit(uint256 assets) public view override returns (uint256) {
+        return convertToShares(assets);
+    }
+
+    /// @notice Preview how many assets a share redemption would return.
+    function previewRedeem(uint256 shares) public view override returns (uint256) {
+        return convertToAssets(shares);
     }
 }
