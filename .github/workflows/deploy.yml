@@ -39,6 +39,16 @@ jobs:
           forge install OpenZeppelin/openzeppelin-contracts --no-commit
           forge install OpenZeppelin/openzeppelin-contracts-upgradeable --no-commit
           forge install foundry-rs/forge-std --no-commit
+          # Write remappings so imports resolve
+          cat > remappings.txt << 'EOF'
+          @openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/
+          @openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/
+          forge-std/=lib/forge-std/src/
+          EOF
+
+      - name: Compile
+        working-directory: contracts
+        run: forge build --sizes
 
       - name: Set chain config (RPC + tokens + feeds)
         run: |
@@ -92,6 +102,14 @@ jobs:
         env:
           PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
         run: |
+          if [ -z "$PRIVATE_KEY" ]; then
+            echo "ERROR: DEPLOYER_PRIVATE_KEY secret is not set"
+            exit 1
+          fi
+          if [ -z "$RPC_URL" ]; then
+            echo "ERROR: RPC_URL is empty. Check the secret for this chain."
+            exit 1
+          fi
           forge script script/DeployUpgradeable.s.sol --rpc-url $RPC_URL --broadcast
 
       - name: Deploy Mock Tokens
