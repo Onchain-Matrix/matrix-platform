@@ -3,8 +3,8 @@
  * All contracts deployed from the same owner: 0x06174575CAa02D508Ce45b194bD868C3b434BeFA
  *
  * Live testnet deployments:
- * - Sepolia: market + vault set
- * - BNB Testnet: market + vault set
+ * - Sepolia: upgradeable market + vault (UUPS proxies)
+ * - BNB Testnet: market + vault set (older non-upgradeable)
  *
  * Mainnet (Ethereum, BNB, Base) still need deployment via GitHub Actions workflow.
  */
@@ -37,8 +37,8 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     loanToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
     collateralToken: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
     chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
-    market: "0xDE3e2EB8d37cE9eCDbC9f8F2e67f3B27053b5C9e",
-    vault: "0xb24f5C53D389776d1D1Bcf62e818FE32b0e3b5DA",
+    market: "0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804", // Market Proxy (upgradeable)
+    vault: "0x9873a23F57f7bAdA8Db239e51Ae29d1Fe0c33515",  // Vault Proxy (upgradeable)
   },
   56: {
     chainId: 56,
