@@ -3,13 +3,17 @@ pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol";
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "./MatrixMarket.sol";
 
 /**
  * @title MatrixVault
- * @notice ERC4626 vault that supplies into a MatrixMarket for passive lenders.
+ * @notice ERC-4626 vault that supplies into a MatrixMarket.
+ * Shares represent a claim on the market position plus accrued interest.
  */
 contract MatrixVault is ERC4626 {
+    using SafeERC20 for IERC20;
+
     MatrixMarket public immutable market;
 
     constructor(MatrixMarket _market, string memory name, string memory symbol)
@@ -19,13 +23,14 @@ contract MatrixVault is ERC4626 {
         market = _market;
     }
 
+    /// @notice Assets the vault currently has supplied in the market (includes interest).
     function totalAssets() public view override returns (uint256) {
         return market.userSupplyAssets(address(this));
     }
 
     function _deposit(address caller, address receiver, uint256 assets, uint256 shares) internal override {
-        IERC20(asset()).transferFrom(caller, address(this), assets);
-        IERC20(asset()).approve(address(market), assets);
+        IERC20(asset()).safeTransferFrom(caller, address(this), assets);
+        IERC20(asset()).forceApprove(address(market), assets);
         market.supply(assets);
         _mint(receiver, shares);
     }
@@ -36,6 +41,6 @@ contract MatrixVault is ERC4626 {
         }
         _burn(owner, shares);
         market.withdraw(assets);
-        IERC20(asset()).transfer(receiver, assets);
+        IERC20(asset()).safeTransfer(receiver, assets);
     }
 }
