@@ -4,13 +4,13 @@ pragma solidity ^0.8.24;
 import {Script, console} from "forge-std/Script.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {MatrixMarketUpgradeable} from "../src/MatrixMarketUpgradeable.sol";
-import {MatrixVault} from "../src/MatrixVault.sol";
+import {MatrixVaultUpgradeable} from "../src/MatrixVaultUpgradeable.sol";
 import {InterestRateModel} from "../src/InterestRateModel.sol";
 import {DualOracle} from "../src/DualOracle.sol";
 
 /**
  * @title DeployUpgradeable
- * @notice Deploys upgradeable MatrixMarket behind a UUPS proxy.
+ * @notice Deploys both MatrixMarket and MatrixVault behind UUPS proxies.
  * Owner is always 0x06174575CAa02D508Ce45b194bD868C3b434BeFA.
  */
 contract DeployUpgradeable is Script {
@@ -35,27 +35,29 @@ contract DeployUpgradeable is Script {
 
         DualOracle oracle = new DualOracle(primaryFeed, secondaryFeed, 200);
 
-        MatrixMarketUpgradeable implementation = new MatrixMarketUpgradeable();
-
-        bytes memory initData = abi.encodeCall(
+        // Market
+        MatrixMarketUpgradeable marketImpl = new MatrixMarketUpgradeable();
+        bytes memory marketInit = abi.encodeCall(
             MatrixMarketUpgradeable.initialize,
             (loanToken, collateralToken, address(oracle), address(irm), 0.86e18, OWNER)
         );
+        ERC1967Proxy marketProxy = new ERC1967Proxy(address(marketImpl), marketInit);
 
-        ERC1967Proxy proxy = new ERC1967Proxy(address(implementation), initData);
-
-        MatrixVault vault = new MatrixVault(
-            MatrixMarketUpgradeable(address(proxy)),
-            "Matrix Treasury Vault",
-            "mVAULT"
+        // Vault
+        MatrixVaultUpgradeable vaultImpl = new MatrixVaultUpgradeable();
+        bytes memory vaultInit = abi.encodeCall(
+            MatrixVaultUpgradeable.initialize,
+            (address(marketProxy), "Matrix Treasury Vault", "mVAULT", OWNER)
         );
+        ERC1967Proxy vaultProxy = new ERC1967Proxy(address(vaultImpl), vaultInit);
 
         vm.stopBroadcast();
 
         console.log("Owner:", OWNER);
-        console.log("Implementation:", address(implementation));
-        console.log("Market Proxy:", address(proxy));
-        console.log("Vault:", address(vault));
+        console.log("Market Implementation:", address(marketImpl));
+        console.log("Market Proxy:", address(marketProxy));
+        console.log("Vault Implementation:", address(vaultImpl));
+        console.log("Vault Proxy:", address(vaultProxy));
         console.log("Oracle:", address(oracle));
         console.log("IRM:", address(irm));
     }
