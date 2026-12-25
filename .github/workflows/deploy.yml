@@ -82,12 +82,12 @@ jobs:
               ;;
           esac
 
-      - name: Deploy Market + Vault
+      - name: Deploy Upgradeable Market + Vault
         working-directory: contracts
         env:
           PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
         run: |
-          forge script script/Deploy.s.sol --rpc-url $RPC_URL --broadcast
+          forge script script/DeployUpgradeable.s.sol --rpc-url $RPC_URL --broadcast
 
       - name: Deploy Mock Tokens
         if: ${{ github.event.inputs.deploy_mocks == 'true' }}
