@@ -84,6 +84,11 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         emit Upgraded(newImplementation);
     }
 
+    /// @notice Public so vaults or keepers can trigger accrual.
+    function accrueInterest() external {
+        _accrueInterest();
+    }
+
     function _accrueInterest() internal {
         if (block.timestamp == lastUpdate || totalSupplyAssets == 0) {
             lastUpdate = block.timestamp;
