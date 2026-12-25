@@ -11,8 +11,8 @@ import "./interfaces/IOracle.sol";
 
 /**
  * @title MatrixMarket
- * @notice Isolated lending market with interest accrual, health-factor checks, and liquidation.
- * Patterns follow audited lending protocols (Aave/Morpho style isolation + accrual).
+ * @notice Isolated lending market with index-based interest accrual, health-factor checks,
+ * utilization cap, and limited liquidation. Inspired by patterns in audited lending protocols.
  */
 contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
@@ -21,18 +21,25 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
     IERC20 public immutable collateralToken;
     address public oracle;
     address public irm;
-    uint256 public immutable lltv; // e.g. 0.86e18 = 86%
+    uint256 public immutable lltv;
 
     uint256 public totalSupplyAssets;
     uint256 public totalBorrowAssets;
     uint256 public lastUpdate;
 
+    // Index-based accounting so interest is distributed proportionally
+    uint256 public supplyIndex = 1e18;
+    uint256 public borrowIndex = 1e18;
+
     mapping(address => uint256) public userSupplyAssets;
     mapping(address => uint256) public userBorrowAssets;
     mapping(address => uint256) public collateralBalance;
+    mapping(address => uint256) public userSupplyIndex;
+    mapping(address => uint256) public userBorrowIndex;
 
-    uint256 public constant LIQUIDATION_INCENTIVE = 1.05e18; // 5% bonus
-    uint256 public constant CLOSE_FACTOR = 0.5e18; // max 50% of debt per liquidation
+    uint256 public constant LIQUIDATION_INCENTIVE = 1.05e18;
+    uint256 public constant CLOSE_FACTOR = 0.5e18;
+    uint256 public constant MAX_UTILIZATION = 0.95e18; // 95% cap
 
     event Supply(address indexed user, uint256 assets);
     event Withdraw(address indexed user, uint256 assets);
@@ -41,6 +48,7 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
     event CollateralSupplied(address indexed user, uint256 amount);
     event CollateralWithdrawn(address indexed user, uint256 amount);
     event Liquidate(address indexed liquidator, address indexed borrower, uint256 repaid, uint256 seized);
+    event InterestAccrued(uint256 interest, uint256 newSupplyIndex, uint256 newBorrowIndex);
 
     constructor(
         address _loanToken,
@@ -65,16 +73,38 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
             return;
         }
         uint256 util = (totalBorrowAssets * 1e18) / totalSupplyAssets;
+        if (util > MAX_UTILIZATION) util = MAX_UTILIZATION;
         uint256 rate = IIRM(irm).borrowRate(util);
         uint256 interest = (totalBorrowAssets * rate * (block.timestamp - lastUpdate)) / 1e18;
-        totalBorrowAssets += interest;
-        totalSupplyAssets += interest;
+
+        if (interest > 0) {
+            totalBorrowAssets += interest;
+            totalSupplyAssets += interest;
+            borrowIndex = (borrowIndex * (totalBorrowAssets)) / (totalBorrowAssets - interest);
+            supplyIndex = (supplyIndex * (totalSupplyAssets)) / (totalSupplyAssets - interest);
+            emit InterestAccrued(interest, supplyIndex, borrowIndex);
+        }
         lastUpdate = block.timestamp;
+    }
+
+    function _updateUserIndexes(address user) internal {
+        if (userSupplyIndex[user] == 0) userSupplyIndex[user] = supplyIndex;
+        if (userBorrowIndex[user] == 0) userBorrowIndex[user] = borrowIndex;
+
+        if (userSupplyAssets[user] > 0 && userSupplyIndex[user] != supplyIndex) {
+            userSupplyAssets[user] = (userSupplyAssets[user] * supplyIndex) / userSupplyIndex[user];
+            userSupplyIndex[user] = supplyIndex;
+        }
+        if (userBorrowAssets[user] > 0 && userBorrowIndex[user] != borrowIndex) {
+            userBorrowAssets[user] = (userBorrowAssets[user] * borrowIndex) / userBorrowIndex[user];
+            userBorrowIndex[user] = borrowIndex;
+        }
     }
 
     function supply(uint256 assets) external nonReentrant whenNotPaused {
         require(assets > 0, "zero");
         _accrueInterest();
+        _updateUserIndexes(msg.sender);
         loanToken.safeTransferFrom(msg.sender, address(this), assets);
         userSupplyAssets[msg.sender] += assets;
         totalSupplyAssets += assets;
@@ -84,6 +114,7 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
     function withdraw(uint256 assets) external nonReentrant whenNotPaused {
         require(assets > 0, "zero");
         _accrueInterest();
+        _updateUserIndexes(msg.sender);
         require(userSupplyAssets[msg.sender] >= assets, "insufficient");
         userSupplyAssets[msg.sender] -= assets;
         totalSupplyAssets -= assets;
@@ -94,6 +125,9 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
     function borrow(uint256 assets) external nonReentrant whenNotPaused {
         require(assets > 0, "zero");
         _accrueInterest();
+        _updateUserIndexes(msg.sender);
+        uint256 newUtil = ((totalBorrowAssets + assets) * 1e18) / totalSupplyAssets;
+        require(newUtil <= MAX_UTILIZATION, "utilization cap");
         userBorrowAssets[msg.sender] += assets;
         totalBorrowAssets += assets;
         require(_isHealthy(msg.sender), "unhealthy");
@@ -104,6 +138,7 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
     function repay(uint256 assets) external nonReentrant whenNotPaused {
         require(assets > 0, "zero");
         _accrueInterest();
+        _updateUserIndexes(msg.sender);
         uint256 debt = userBorrowAssets[msg.sender];
         uint256 toRepay = assets > debt ? debt : assets;
         loanToken.safeTransferFrom(msg.sender, address(this), toRepay);
@@ -121,6 +156,8 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
 
     function withdrawCollateral(uint256 amount) external nonReentrant whenNotPaused {
         require(amount > 0, "zero");
+        _accrueInterest();
+        _updateUserIndexes(msg.sender);
         require(collateralBalance[msg.sender] >= amount, "insufficient");
         collateralBalance[msg.sender] -= amount;
         require(_isHealthy(msg.sender), "unhealthy");
@@ -130,6 +167,7 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
 
     function liquidate(address borrower, uint256 repayAssets) external nonReentrant whenNotPaused {
         _accrueInterest();
+        _updateUserIndexes(borrower);
         require(!_isHealthy(borrower), "healthy");
         uint256 debt = userBorrowAssets[borrower];
         uint256 maxRepay = (debt * CLOSE_FACTOR) / 1e18;
@@ -140,7 +178,7 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
         totalBorrowAssets -= toRepay;
 
         uint256 price = _getPrice();
-        uint256 seized = (toRepay * 1e18 * LIQUIDATION_INCENTIVE) / (price * 1e18);
+        uint256 seized = (toRepay * LIQUIDATION_INCENTIVE) / price;
         require(collateralBalance[borrower] >= seized, "not enough collateral");
         collateralBalance[borrower] -= seized;
         collateralToken.safeTransfer(msg.sender, seized);
