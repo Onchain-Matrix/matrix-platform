@@ -29,11 +29,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Install OpenZeppelin dependencies
+        working-directory: contracts
+        run: |
+          forge install OpenZeppelin/openzeppelin-contracts --no-commit
+          forge install OpenZeppelin/openzeppelin-contracts-upgradeable --no-commit
+          forge install foundry-rs/forge-std --no-commit
 
       - name: Set chain config (RPC + tokens + feeds)
         run: |
