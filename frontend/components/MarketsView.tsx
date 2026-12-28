@@ -53,6 +53,29 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     query: { enabled: enabled && !!address },
   });
 
+  const { data: currentLTV } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getCurrentLTV",
+    args: address ? [address] : undefined,
+    query: { enabled: enabled && !!address },
+  });
+
+  const { data: liqPrice } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getLiquidationPrice",
+    args: address ? [address] : undefined,
+    query: { enabled: enabled && !!address },
+  });
+
+  const { data: reserveFactor } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "reserveFactor",
+    query: { enabled },
+  });
+
   const doAction = () => {
     if (!address || !chain || !amount || market === "0x0000000000000000000000000000000000000000") return;
     writeContract({
@@ -83,6 +106,10 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const userColl = pos ? Number(formatUnits(pos[2], 18)).toFixed(2) : "—";
   const userHF = pos && pos[3] < BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? Number(formatUnits(pos[3], 18)).toFixed(4) : "∞";
   const userMaxB = pos ? Number(formatUnits(pos[4], 18)).toFixed(2) : "—";
+
+  const ltvDisplay = currentLTV ? (Number(formatUnits(currentLTV as bigint, 18)) * 100).toFixed(2) + "%" : "—";
+  const liqPriceDisplay = liqPrice ? Number(formatUnits(liqPrice as bigint, 18)).toFixed(4) : "—";
+  const rfDisplay = reserveFactor ? (Number(formatUnits(reserveFactor as bigint, 18)) * 100).toFixed(1) + "%" : "—";
 
   const actions = [
     { id: "supply" as const, label: "Supply" },
@@ -126,6 +153,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             <div className="stat"><div className="stat-label">Total Supply</div><div className="stat-value">{supply}</div></div>
             <div className="stat"><div className="stat-label">Total Borrow</div><div className="stat-value">{borrow}</div></div>
             <div className="stat"><div className="stat-label">Oracle Price</div><div className="stat-value">{price}</div></div>
+            <div className="stat"><div className="stat-label">Reserve Factor</div><div className="stat-value">{rfDisplay}</div></div>
             <div className="stat"><div className="stat-label">Supply Cap Remaining</div><div className="stat-value">{sRem}</div></div>
             <div className="stat"><div className="stat-label">Borrow Cap Remaining</div><div className="stat-value">{bRem}</div></div>
           </div>
@@ -141,6 +169,8 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             <div className="stat"><div className="stat-label">Collateral</div><div className="stat-value">{userColl}</div></div>
             <div className="stat"><div className="stat-label">Health Factor</div><div className="stat-value" style={{ color: Number(userHF) < 1.2 ? "#f87171" : "#4ade80" }}>{userHF}</div></div>
             <div className="stat"><div className="stat-label">Max Borrow</div><div className="stat-value">{userMaxB}</div></div>
+            <div className="stat"><div className="stat-label">Current LTV</div><div className="stat-value">{ltvDisplay}</div></div>
+            <div className="stat"><div className="stat-label">Liquidation Price</div><div className="stat-value">{liqPriceDisplay}</div></div>
           </div>
         </div>
       )}
