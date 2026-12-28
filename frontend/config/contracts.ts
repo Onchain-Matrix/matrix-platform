@@ -39,6 +39,8 @@ export const MATRIX_MARKET_ABI = [
     { name: "hf", type: "uint256" },
     { name: "maxBorrow_", type: "uint256" }
   ] },
+  { name: "getCurrentLTV", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
+  { name: "getLiquidationPrice", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
   { name: "supply", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
   { name: "borrow", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
   { name: "repay", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
