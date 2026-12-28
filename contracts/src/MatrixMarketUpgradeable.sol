@@ -23,6 +23,7 @@ import "./interfaces/IOracle.sol";
  * - Utilization cap
  * - Supply and borrow caps (owner configurable)
  * - Configurable reserve factor
+ * - Accrued position views for accurate risk metrics (pending interest)
  */
 contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, PausableUpgradeable, ReentrancyGuardUpgradeable {
     using SafeERC20 for IERC20;
@@ -349,6 +350,75 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         hf = _healthFactor(user);
         uint256 price = _getPrice();
         maxBorrow_ = (collateral * price * lltv) / 1e36;
+    }
+
+    /// @notice Accrued user position that virtually applies pending interest for more accurate risk metrics.
+    /// Does not modify state. Useful for frontend risk displays before the next on-chain action.
+    function getAccruedUserPosition(address user) external view returns (
+        uint256 supplied,
+        uint256 borrowed,
+        uint256 collateral,
+        uint256 hf,
+        uint256 maxBorrow_
+    ) {
+        // Simulate pending interest if time has passed
+        uint256 simSupplyIndex = supplyIndex;
+        uint256 simBorrowIndex = borrowIndex;
+        if (block.timestamp > lastUpdate && totalSupplyAssets > 0) {
+            uint256 util = (totalBorrowAssets * 1e18) / totalSupplyAssets;
+            if (util > MAX_UTILIZATION) util = MAX_UTILIZATION;
+            uint256 rate = IIRM(irm).borrowRate(util);
+            uint256 interest = (totalBorrowAssets * rate * (block.timestamp - lastUpdate)) / 1e18;
+            if (interest > 0) {
+                uint256 toSuppliers = (interest * (1e18 - reserveFactor)) / 1e18;
+                uint256 newBorrowAssets = totalBorrowAssets + interest;
+                uint256 newSupplyAssets = totalSupplyAssets + toSuppliers;
+                simBorrowIndex = (borrowIndex * newBorrowAssets) / totalBorrowAssets;
+                if (newSupplyAssets > toSuppliers) {
+                    simSupplyIndex = (supplyIndex * newSupplyAssets) / totalSupplyAssets;
+                }
+            }
+        }
+
+        // Apply indexes to user balances virtually
+        uint256 uSupplyIdx = userSupplyIndex[user] == 0 ? simSupplyIndex : userSupplyIndex[user];
+        uint256 uBorrowIdx = userBorrowIndex[user] == 0 ? simBorrowIndex : userBorrowIndex[user];
+        supplied = userSupplyAssets[user];
+        if (supplied > 0 && uSupplyIdx != simSupplyIndex) {
+            supplied = (supplied * simSupplyIndex) / uSupplyIdx;
+        }
+        borrowed = userBorrowAssets[user];
+        if (borrowed > 0 && uBorrowIdx != simBorrowIndex) {
+            borrowed = (borrowed * simBorrowIndex) / uBorrowIdx;
+        }
+
+        collateral = collateralBalance[user];
+        uint256 price = _getPrice();
+        if (borrowed == 0) {
+            hf = type(uint256).max;
+            maxBorrow_ = (collateral * price * lltv) / 1e36;
+        } else {
+            maxBorrow_ = (collateral * price * lltv) / 1e36;
+            hf = maxBorrow_ == 0 ? 0 : (maxBorrow_ * 1e18) / borrowed;
+        }
+    }
+
+    /// @notice Current LTV (borrow value / collateral value). Returns 0 if no collateral.
+    function getCurrentLTV(address user) external view returns (uint256) {
+        if (collateralBalance[user] == 0 || userBorrowAssets[user] == 0) return 0;
+        uint256 price = _getPrice();
+        if (price == 0) return 0;
+        uint256 collValue = (collateralBalance[user] * price) / 1e18;
+        if (collValue == 0) return 0;
+        return (userBorrowAssets[user] * 1e18) / collValue;
+    }
+
+    /// @notice Oracle price at which HF would equal 1 (liquidation threshold price).
+    function getLiquidationPrice(address user) external view returns (uint256) {
+        if (userBorrowAssets[user] == 0 || collateralBalance[user] == 0) return 0;
+        // price such that (coll * price * lltv) / (borrow * 1e18) == 1e18
+        // price = (borrow * 1e36) / (coll * lltv)
+        return (userBorrowAssets[user] * 1e36) / (collateralBalance[user] * lltv);
     }
 
     function setCaps(uint256 _supplyCap, uint256 _borrowCap) external onlyOwner {
