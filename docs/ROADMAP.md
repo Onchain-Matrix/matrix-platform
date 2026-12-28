@@ -14,14 +14,14 @@
 - [x] Multi-market support in frontend (selector + overview)
 - [x] Liquidation UI with close factor, seize estimate, accrued metrics
 - [x] Basic risk tests (MatrixMarketRisk.t.sol)
+- [x] Comprehensive core test suite (supply/borrow/repay/withdraw/liquidate/caps/HF/debt ceiling)
+- [x] Rate curve visualization in frontend (rates at 0/50/80/95% util)
+- [x] Debt ceiling remaining display + better risk dashboard
 - [x] Indexer with multi-market / multi-chain snapshots
 - [x] Upgradeable variants + factory
 
 ## In Progress / Next
 
-- [ ] Comprehensive core test suite (supply/borrow/repay/withdraw/liquidate/caps/HF)
-- [ ] Rate curve visualization in frontend (rates at 0/50/80/95% util)
-- [ ] Debt ceiling remaining display + better risk dashboard
 - [ ] Configurable liquidation incentive (owner-set)
 - [ ] Flash loans (Aave-style)
 - [ ] E-mode / correlated asset efficiency (Morpho/Aave)
@@ -29,6 +29,8 @@
 - [ ] More RWA markets on mainnets
 - [ ] Historical rate / utilization charts (backend + frontend)
 - [ ] Full audit readiness (more edge-case tests, fuzzing)
+- [ ] Liquidation incentive bonus display in UI
+- [ ] Position distance-to-liquidation metric (%)
 
 ## Preferred Focus Areas (per run)
 
