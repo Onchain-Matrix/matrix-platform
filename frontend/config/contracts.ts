@@ -28,6 +28,17 @@ export const MATRIX_MARKET_ABI = [
     { name: "supplyCap_", type: "uint256" },
     { name: "borrowCap_", type: "uint256" }
   ] },
+  { name: "availableUnderCaps", type: "function", stateMutability: "view", inputs: [], outputs: [
+    { name: "supplyRemaining", type: "uint256" },
+    { name: "borrowRemaining", type: "uint256" }
+  ] },
+  { name: "getUserPosition", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [
+    { name: "supplied", type: "uint256" },
+    { name: "borrowed", type: "uint256" },
+    { name: "collateral", type: "uint256" },
+    { name: "hf", type: "uint256" },
+    { name: "maxBorrow_", type: "uint256" }
+  ] },
   { name: "supply", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
   { name: "borrow", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
   { name: "repay", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
