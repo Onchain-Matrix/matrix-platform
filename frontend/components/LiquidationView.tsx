@@ -76,6 +76,12 @@ export default function LiquidationView({ isConnected }: { isConnected: boolean 
     });
   };
 
+  const setMaxRepay = () => {
+    if (!targetDebt || !closeFactorOnChain) return;
+    const max = (targetDebt as bigint * (closeFactorOnChain as bigint)) / 10n ** 18n;
+    setRepayAmount(formatUnits(max, 18));
+  };
+
   const hfDisplay = targetHF ? Number(formatUnits(targetHF as bigint, 18)).toFixed(4) : null;
   const isUnhealthy = targetHF && (targetHF as bigint) < 1e18n;
   const cfDisplay = closeFactorOnChain ? (Number(formatUnits(closeFactorOnChain as bigint, 18)) * 100).toFixed(0) : null;
@@ -129,13 +135,23 @@ export default function LiquidationView({ isConnected }: { isConnected: boolean 
         )}
 
         <label style={{ fontSize: 13 }}>Repay Amount (loan token)</label>
-        <input
-          type="number"
-          value={repayAmount}
-          onChange={(e) => setRepayAmount(e.target.value)}
-          placeholder="0.00"
-          style={{ width: "100%", padding: 8, marginTop: 4, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}
-        />
+        <div style={{ display: "flex", gap: 8 }}>
+          <input
+            type="number"
+            value={repayAmount}
+            onChange={(e) => setRepayAmount(e.target.value)}
+            placeholder="0.00"
+            style={{ flex: 1, padding: 8, marginTop: 4, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}
+          />
+          {isUnhealthy && targetDebt && closeFactorOnChain && (
+            <button
+              onClick={setMaxRepay}
+              style={{ padding: "8px 12px", marginTop: 4, background: "#333", color: "#fff", border: "1px solid #555", borderRadius: 6, cursor: "pointer" }}
+            >
+              Max
+            </button>
+          )}
+        </div>
         <button
           onClick={doLiquidate}
           disabled={!isConnected || !borrower || !repayAmount || isPending || market === "0x0000000000000000000000000000000000000000"}
@@ -146,7 +162,7 @@ export default function LiquidationView({ isConnected }: { isConnected: boolean 
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Only positions with health factor below 1 can be liquidated. You must have approved the market to spend the loan token before calling liquidate. Chainlink Automation keeper (MatrixLiquidationKeeper) can be registered to automate this. Close factor and estimated seize are read live from the market.
+        Only positions with health factor below 1 can be liquidated. You must have approved the market to spend the loan token before calling liquidate. Chainlink Automation keeper (MatrixLiquidationKeeper) can be registered to automate this. Close factor and estimated seize are read live from the market. Use the Max button to fill the maximum repayable amount under the current close factor.
       </p>
     </div>
   );
