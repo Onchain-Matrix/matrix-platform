@@ -21,8 +21,10 @@ const STABLES: Record<number, { USDC: `0x${string}`; USDT: `0x${string}` }> = {
 
 export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const [supplyAmount, setSupplyAmount] = useState("");
+  const [withdrawAmount, setWithdrawAmount] = useState("");
   const [collateralAmount, setCollateralAmount] = useState("");
   const [borrowAmount, setBorrowAmount] = useState("");
+  const [repayAmount, setRepayAmount] = useState("");
   const [supplyToken, setSupplyToken] = useState<"USDC" | "USDT">("USDC");
   const [borrowToken, setBorrowToken] = useState<"USDC" | "USDT">("USDC");
   const [selectedCollateral, setSelectedCollateral] = useState("");
@@ -35,6 +37,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const market = MARKET_ADDRESSES[chainId] || "0x0000000000000000000000000000000000000000";
   const stables = STABLES[chainId] || STABLES[1];
   const supplyTokenAddr = stables[supplyToken];
+  const repayTokenAddr = stables[borrowToken];
 
   const rwaCollaterals = getCollateralByChain(chainId).filter(a => a.category === "RWA Stock" || a.category === "RWA Commodity" || a.category === "RWA Metal");
   const selectedCol = rwaCollaterals.find(c => c.symbol === selectedCollateral);
@@ -113,6 +116,18 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     });
   };
 
+  const doWithdraw = () => {
+    if (!address || !chain || !withdrawAmount) return;
+    writeContract({
+      address: market,
+      abi: MATRIX_MARKET_ABI,
+      functionName: "withdraw",
+      args: [parseUnits(withdrawAmount, 18)],
+      account: address,
+      chain,
+    });
+  };
+
   const approveCollateral = () => {
     if (!address || !chain || !selectedCol || !collateralAmount) return;
     writeContract({
@@ -144,6 +159,30 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       abi: MATRIX_MARKET_ABI,
       functionName: "borrow",
       args: [parseUnits(borrowAmount, 18)],
+      account: address,
+      chain,
+    });
+  };
+
+  const approveRepay = () => {
+    if (!address || !chain || !repayAmount) return;
+    writeContract({
+      address: repayTokenAddr,
+      abi: ERC20_ABI,
+      functionName: "approve",
+      args: [market, parseUnits(repayAmount, 18)],
+      account: address,
+      chain,
+    });
+  };
+
+  const doRepay = () => {
+    if (!address || !chain || !repayAmount) return;
+    writeContract({
+      address: market,
+      abi: MATRIX_MARKET_ABI,
+      functionName: "repay",
+      args: [parseUnits(repayAmount, 18)],
       account: address,
       chain,
     });
@@ -195,12 +234,16 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             <option value="USDC">USDC</option>
             <option value="USDT">USDT</option>
           </select>
-          <label style={{ fontSize: 13 }}>Amount</label>
+          <label style={{ fontSize: 13 }}>Supply Amount</label>
           <input type="number" value={supplyAmount} onChange={(e) => setSupplyAmount(e.target.value)} placeholder="0.00" style={{ width: "100%", padding: 8, marginTop: 4, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
             <button onClick={approveSupply} disabled={!isConnected || !supplyAmount || isPending} style={{ flex: 1, padding: 10, background: "#333", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}>1. Approve</button>
             <button onClick={doSupply} disabled={!isConnected || !supplyAmount || isPending} style={{ flex: 1, padding: 10, background: "#4ade80", color: "#000", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}>2. Supply</button>
           </div>
+
+          <label style={{ fontSize: 13, marginTop: 16, display: "block" }}>Withdraw Amount</label>
+          <input type="number" value={withdrawAmount} onChange={(e) => setWithdrawAmount(e.target.value)} placeholder="0.00" style={{ width: "100%", padding: 8, marginTop: 4, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
+          <button onClick={doWithdraw} disabled={!isConnected || !withdrawAmount || isPending} style={{ width: "100%", marginTop: 8, padding: 10, background: "#555", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}>Withdraw</button>
         </div>
 
         <div className="card">
@@ -226,6 +269,13 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             <button onClick={approveCollateral} disabled={!isConnected || !selectedCollateral || !collateralAmount || isPending} style={{ flex: 1, padding: 8, background: "#333", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>1. Approve</button>
             <button onClick={depositCollateral} disabled={!isConnected || !collateralAmount || isPending} style={{ flex: 1, padding: 8, background: "#555", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>2. Deposit</button>
             <button onClick={doBorrow} disabled={!isConnected || !borrowAmount || isPending} style={{ flex: 1, padding: 8, background: "#6366f1", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>3. Borrow</button>
+          </div>
+
+          <label style={{ fontSize: 13, marginTop: 16, display: "block" }}>Repay Amount</label>
+          <input type="number" value={repayAmount} onChange={(e) => setRepayAmount(e.target.value)} placeholder="0.00" style={{ width: "100%", padding: 8, marginTop: 4, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
+          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+            <button onClick={approveRepay} disabled={!isConnected || !repayAmount || isPending} style={{ flex: 1, padding: 8, background: "#333", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>Approve</button>
+            <button onClick={doRepay} disabled={!isConnected || !repayAmount || isPending} style={{ flex: 1, padding: 8, background: "#f87171", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Repay</button>
           </div>
         </div>
       </div>
@@ -253,7 +303,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Interest accrues on-chain using a two-slope model. Higher utilization raises both borrow and supply rates. Health factor is checked on borrow and collateral withdrawal. DualOracle provides price redundancy. Max utilization is capped at 95%.
+        Interest accrues on-chain using a two-slope model. Higher utilization raises both borrow and supply rates. Health factor is checked on borrow and collateral withdrawal. DualOracle provides price redundancy. Max utilization is capped at 95%. Liquidation close factor is 50% normally, or 100% when health factor is below 0.95.
       </p>
     </div>
   );
