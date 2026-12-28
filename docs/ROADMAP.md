@@ -18,16 +18,17 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 - Better risk metrics (maxBorrow capacity, getPrice views, reserve factor, caps, oracle price)
 - Frontend: positions, utilization, history, vault deposit/redeem, repay, withdraw
 - Liquidation UI for keepers (with live HF display for target borrower)
-- Backend: indexer + keeper scripts (improved multi-market event decoding)
+- Backend: indexer + keeper scripts (improved multi-market event decoding + JSON persistence)
 - Sepolia upgradeable deployment live
 - MatrixFactory for multi-market deployments
 - Multi-market frontend selector (MarketsView + LiquidationView)
 - Chainlink Automation compatible liquidation keeper contract (MatrixLiquidationKeeper)
-- Expanded unit tests (health factor, utilization, partial repay, multi-user interest, collateral withdrawal)
+- Expanded unit tests (health factor, utilization, partial repay, multi-user interest, collateral withdrawal, pause/unpause, partial close factor, zero-borrow interest)
+- Additional RWA collateral addresses (SPYon, QQQon, METAon) in frontend config
 
 ## In Progress
-- Better event decoding in indexer (further improvements / persistence)
-- More RWA collateral addresses (Ondo, xStocks, bStocks, PAXG, etc.)
+- Better event decoding in indexer (further improvements / persistence) — basic JSON persistence done
+- More RWA collateral addresses (Ondo, xStocks, bStocks, PAXG, etc.) — expanded
 - Full multi-market support (factory + per-collateral markets + frontend selector) — selector done; more live markets pending deployment
 
 ## Next

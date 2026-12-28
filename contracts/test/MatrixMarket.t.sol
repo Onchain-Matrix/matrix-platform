@@ -171,4 +171,41 @@ contract MatrixMarketTest is Test {
         assertGt(market.userSupplyAssets(alice), 100e18);
         assertGt(market.userSupplyAssets(bob), 100e18);
     }
+
+    function testPauseUnpause() public {
+        market.pause();
+        vm.prank(alice);
+        vm.expectRevert();
+        market.supply(10e18);
+        market.unpause();
+        vm.prank(alice);
+        market.supply(10e18);
+        assertEq(market.totalSupplyAssets(), 10e18);
+    }
+
+    function testLiquidationPartialClose() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(100e18);
+        vm.prank(alice);
+        market.borrow(80e18);
+
+        oracle.setPrice(0.5e18);
+        uint256 debtBefore = market.userBorrowAssets(alice);
+        vm.prank(bob);
+        market.liquidate(alice, 100e18); // attempt more than close factor
+        uint256 debtAfter = market.userBorrowAssets(alice);
+        assertLt(debtAfter, debtBefore);
+        assertGt(debtAfter, 0); // partial only
+    }
+
+    function testInterestWithZeroBorrow() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        uint256 before = market.totalSupplyAssets();
+        vm.warp(block.timestamp + 365 days);
+        market.accrueInterest();
+        assertEq(market.totalSupplyAssets(), before); // no interest if no borrows
+    }
 }

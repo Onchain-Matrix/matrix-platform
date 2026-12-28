@@ -1,7 +1,7 @@
 /**
  * Event indexer for MatrixMarket (supports multiple markets).
  * Polls recent blocks and logs key events with decoded args.
- * Decodes human-readable values where possible.
+ * Persists events to events.json for simple history.
  *
  * Usage: npx ts-node backend/indexer.ts
  * Set MARKETS env var as comma-separated addresses, or uses default Sepolia market.
@@ -9,11 +9,13 @@
 
 import { createPublicClient, http, parseAbiItem, formatUnits } from "viem";
 import { sepolia } from "viem/chains";
+import * as fs from "fs";
 
 const DEFAULT_MARKET = "0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804" as const;
 const MARKETS_ENV = process.env.MARKETS || DEFAULT_MARKET;
 const MARKETS = MARKETS_ENV.split(",").map(m => m.trim() as `0x${string}`);
 const RPC = process.env.SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
+const EVENTS_FILE = "events.json";
 
 const client = createPublicClient({
   chain: sepolia,
@@ -43,11 +45,27 @@ function formatArg(key: string, value: any): string {
   return String(value);
 }
 
+function loadExistingEvents(): any[] {
+  try {
+    if (fs.existsSync(EVENTS_FILE)) {
+      return JSON.parse(fs.readFileSync(EVENTS_FILE, "utf8"));
+    }
+  } catch (e) {}
+  return [];
+}
+
+function saveEvents(events: any[]) {
+  fs.writeFileSync(EVENTS_FILE, JSON.stringify(events, null, 2));
+}
+
 async function indexMarket(market: `0x${string}`) {
   const latest = await client.getBlockNumber();
   const from = latest - 20000n;
 
   console.log(`\n========== Market ${market} ==========`);
+
+  const allEvents = loadExistingEvents();
+  const seen = new Set(allEvents.map(e => e.tx + e.event));
 
   for (const event of events) {
     try {
@@ -65,16 +83,25 @@ async function indexMarket(market: `0x${string}`) {
         for (const [k, v] of Object.entries(log.args || {})) {
           args[k] = formatArg(k, v);
         }
-        console.log({
+        const entry = {
+          market,
+          event: event.name,
           block: log.blockNumber.toString(),
           tx: log.transactionHash,
           args,
-        });
+        };
+        const key = entry.tx + entry.event;
+        if (!seen.has(key)) {
+          allEvents.push(entry);
+          seen.add(key);
+        }
+        console.log(entry);
       }
     } catch (e) {
       // Event may not exist on this market version
     }
   }
+  saveEvents(allEvents);
 }
 
 async function index() {
@@ -82,6 +109,7 @@ async function index() {
   for (const market of MARKETS) {
     await indexMarket(market);
   }
+  console.log(`Events persisted to ${EVENTS_FILE}`);
 }
 
 index().catch(console.error);
