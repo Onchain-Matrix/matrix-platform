@@ -2,24 +2,34 @@
  * Event indexer for MatrixMarket (supports multiple markets).
  * Polls recent blocks and logs key events with decoded args.
  * Persists events to events.json for simple history.
- * Now includes real block timestamps and a market snapshot summary.
+ * Now includes real block timestamps, market snapshot with APYs, and multi-chain support via env.
  *
  * Usage: npx ts-node backend/indexer.ts
  * Set MARKETS env var as comma-separated addresses, or uses default Sepolia market.
+ * Set CHAIN_ID or RPC_URL for other chains (default Sepolia).
  */
 
 import { createPublicClient, http, parseAbiItem, formatUnits } from "viem";
-import { sepolia } from "viem/chains";
+import { sepolia, mainnet, bsc, base } from "viem/chains";
 import * as fs from "fs";
 
 const DEFAULT_MARKET = "0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804" as const;
 const MARKETS_ENV = process.env.MARKETS || DEFAULT_MARKET;
 const MARKETS = MARKETS_ENV.split(",").map(m => m.trim() as `0x${string}`);
-const RPC = process.env.SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
+const CHAIN_ID = Number(process.env.CHAIN_ID || "11155111");
+const RPC = process.env.RPC_URL || process.env.SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
 const EVENTS_FILE = "events.json";
 
+const chainMap: Record<number, any> = {
+  1: mainnet,
+  56: bsc,
+  8453: base,
+  11155111: sepolia,
+};
+const chain = chainMap[CHAIN_ID] || sepolia;
+
 const client = createPublicClient({
-  chain: sepolia,
+  chain,
   transport: http(RPC),
 });
 
@@ -37,6 +47,13 @@ const events = [
 ];
 
 const snapshotAbi = parseAbiItem("function getMarketSnapshot() view returns (uint256 supplyAssets, uint256 borrowAssets, uint256 util, uint256 availLiq, uint256 borrowRate, uint256 supplyRate, uint256 price, uint256 supplyCap_, uint256 borrowCap_)");
+
+const SECONDS_PER_YEAR = 365 * 86400;
+
+function toAPY(ratePerSecond: bigint): string {
+  const apy = Number(formatUnits(ratePerSecond, 18)) * SECONDS_PER_YEAR * 100;
+  return apy.toFixed(2);
+}
 
 function formatArg(key: string, value: any): string {
   if (typeof value === "bigint") {
@@ -74,22 +91,24 @@ async function indexMarket(market: `0x${string}`) {
   const latest = await client.getBlockNumber();
   const from = latest - 20000n;
 
-  console.log(`\n========== Market ${market} ==========`);
+  console.log(`\n========== Market ${market} (chain ${CHAIN_ID}) ==========`);
 
-  // Snapshot for risk metrics
+  // Snapshot for risk metrics with APYs
   try {
     const snap = await client.readContract({
       address: market,
       abi: [snapshotAbi],
       functionName: "getMarketSnapshot",
     });
+    const borrowAPY = toAPY(snap[4]);
+    const supplyAPY = toAPY(snap[5]);
     console.log("Market Snapshot:", {
       supply: formatUnits(snap[0], 18),
       borrow: formatUnits(snap[1], 18),
       util: Number(formatUnits(snap[2], 18)).toFixed(4),
       availLiq: formatUnits(snap[3], 18),
-      borrowRate: Number(formatUnits(snap[4], 18)).toFixed(8),
-      supplyRate: Number(formatUnits(snap[5], 18)).toFixed(8),
+      borrowAPY: borrowAPY + "%",
+      supplyAPY: supplyAPY + "%",
       price: formatUnits(snap[6], 18),
     });
   } catch (e) {
@@ -118,6 +137,7 @@ async function indexMarket(market: `0x${string}`) {
         const timestamp = await getBlockTimestamp(log.blockNumber);
         const entry = {
           market,
+          chainId: CHAIN_ID,
           event: event.name,
           block: log.blockNumber.toString(),
           timestamp,
@@ -139,7 +159,7 @@ async function indexMarket(market: `0x${string}`) {
 }
 
 async function index() {
-  console.log(`Indexing ${MARKETS.length} market(s) from block -20000...`);
+  console.log(`Indexing ${MARKETS.length} market(s) on chain ${CHAIN_ID} from block -20000...`);
   for (const market of MARKETS) {
     await indexMarket(market);
   }
