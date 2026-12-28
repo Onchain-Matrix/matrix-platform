@@ -282,6 +282,53 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         return (collateralBalance[user] * price * lltv) / 1e36;
     }
 
+    function availableLiquidity() external view returns (uint256) {
+        return totalSupplyAssets > totalBorrowAssets ? totalSupplyAssets - totalBorrowAssets : 0;
+    }
+
+    function getCloseFactor(address user) external view returns (uint256) {
+        if (_isHealthy(user)) return 0;
+        uint256 hf = _healthFactor(user);
+        return hf <= FULL_CLOSE_HF ? 1e18 : CLOSE_FACTOR;
+    }
+
+    function estimateSeize(address borrower, uint256 repayAssets) external view returns (uint256) {
+        if (_isHealthy(borrower) || repayAssets == 0) return 0;
+        uint256 debt = userBorrowAssets[borrower];
+        uint256 hf = _healthFactor(borrower);
+        uint256 closeFactor = hf <= FULL_CLOSE_HF ? 1e18 : CLOSE_FACTOR;
+        uint256 maxRepay = (debt * closeFactor) / 1e18;
+        uint256 toRepay = repayAssets > maxRepay ? maxRepay : repayAssets;
+        uint256 price = _getPrice();
+        if (price == 0) return 0;
+        return (toRepay * LIQUIDATION_INCENTIVE) / price;
+    }
+
+    function getMarketSnapshot() external view returns (
+        uint256 supplyAssets,
+        uint256 borrowAssets,
+        uint256 util,
+        uint256 availLiq,
+        uint256 borrowRate,
+        uint256 supplyRate,
+        uint256 price,
+        uint256 supplyCap_,
+        uint256 borrowCap_
+    ) {
+        supplyAssets = totalSupplyAssets;
+        borrowAssets = totalBorrowAssets;
+        util = supplyAssets == 0 ? 0 : (borrowAssets * 1e18) / supplyAssets;
+        if (util > MAX_UTILIZATION) util = MAX_UTILIZATION;
+        availLiq = supplyAssets > borrowAssets ? supplyAssets - borrowAssets : 0;
+        if (supplyAssets > 0) {
+            borrowRate = IIRM(irm).borrowRate(util);
+            supplyRate = (borrowRate * util * (1e18 - reserveFactor)) / 1e36;
+        }
+        price = _getPrice();
+        supplyCap_ = supplyCap;
+        borrowCap_ = borrowCap;
+    }
+
     function setCaps(uint256 _supplyCap, uint256 _borrowCap) external onlyOwner {
         supplyCap = _supplyCap;
         borrowCap = _borrowCap;
