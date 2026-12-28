@@ -361,4 +361,72 @@ contract MatrixMarketTest is Test {
         assertEq(supplyCap_, 0);
         assertEq(borrowCap_, 0);
     }
+
+    function testAvailableUnderCaps() public {
+        // Unlimited by default
+        (uint256 sRem, uint256 bRem) = market.availableUnderCaps();
+        assertEq(sRem, type(uint256).max);
+        assertEq(bRem, type(uint256).max);
+
+        market.setCaps(100e18, 50e18);
+        vm.prank(alice);
+        market.supply(30e18);
+        (sRem, bRem) = market.availableUnderCaps();
+        assertEq(sRem, 70e18);
+        assertEq(bRem, 50e18);
+
+        vm.prank(alice);
+        market.supplyCollateral(200e18);
+        vm.prank(alice);
+        market.borrow(20e18);
+        (sRem, bRem) = market.availableUnderCaps();
+        assertEq(sRem, 70e18);
+        assertEq(bRem, 30e18);
+
+        // Exhaust supply cap
+        vm.prank(alice);
+        market.supply(70e18);
+        (sRem, ) = market.availableUnderCaps();
+        assertEq(sRem, 0);
+    }
+
+    function testGetUserPosition() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(150e18);
+        vm.prank(alice);
+        market.borrow(40e18);
+
+        (
+            uint256 supplied,
+            uint256 borrowed,
+            uint256 coll,
+            uint256 hf,
+            uint256 maxB
+        ) = market.getUserPosition(alice);
+
+        assertEq(supplied, 100e18);
+        assertEq(borrowed, 40e18);
+        assertEq(coll, 150e18);
+        assertGt(hf, 1e18);
+        assertEq(maxB, 150e18 * 86 / 100); // 129e18 approx, exact 150 * 0.86 = 129
+        assertEq(maxB, 129e18);
+    }
+
+    function testGetUserPositionAfterInterest() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(200e18);
+        vm.prank(alice);
+        market.borrow(30e18);
+
+        vm.warp(block.timestamp + 180 days);
+        market.accrueInterest();
+
+        (uint256 supplied, uint256 borrowed, , , ) = market.getUserPosition(alice);
+        assertGt(supplied, 100e18);
+        assertGt(borrowed, 30e18);
+    }
 }

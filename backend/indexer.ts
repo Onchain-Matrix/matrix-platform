@@ -2,7 +2,7 @@
  * Event indexer for MatrixMarket (supports multiple markets).
  * Polls recent blocks and logs key events with decoded args.
  * Persists events to events.json for simple history.
- * Now includes timestamps and a market snapshot summary.
+ * Now includes real block timestamps and a market snapshot summary.
  *
  * Usage: npx ts-node backend/indexer.ts
  * Set MARKETS env var as comma-separated addresses, or uses default Sepolia market.
@@ -61,6 +61,15 @@ function saveEvents(events: any[]) {
   fs.writeFileSync(EVENTS_FILE, JSON.stringify(events, null, 2));
 }
 
+async function getBlockTimestamp(blockNumber: bigint): Promise<number> {
+  try {
+    const block = await client.getBlock({ blockNumber });
+    return Number(block.timestamp);
+  } catch {
+    return Math.floor(Date.now() / 1000);
+  }
+}
+
 async function indexMarket(market: `0x${string}`) {
   const latest = await client.getBlockNumber();
   const from = latest - 20000n;
@@ -106,11 +115,12 @@ async function indexMarket(market: `0x${string}`) {
         for (const [k, v] of Object.entries(log.args || {})) {
           args[k] = formatArg(k, v);
         }
+        const timestamp = await getBlockTimestamp(log.blockNumber);
         const entry = {
           market,
           event: event.name,
           block: log.blockNumber.toString(),
-          timestamp: Date.now(), // approximate; real would come from block
+          timestamp,
           tx: log.transactionHash,
           args,
         };
