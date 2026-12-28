@@ -14,6 +14,13 @@ import "./interfaces/IOracle.sol";
  * @title MatrixMarketUpgradeable
  * @notice Upgradeable isolated lending market. Logic can be replaced by the owner via UUPS proxy.
  * Owner: 0x06174575CAa02D508Ce45b194bD868C3b434BeFA
+ *
+ * Patterns inspired by Aave V3:
+ * - Two-slope interest rates
+ * - Health factor
+ * - Variable close factor (50% normal, 100% when HF <= 0.95)
+ * - Liquidation incentive
+ * - Utilization cap
  */
 contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, PausableUpgradeable, ReentrancyGuardUpgradeable {
     using SafeERC20 for IERC20;
@@ -39,6 +46,7 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
 
     uint256 public constant LIQUIDATION_INCENTIVE = 1.05e18;
     uint256 public constant CLOSE_FACTOR = 0.5e18;
+    uint256 public constant FULL_CLOSE_HF = 0.95e18; // full liquidation allowed below this HF
     uint256 public constant MAX_UTILIZATION = 0.95e18;
 
     event Supply(address indexed user, uint256 assets);
@@ -84,7 +92,6 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         emit Upgraded(newImplementation);
     }
 
-    /// @notice Public so vaults or keepers can trigger accrual.
     function accrueInterest() external {
         _accrueInterest();
     }
@@ -191,8 +198,11 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         _accrueInterest();
         _updateUserIndexes(borrower);
         require(!_isHealthy(borrower), "healthy");
+
         uint256 debt = userBorrowAssets[borrower];
-        uint256 maxRepay = (debt * CLOSE_FACTOR) / 1e18;
+        uint256 hf = _healthFactor(borrower);
+        uint256 closeFactor = hf <= FULL_CLOSE_HF ? 1e18 : CLOSE_FACTOR;
+        uint256 maxRepay = (debt * closeFactor) / 1e18;
         uint256 toRepay = repayAssets > maxRepay ? maxRepay : repayAssets;
 
         loanToken.safeTransferFrom(msg.sender, address(this), toRepay);
@@ -214,14 +224,18 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         return userBorrowAssets[user] <= maxBorrow;
     }
 
+    function _healthFactor(address user) internal view returns (uint256) {
+        if (userBorrowAssets[user] == 0) return type(uint256).max;
+        uint256 price = _getPrice();
+        return (collateralBalance[user] * price * lltv) / (userBorrowAssets[user] * 1e18);
+    }
+
     function _getPrice() internal view returns (uint256) {
         return IOracle(oracle).price();
     }
 
     function healthFactor(address user) external view returns (uint256) {
-        if (userBorrowAssets[user] == 0) return type(uint256).max;
-        uint256 price = _getPrice();
-        return (collateralBalance[user] * price * lltv) / (userBorrowAssets[user] * 1e18);
+        return _healthFactor(user);
     }
 
     function getUtilization() external view returns (uint256) {
