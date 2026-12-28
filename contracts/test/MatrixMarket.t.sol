@@ -616,4 +616,31 @@ contract MatrixMarketTest is Test {
         uint256 ltv2 = market.getCurrentLTV(alice);
         assertGt(ltv2, ltv1); // lower price increases LTV
     }
+
+    function testGetBorrowCapacity() public {
+        // No collateral: capacity 0
+        assertEq(market.getBorrowCapacity(alice), 0);
+
+        vm.prank(alice);
+        market.supplyCollateral(100e18);
+        // Health allows 86, but no liquidity yet
+        assertEq(market.getBorrowCapacity(alice), 0);
+
+        vm.prank(alice);
+        market.supply(100e18);
+        // Now limited by health (86) and util headroom (95)
+        uint256 cap = market.getBorrowCapacity(alice);
+        assertEq(cap, 86e18);
+
+        vm.prank(alice);
+        market.borrow(50e18);
+        // Remaining health 36, liquidity 50, util headroom ~45
+        cap = market.getBorrowCapacity(alice);
+        assertEq(cap, 36e18);
+
+        // Set borrow cap tighter
+        market.setCaps(0, 60e18);
+        cap = market.getBorrowCapacity(alice);
+        assertEq(cap, 10e18); // 60 - 50
+    }
 }
