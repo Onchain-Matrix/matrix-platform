@@ -329,6 +329,28 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         borrowCap_ = borrowCap;
     }
 
+    /// @notice Remaining capacity under supply and borrow caps (type(uint256).max if unlimited).
+    function availableUnderCaps() external view returns (uint256 supplyRemaining, uint256 borrowRemaining) {
+        supplyRemaining = supplyCap == 0 ? type(uint256).max : (totalSupplyAssets >= supplyCap ? 0 : supplyCap - totalSupplyAssets);
+        borrowRemaining = borrowCap == 0 ? type(uint256).max : (totalBorrowAssets >= borrowCap ? 0 : borrowCap - totalBorrowAssets);
+    }
+
+    /// @notice Comprehensive user position snapshot for risk display.
+    function getUserPosition(address user) external view returns (
+        uint256 supplied,
+        uint256 borrowed,
+        uint256 collateral,
+        uint256 hf,
+        uint256 maxBorrow_
+    ) {
+        supplied = userSupplyAssets[user];
+        borrowed = userBorrowAssets[user];
+        collateral = collateralBalance[user];
+        hf = _healthFactor(user);
+        uint256 price = _getPrice();
+        maxBorrow_ = (collateral * price * lltv) / 1e36;
+    }
+
     function setCaps(uint256 _supplyCap, uint256 _borrowCap) external onlyOwner {
         supplyCap = _supplyCap;
         borrowCap = _borrowCap;
