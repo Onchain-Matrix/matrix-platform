@@ -15,16 +15,17 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 - Supply and borrow caps (owner configurable, 0 = unlimited) — now also on non-upgradeable MatrixMarket
 - Configurable reserve factor (owner-settable, default 10%)
 - Live rate display (borrow/supply APY) on frontend MarketsView
-- Better risk metrics (maxBorrow capacity, getPrice views, reserve factor, caps, oracle price, available capacity under caps, availableLiquidity, getCloseFactor, estimateSeize, getMarketSnapshot)
+- Better risk metrics (maxBorrow capacity, getPrice views, reserve factor, caps, oracle price, available capacity under caps, availableLiquidity, getCloseFactor, estimateSeize, getMarketSnapshot, availableUnderCaps, getUserPosition)
 - Frontend: positions, utilization, history, vault deposit/redeem, repay, withdraw
 - Liquidation UI for keepers (with live HF display for target borrower, close factor, max repayable, estimated seized collateral)
 - Backend: indexer + keeper scripts (improved multi-market event decoding + JSON persistence + market snapshot logging)
 - Sepolia upgradeable deployment live
 - MatrixFactory for multi-market deployments
 - Multi-market frontend selector (MarketsView + LiquidationView)
-- Chainlink Automation compatible liquidation keeper contract (MatrixLiquidationKeeper)
-- Expanded unit tests (health factor, utilization, partial repay, multi-user interest, collateral withdrawal, pause/unpause, partial close factor, zero-borrow interest, supply/borrow caps, getRates, full close factor, maxBorrow, availableLiquidity, getCloseFactor, estimateSeize, getMarketSnapshot)
+- Chainlink Automation compatible liquidation keeper contract (MatrixLiquidationKeeper) — improved with close-factor awareness
+- Expanded unit tests (health factor, utilization, partial repay, multi-user interest, collateral withdrawal, pause/unpause, partial close factor, zero-borrow interest, supply/borrow caps, getRates, full close factor, maxBorrow, availableLiquidity, getCloseFactor, estimateSeize, getMarketSnapshot, liquidation keeper)
 - Additional RWA collateral addresses (SPYon, QQQon, METAon) in frontend config
+- Multi-market config expanded with RWA placeholders for mainnet/BNB/Base
 
 ## In Progress
 - Better event decoding in indexer (further improvements / persistence) — basic JSON persistence + timestamps + snapshot done
