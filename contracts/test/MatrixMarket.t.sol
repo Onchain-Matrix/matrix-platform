@@ -569,4 +569,51 @@ contract MatrixMarketTest is Test {
         assertEq(accS, rawS);
         assertEq(accB, rawB);
     }
+
+    function testPreciseEstimateSeize() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(100e18);
+        vm.prank(alice);
+        market.borrow(80e18);
+
+        oracle.setPrice(0.5e18);
+        // Close factor 50%, max repay 40
+        uint256 est = market.estimateSeize(alice, 40e18);
+        // seized = 40 * 1.05 / 0.5 = 84
+        assertEq(est, 84e18);
+    }
+
+    function testGetAccruedUserPositionWithHighReserveFactor() public {
+        market.setReserveFactor(0.4e18);
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(200e18);
+        vm.prank(alice);
+        market.borrow(40e18);
+
+        vm.warp(block.timestamp + 60 days);
+        (uint256 accS, uint256 accB, , , ) = market.getAccruedUserPosition(alice);
+        (uint256 rawS, uint256 rawB, , , ) = market.getUserPosition(alice);
+        assertGt(accS, rawS);
+        assertGt(accB, rawB);
+        // Supply increase should be less due to high RF
+        assertLt(accS - 100e18, accB - 40e18);
+    }
+
+    function testGetCurrentLTVAfterPriceChange() public {
+        vm.prank(alice);
+        market.supplyCollateral(100e18);
+        vm.prank(alice);
+        market.supply(200e18);
+        vm.prank(alice);
+        market.borrow(50e18);
+
+        uint256 ltv1 = market.getCurrentLTV(alice);
+        oracle.setPrice(0.5e18);
+        uint256 ltv2 = market.getCurrentLTV(alice);
+        assertGt(ltv2, ltv1); // lower price increases LTV
+    }
 }
