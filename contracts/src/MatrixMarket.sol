@@ -390,6 +390,30 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
         return (userBorrowAssets[user] * 1e36) / (collateralBalance[user] * lltv);
     }
 
+    /// @notice Maximum additional amount a user can borrow right now, limited by health factor capacity, available liquidity, borrow cap, and utilization cap (95%).
+    function getBorrowCapacity(address user) external view returns (uint256) {
+        uint256 price = _getPrice();
+        uint256 maxB = (collateralBalance[user] * price * lltv) / 1e36;
+        uint256 current = userBorrowAssets[user];
+        uint256 fromHealth = maxB > current ? maxB - current : 0;
+
+        uint256 fromLiq = totalSupplyAssets > totalBorrowAssets ? totalSupplyAssets - totalBorrowAssets : 0;
+
+        uint256 fromCap = borrowCap == 0 ? type(uint256).max : (totalBorrowAssets >= borrowCap ? 0 : borrowCap - totalBorrowAssets);
+
+        uint256 fromUtil = 0;
+        if (totalSupplyAssets > 0) {
+            uint256 maxBorrowTotal = (totalSupplyAssets * MAX_UTILIZATION) / 1e18;
+            fromUtil = maxBorrowTotal > totalBorrowAssets ? maxBorrowTotal - totalBorrowAssets : 0;
+        }
+
+        uint256 capacity = fromHealth;
+        if (capacity > fromLiq) capacity = fromLiq;
+        if (capacity > fromCap) capacity = fromCap;
+        if (capacity > fromUtil) capacity = fromUtil;
+        return capacity;
+    }
+
     function setCaps(uint256 _supplyCap, uint256 _borrowCap) external onlyOwner {
         supplyCap = _supplyCap;
         borrowCap = _borrowCap;
