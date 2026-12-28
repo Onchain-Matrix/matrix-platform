@@ -23,22 +23,24 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 - MatrixFactory for multi-market deployments
 - Multi-market frontend selector (MarketsView + LiquidationView)
 - Chainlink Automation compatible liquidation keeper contract (MatrixLiquidationKeeper) — improved with close-factor awareness
-- Expanded unit tests (health factor, utilization, partial repay, multi-user interest, collateral withdrawal, pause/unpause, partial close factor, zero-borrow interest, supply/borrow caps, getRates, full close factor, maxBorrow, availableLiquidity, getCloseFactor, estimateSeize, getMarketSnapshot, availableUnderCaps, getUserPosition, interest-adjusted positions, liquidation keeper, setReserveFactor, supply >= borrow invariant, full withdraw after interest, getCurrentLTV, getLiquidationPrice, liquidation price after interest, getAccruedUserPosition accuracy)
+- Expanded unit tests (health factor, utilization, partial repay, multi-user interest, collateral withdrawal, pause/unpause, partial close factor, zero-borrow interest, supply/borrow caps, getRates, full close factor, maxBorrow, availableLiquidity, getCloseFactor, estimateSeize, getMarketSnapshot, availableUnderCaps, getUserPosition, interest-adjusted positions, liquidation keeper, setReserveFactor, supply >= borrow invariant, full withdraw after interest, getCurrentLTV, getLiquidationPrice, liquidation price after interest, getAccruedUserPosition accuracy, precise seize, high RF accrued, LTV price sensitivity)
 - Additional RWA collateral addresses (SPYon, QQQon, METAon, TSLAon, AAPLon, etc.) in frontend config
 - Multi-market config expanded with RWA placeholders for mainnet/BNB/Base (NVDAon, PAXG, SPYon, QQQon, AAPLon, NVDAB, TSLAB)
+- Synced getAccruedUserPosition, getCurrentLTV, getLiquidationPrice to MatrixMarketUpgradeable
+- Frontend multi-market overview dashboard with live APYs/util per market
+- Max buttons in MarketsView (caps/liquidity/HF-aware) and enhanced LiquidationView with accrued metrics + LTV/liqPrice
 
 ## In Progress
 - Better event decoding in indexer (further improvements / persistence) — real timestamps + snapshot + APYs + multi-chain done
 - More RWA collateral addresses (Ondo, xStocks, bStocks, PAXG, etc.) — expanded
-- Full multi-market support (factory + per-collateral markets + frontend selector) — selector + risk views done; more live markets pending deployment
+- Full multi-market support (factory + per-collateral markets + frontend selector) — selector + overview + risk views done; more live markets pending deployment
 
 ## Next
 - Subgraph or dedicated indexer for history
 - Mainnet deployments (Ethereum, BNB, Base)
-- Audit preparation (tests, formal specs, invariant checks) — more invariants and tests added (including accrued views)
+- Audit preparation (tests, formal specs, invariant checks) — more invariants and tests added (including accrued views and RF/price edge cases)
 - Register MatrixLiquidationKeeper as Chainlink Automation upkeep on testnet
 - Deploy additional isolated markets via factory for major RWA collaterals
-- Sync getAccruedUserPosition and latest views to MatrixMarketUpgradeable
 
 ## Later
 - Governance token + timelock
