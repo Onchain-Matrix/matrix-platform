@@ -12,7 +12,6 @@ const SECONDS_PER_YEAR = 365 * 86400;
 function toAPY(ratePerSecond: bigint | undefined): string {
   if (!ratePerSecond || ratePerSecond === 0n) return "0.00";
   const rate = Number(formatUnits(ratePerSecond, 18));
-  // Continuous compounding approximation for more accurate APY display
   const apy = (Math.exp(rate * SECONDS_PER_YEAR) - 1) * 100;
   return apy.toFixed(2);
 }
@@ -63,6 +62,42 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     address: market,
     abi: MATRIX_MARKET_ABI,
     functionName: "availableUnderCaps",
+    query: { enabled },
+  });
+
+  const { data: debtCeilingRem } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "availableUnderDebtCeiling",
+    query: { enabled },
+  });
+
+  const { data: rates0 } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getRatesAtUtilization",
+    args: [0n],
+    query: { enabled },
+  });
+  const { data: rates50 } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getRatesAtUtilization",
+    args: [parseUnits("0.5", 18)],
+    query: { enabled },
+  });
+  const { data: rates80 } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getRatesAtUtilization",
+    args: [parseUnits("0.8", 18)],
+    query: { enabled },
+  });
+  const { data: rates95 } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getRatesAtUtilization",
+    args: [parseUnits("0.95", 18)],
     query: { enabled },
   });
 
@@ -133,7 +168,6 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
 
   const setMax = () => {
     if (!snapshot || !underCaps || !userPos) return;
-    const snap = snapshot as any;
     const pos = userPos as any;
     let maxAmount = "0";
     if (action === "supply") {
@@ -147,7 +181,6 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     } else if (action === "withdraw") {
       maxAmount = formatUnits(pos[0], 18);
     } else if (action === "withdrawCollateral") {
-      // Conservative: leave enough for current debt
       maxAmount = formatUnits(pos[2], 18);
     }
     setAmount(maxAmount);
@@ -165,6 +198,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
 
   const sRem = underCaps ? (underCaps[0] === BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? "Unlimited" : Number(formatUnits(underCaps[0], 18)).toFixed(2)) : "—";
   const bRem = underCaps ? (underCaps[1] === BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? "Unlimited" : Number(formatUnits(underCaps[1], 18)).toFixed(2)) : "—";
+  const dRem = debtCeilingRem ? (debtCeilingRem === BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? "Unlimited" : Number(formatUnits(debtCeilingRem as bigint, 18)).toFixed(2)) : "—";
 
   const pos = userPos as any;
   const userSupplied = pos ? Number(formatUnits(pos[0], 18)).toFixed(2) : "—";
@@ -181,6 +215,13 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const highUtil = riskInd ? riskInd[5] : utilNum > 80;
   const lowHF = riskInd ? riskInd[4] : (userHF !== "∞" && Number(userHF) < 1.2);
 
+  const curve = [
+    { label: "0%", rates: rates0 },
+    { label: "50%", rates: rates50 },
+    { label: "80%", rates: rates80 },
+    { label: "95%", rates: rates95 },
+  ];
+
   const actions = [
     { id: "supply" as const, label: "Supply" },
     { id: "borrow" as const, label: "Borrow" },
@@ -194,7 +235,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
-        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency.</p>
+        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization.</p>
       </div>
 
       {availableMarkets.length > 1 && (
@@ -239,6 +280,25 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             <div className="stat"><div className="stat-label">Reserve Factor</div><div className="stat-value">{rfDisplay}</div></div>
             <div className="stat"><div className="stat-label">Supply Cap Remaining</div><div className="stat-value">{sRem}</div></div>
             <div className="stat"><div className="stat-label">Borrow Cap Remaining</div><div className="stat-value">{bRem}</div></div>
+            <div className="stat"><div className="stat-label">Debt Ceiling Remaining</div><div className="stat-value">{dRem}</div></div>
+          </div>
+
+          <div style={{ marginTop: 16 }}>
+            <div style={{ fontSize: 13, marginBottom: 8, color: "#aaa" }}>Rate Curve (continuous APY at utilization)</div>
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+              {curve.map((c) => {
+                const r = c.rates as any;
+                const b = r ? toAPY(r[0]) : "—";
+                const s = r ? toAPY(r[1]) : "—";
+                return (
+                  <div key={c.label} style={{ padding: 8, background: "#111", borderRadius: 6, minWidth: 90, textAlign: "center", fontSize: 12 }}>
+                    <div style={{ fontWeight: 600 }}>{c.label}</div>
+                    <div style={{ color: "#4ade80" }}>S {s}%</div>
+                    <div>B {b}%</div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
