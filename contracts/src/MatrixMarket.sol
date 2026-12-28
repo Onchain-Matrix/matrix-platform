@@ -453,6 +453,14 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
         highUtilWarning = util > 0.8e18;
     }
 
+    /// @notice Simple annualized rates (rate per second * seconds in year) in 1e18 scale. For display; actual accrual is continuous.
+    function getAnnualizedRates() external view returns (uint256 borrowAPY, uint256 supplyAPY) {
+        (uint256 bps, uint256 sps) = this.getRates();
+        uint256 secondsPerYear = 365 days;
+        borrowAPY = bps * secondsPerYear;
+        supplyAPY = sps * secondsPerYear;
+    }
+
     function setCaps(uint256 _supplyCap, uint256 _borrowCap) external onlyOwner {
         supplyCap = _supplyCap;
         borrowCap = _borrowCap;
