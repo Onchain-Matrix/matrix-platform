@@ -88,9 +88,25 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     functionName: "totalBorrowAssets",
     query: { enabled: market !== "0x0000000000000000000000000000000000000000" },
   });
+  const { data: rates } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getRates",
+    query: { enabled: market !== "0x0000000000000000000000000000000000000000" },
+  });
+  const { data: maxBorrowCapacity } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "maxBorrow",
+    args: address ? [address] : undefined,
+    query: { enabled: !!address && market !== "0x0000000000000000000000000000000000000000" },
+  });
 
   const format = (v: bigint | undefined) => v ? Number(formatUnits(v, 18)).toFixed(2) : "0.00";
   const utilPct = utilization ? Number(formatUnits(utilization as bigint, 16)).toFixed(1) : "0.0";
+  const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
+  const borrowApy = rates && rates[0] ? (Number(rates[0]) * SECONDS_PER_YEAR / 1e18 * 100).toFixed(2) : "—";
+  const supplyApy = rates && rates[1] ? (Number(rates[1]) * SECONDS_PER_YEAR / 1e18 * 100).toFixed(2) : "—";
 
   const approveSupply = () => {
     if (!address || !chain || !supplyAmount) return;
@@ -199,16 +215,18 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Lend & Borrow · Isolated Markets</h2>
-        <p>Supply stablecoins to earn. Deposit RWA collateral then borrow USDC or USDT. Positions and utilization are read live from the market.</p>
+        <p>Supply stablecoins to earn. Deposit RWA collateral then borrow USDC or USDT. Positions, utilization, and rates are read live from the market.</p>
       </div>
 
       {market !== "0x0000000000000000000000000000000000000000" && (
         <div className="card" style={{ marginTop: 16, marginBottom: 16 }}>
           <h3>Market Overview</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginTop: 12 }}>
-            <div><div style={{ fontSize: 12, color: "#888" }}>Total Supplied</div><div style={{ fontSize: 18 }}>{format(totalSupply as bigint)}</div></div>
-            <div><div style={{ fontSize: 12, color: "#888" }}>Total Borrowed</div><div style={{ fontSize: 18 }}>{format(totalBorrow as bigint)}</div></div>
-            <div><div style={{ fontSize: 12, color: "#888" }}>Utilization</div><div style={{ fontSize: 18 }}>{utilPct}%</div></div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12, marginTop: 12 }}>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Total Supplied</div><div style={{ fontSize: 16 }}>{format(totalSupply as bigint)}</div></div>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Total Borrowed</div><div style={{ fontSize: 16 }}>{format(totalBorrow as bigint)}</div></div>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Utilization</div><div style={{ fontSize: 16 }}>{utilPct}%</div></div>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Borrow APY</div><div style={{ fontSize: 16, color: "#f87171" }}>{borrowApy}%</div></div>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Supply APY</div><div style={{ fontSize: 16, color: "#4ade80" }}>{supplyApy}%</div></div>
           </div>
         </div>
       )}
@@ -216,11 +234,12 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       {isConnected && market !== "0x0000000000000000000000000000000000000000" && (
         <div className="card" style={{ marginBottom: 24 }}>
           <h3>Your Position</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginTop: 12 }}>
-            <div><div style={{ fontSize: 12, color: "#888" }}>Supplied</div><div style={{ fontSize: 18 }}>{format(userSupply as bigint)}</div></div>
-            <div><div style={{ fontSize: 12, color: "#888" }}>Borrowed</div><div style={{ fontSize: 18 }}>{format(userBorrow as bigint)}</div></div>
-            <div><div style={{ fontSize: 12, color: "#888" }}>Collateral</div><div style={{ fontSize: 18 }}>{format(userCollateral as bigint)}</div></div>
-            <div><div style={{ fontSize: 12, color: "#888" }}>Health Factor</div><div style={{ fontSize: 18, color: health && (health as bigint) < 1e18 ? "#f87171" : "#4ade80" }}>{health ? Number(formatUnits(health as bigint, 18)).toFixed(2) : "—"}</div></div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12, marginTop: 12 }}>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Supplied</div><div style={{ fontSize: 16 }}>{format(userSupply as bigint)}</div></div>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Borrowed</div><div style={{ fontSize: 16 }}>{format(userBorrow as bigint)}</div></div>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Collateral</div><div style={{ fontSize: 16 }}>{format(userCollateral as bigint)}</div></div>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Health Factor</div><div style={{ fontSize: 16, color: health && (health as bigint) < 1e18 ? "#f87171" : "#4ade80" }}>{health ? Number(formatUnits(health as bigint, 18)).toFixed(2) : "—"}</div></div>
+            <div><div style={{ fontSize: 12, color: "#888" }}>Max Borrow</div><div style={{ fontSize: 16 }}>{format(maxBorrowCapacity as bigint)}</div></div>
           </div>
         </div>
       )}
@@ -303,7 +322,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Interest accrues on-chain using a two-slope model. Higher utilization raises both borrow and supply rates. Health factor is checked on borrow and collateral withdrawal. DualOracle provides price redundancy. Max utilization is capped at 95%. Liquidation close factor is 50% normally, or 100% when health factor is below 0.95.
+        Interest accrues on-chain using a two-slope model with configurable reserve factor. Higher utilization raises both borrow and supply rates. Health factor is checked on borrow and collateral withdrawal. DualOracle provides price redundancy. Max utilization is capped at 95%. Liquidation close factor is 50% normally, or 100% when health factor is below 0.95.
       </p>
     </div>
   );
