@@ -48,7 +48,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const { data: userPos } = useReadContract({
     address: market,
     abi: MATRIX_MARKET_ABI,
-    functionName: "getUserPosition",
+    functionName: "getAccruedUserPosition",
     args: address ? [address] : undefined,
     query: { enabled: enabled && !!address },
   });
@@ -91,7 +91,8 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const snap = snapshot as any;
   const supply = snap ? Number(formatUnits(snap[0], 18)).toFixed(2) : "—";
   const borrow = snap ? Number(formatUnits(snap[1], 18)).toFixed(2) : "—";
-  const util = snap ? (Number(formatUnits(snap[2], 18)) * 100).toFixed(2) : "—";
+  const utilNum = snap ? Number(formatUnits(snap[2], 18)) * 100 : 0;
+  const util = snap ? utilNum.toFixed(2) : "—";
   const avail = snap ? Number(formatUnits(snap[3], 18)).toFixed(2) : "—";
   const borrowAPY = toAPY(snap?.[4]);
   const supplyAPY = toAPY(snap?.[5]);
@@ -111,6 +112,9 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const liqPriceDisplay = liqPrice ? Number(formatUnits(liqPrice as bigint, 18)).toFixed(4) : "—";
   const rfDisplay = reserveFactor ? (Number(formatUnits(reserveFactor as bigint, 18)) * 100).toFixed(1) + "%" : "—";
 
+  const highUtil = utilNum > 80;
+  const lowHF = userHF !== "∞" && Number(userHF) < 1.2;
+
   const actions = [
     { id: "supply" as const, label: "Supply" },
     { id: "borrow" as const, label: "Borrow" },
@@ -124,7 +128,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
-        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live.</p>
+        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest).</p>
       </div>
 
       {availableMarkets.length > 1 && (
@@ -145,10 +149,15 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       {selectedMarket && (
         <div className="card" style={{ marginTop: 16 }}>
           <h3>{selectedMarket.name}</h3>
+          {highUtil && (
+            <div style={{ marginTop: 8, padding: 8, background: "#3f2f1f", borderRadius: 6, fontSize: 13, color: "#fbbf24" }}>
+              High utilization ({util}%). Borrow rates elevated. Consider supplying or reducing borrows.
+            </div>
+          )}
           <div className="stats" style={{ marginTop: 12 }}>
-            <div className="stat"><div className="stat-label">Supply APY</div><div className="stat-value positive">{supplyAPY}%</div></div>
-            <div className="stat"><div className="stat-label">Borrow APY</div><div className="stat-value">{borrowAPY}%</div></div>
-            <div className="stat"><div className="stat-label">Utilization</div><div className="stat-value">{util}%</div></div>
+            <div className="stat"><div className="stat-label">Supply APY</div><div className="stat-value positive">{supplyAPY}% p.a.</div></div>
+            <div className="stat"><div className="stat-label">Borrow APY</div><div className="stat-value">{borrowAPY}% p.a.</div></div>
+            <div className="stat"><div className="stat-label">Utilization</div><div className="stat-value" style={{ color: highUtil ? "#fbbf24" : undefined }}>{util}%</div></div>
             <div className="stat"><div className="stat-label">Available Liquidity</div><div className="stat-value">{avail}</div></div>
             <div className="stat"><div className="stat-label">Total Supply</div><div className="stat-value">{supply}</div></div>
             <div className="stat"><div className="stat-label">Total Borrow</div><div className="stat-value">{borrow}</div></div>
@@ -162,7 +171,12 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
 
       {address && pos && (
         <div className="card" style={{ marginTop: 16 }}>
-          <h3>Your Position</h3>
+          <h3>Your Position <span style={{ fontSize: 12, color: "#888" }}>(accrued)</span></h3>
+          {lowHF && (
+            <div style={{ marginTop: 8, padding: 8, background: "#3f1f1f", borderRadius: 6, fontSize: 13, color: "#f87171" }}>
+              Low health factor ({userHF}). Risk of liquidation. Add collateral or repay debt.
+            </div>
+          )}
           <div className="stats" style={{ marginTop: 12 }}>
             <div className="stat"><div className="stat-label">Supplied</div><div className="stat-value">{userSupplied}</div></div>
             <div className="stat"><div className="stat-label">Borrowed</div><div className="stat-value">{userBorrowed}</div></div>
