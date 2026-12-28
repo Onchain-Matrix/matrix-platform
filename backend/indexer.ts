@@ -106,6 +106,7 @@ async function indexMarket(market: `0x${string}`) {
       supply: formatUnits(snap[0], 18),
       borrow: formatUnits(snap[1], 18),
       util: Number(formatUnits(snap[2], 18)).toFixed(4),
+      highUtilWarning: Number(formatUnits(snap[2], 18)) > 0.8,
       availLiq: formatUnits(snap[3], 18),
       borrowAPY: borrowAPY + "%",
       supplyAPY: supplyAPY + "%",

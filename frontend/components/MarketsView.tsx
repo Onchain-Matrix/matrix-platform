@@ -88,6 +88,14 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     query: { enabled: enabled && !!address },
   });
 
+
+  const { data: riskInd } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getRiskIndicators",
+    args: address ? [address] : undefined,
+    query: { enabled: enabled && !!address },
+  });
   const { data: borrowCapacity } = useReadContract({
     address: market,
     abi: MATRIX_MARKET_ABI,
@@ -162,8 +170,8 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const liqPriceDisplay = liqPrice ? Number(formatUnits(liqPrice as bigint, 18)).toFixed(4) : "—";
   const rfDisplay = reserveFactor ? (Number(formatUnits(reserveFactor as bigint, 18)) * 100).toFixed(1) + "%" : "—";
 
-  const highUtil = utilNum > 80;
-  const lowHF = userHF !== "∞" && Number(userHF) < 1.2;
+  const highUtil = riskInd ? riskInd[5] : utilNum > 80;
+  const lowHF = riskInd ? riskInd[4] : (userHF !== "∞" && Number(userHF) < 1.2);
 
   const actions = [
     { id: "supply" as const, label: "Supply" },

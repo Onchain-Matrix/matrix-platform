@@ -48,6 +48,14 @@ export const MATRIX_MARKET_ABI = [
   ] },
   { name: "getCurrentLTV", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
   { name: "getLiquidationPrice", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
+  { name: "getRiskIndicators", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [
+    { name: "hf", type: "uint256" },
+    { name: "currentLTV", type: "uint256" },
+    { name: "liqPrice", type: "uint256" },
+    { name: "borrowCapacity", type: "uint256" },
+    { name: "lowHFWarning", type: "bool" },
+    { name: "highUtilWarning", type: "bool" }
+  ] },
   { name: "getBorrowCapacity", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
   { name: "supply", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
   { name: "borrow", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },

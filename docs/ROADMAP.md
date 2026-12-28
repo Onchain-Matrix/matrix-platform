@@ -29,6 +29,7 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 - Synced getAccruedUserPosition, getCurrentLTV, getLiquidationPrice, getBorrowCapacity to MatrixMarketUpgradeable
 - Frontend multi-market overview dashboard with live APYs/util per market
 - Max buttons in MarketsView (caps/liquidity/HF/utilization-aware) and enhanced LiquidationView with accrued metrics + LTV/liqPrice
+- getRiskIndicators view for consolidated HF/LTV/liqPrice/capacity/warning flags
 
 ## In Progress
 - Better event decoding in indexer (further improvements / persistence) — real timestamps + snapshot + APYs + multi-chain done
@@ -38,7 +39,7 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 ## Next
 - Subgraph or dedicated indexer for history
 - Mainnet deployments (Ethereum, BNB, Base)
-- Audit preparation (tests, formal specs, invariant checks) — more invariants and tests added (including accrued views, RF/price edge cases, and borrow capacity)
+- Audit preparation (tests, formal specs, invariant checks) — more invariants and tests added (including accrued views, RF/price edge cases, borrow capacity, getRiskIndicators, exact seize, healthy liquidation revert)
 - Register MatrixLiquidationKeeper as Chainlink Automation upkeep on testnet
 - Deploy additional isolated markets via factory for major RWA collaterals
 
