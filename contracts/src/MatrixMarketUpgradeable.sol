@@ -21,6 +21,7 @@ import "./interfaces/IOracle.sol";
  * - Variable close factor (50% normal, 100% when HF <= 0.95)
  * - Liquidation incentive
  * - Utilization cap
+ * - Supply and borrow caps (owner configurable)
  */
 contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, PausableUpgradeable, ReentrancyGuardUpgradeable {
     using SafeERC20 for IERC20;
@@ -38,6 +39,9 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
     uint256 public supplyIndex;
     uint256 public borrowIndex;
 
+    uint256 public supplyCap;   // 0 = unlimited
+    uint256 public borrowCap;   // 0 = unlimited
+
     mapping(address => uint256) public userSupplyAssets;
     mapping(address => uint256) public userBorrowAssets;
     mapping(address => uint256) public collateralBalance;
@@ -46,7 +50,7 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
 
     uint256 public constant LIQUIDATION_INCENTIVE = 1.05e18;
     uint256 public constant CLOSE_FACTOR = 0.5e18;
-    uint256 public constant FULL_CLOSE_HF = 0.95e18; // full liquidation allowed below this HF
+    uint256 public constant FULL_CLOSE_HF = 0.95e18;
     uint256 public constant MAX_UTILIZATION = 0.95e18;
 
     event Supply(address indexed user, uint256 assets);
@@ -57,6 +61,7 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
     event CollateralWithdrawn(address indexed user, uint256 amount);
     event Liquidate(address indexed liquidator, address indexed borrower, uint256 repaid, uint256 seized);
     event InterestAccrued(uint256 interest, uint256 newSupplyIndex, uint256 newBorrowIndex);
+    event CapsUpdated(uint256 supplyCap, uint256 borrowCap);
     event Upgraded(address indexed implementation);
 
     /// @custom:oz-upgrades-unsafe-allow constructor
@@ -134,6 +139,9 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         require(assets > 0, "zero");
         _accrueInterest();
         _updateUserIndexes(msg.sender);
+        if (supplyCap > 0) {
+            require(totalSupplyAssets + assets <= supplyCap, "supply cap");
+        }
         loanToken.safeTransferFrom(msg.sender, address(this), assets);
         userSupplyAssets[msg.sender] += assets;
         totalSupplyAssets += assets;
@@ -155,6 +163,9 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         require(assets > 0, "zero");
         _accrueInterest();
         _updateUserIndexes(msg.sender);
+        if (borrowCap > 0) {
+            require(totalBorrowAssets + assets <= borrowCap, "borrow cap");
+        }
         uint256 newUtil = ((totalBorrowAssets + assets) * 1e18) / totalSupplyAssets;
         require(newUtil <= MAX_UTILIZATION, "utilization cap");
         userBorrowAssets[msg.sender] += assets;
@@ -241,6 +252,12 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
     function getUtilization() external view returns (uint256) {
         if (totalSupplyAssets == 0) return 0;
         return (totalBorrowAssets * 1e18) / totalSupplyAssets;
+    }
+
+    function setCaps(uint256 _supplyCap, uint256 _borrowCap) external onlyOwner {
+        supplyCap = _supplyCap;
+        borrowCap = _borrowCap;
+        emit CapsUpdated(_supplyCap, _borrowCap);
     }
 
     function pause() external onlyOwner { _pause(); }
