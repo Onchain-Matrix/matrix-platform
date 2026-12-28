@@ -9,6 +9,7 @@ export const MATRIX_MARKET_ABI = [
   { name: "collateralBalance", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
   { name: "healthFactor", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
   { name: "getRates", type: "function", stateMutability: "view", inputs: [], outputs: [{ name: "borrowRatePerSecond", type: "uint256" }, { name: "supplyRatePerSecond", type: "uint256" }] },
+  { name: "getAnnualizedRates", type: "function", stateMutability: "view", inputs: [], outputs: [{ name: "borrowAPY", type: "uint256" }, { name: "supplyAPY", type: "uint256" }] },
   { name: "getPrice", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { name: "maxBorrow", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
   { name: "reserveFactor", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
