@@ -23,26 +23,10 @@ export default function LiquidationView({ isConnected }: { isConnected: boolean 
 
   const enabled = market !== "0x0000000000000000000000000000000000000000" && borrower.startsWith("0x") && borrower.length === 42;
 
-  const { data: targetHF } = useReadContract({
+  const { data: targetPos } = useReadContract({
     address: market,
     abi: MATRIX_MARKET_ABI,
-    functionName: "healthFactor",
-    args: enabled ? [borrower as `0x${string}`] : undefined,
-    query: { enabled },
-  });
-
-  const { data: targetDebt } = useReadContract({
-    address: market,
-    abi: MATRIX_MARKET_ABI,
-    functionName: "userBorrowAssets",
-    args: enabled ? [borrower as `0x${string}`] : undefined,
-    query: { enabled },
-  });
-
-  const { data: targetCollateral } = useReadContract({
-    address: market,
-    abi: MATRIX_MARKET_ABI,
-    functionName: "collateralBalance",
+    functionName: "getAccruedUserPosition",
     args: enabled ? [borrower as `0x${string}`] : undefined,
     query: { enabled },
   });
@@ -51,6 +35,22 @@ export default function LiquidationView({ isConnected }: { isConnected: boolean 
     address: market,
     abi: MATRIX_MARKET_ABI,
     functionName: "getCloseFactor",
+    args: enabled ? [borrower as `0x${string}`] : undefined,
+    query: { enabled },
+  });
+
+  const { data: targetLTV } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getCurrentLTV",
+    args: enabled ? [borrower as `0x${string}`] : undefined,
+    query: { enabled },
+  });
+
+  const { data: targetLiqPrice } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getLiquidationPrice",
     args: enabled ? [borrower as `0x${string}`] : undefined,
     query: { enabled },
   });
@@ -76,6 +76,10 @@ export default function LiquidationView({ isConnected }: { isConnected: boolean 
     });
   };
 
+  const pos = targetPos as any;
+  const targetDebt = pos ? pos[1] : undefined;
+  const targetHF = pos ? pos[3] : undefined;
+
   const setMaxRepay = () => {
     if (!targetDebt || !closeFactorOnChain) return;
     const max = (targetDebt as bigint * (closeFactorOnChain as bigint)) / 10n ** 18n;
@@ -86,12 +90,14 @@ export default function LiquidationView({ isConnected }: { isConnected: boolean 
   const isUnhealthy = targetHF && (targetHF as bigint) < 1e18n;
   const cfDisplay = closeFactorOnChain ? (Number(formatUnits(closeFactorOnChain as bigint, 18)) * 100).toFixed(0) : null;
   const seizeDisplay = estimatedSeize ? Number(formatUnits(estimatedSeize as bigint, 18)).toFixed(4) : null;
+  const ltvDisplay = targetLTV ? (Number(formatUnits(targetLTV as bigint, 18)) * 100).toFixed(2) + "%" : null;
+  const liqPriceDisplay = targetLiqPrice ? Number(formatUnits(targetLiqPrice as bigint, 18)).toFixed(4) : null;
 
   return (
     <div>
       <div className="section-header">
         <h2>Liquidations</h2>
-        <p>Repay debt of an unhealthy position and receive collateral at a 5% bonus. Close factor is 50% normally, or 100% when health factor is below 0.95.</p>
+        <p>Repay debt of an unhealthy position and receive collateral at a 5% bonus. Close factor is 50% normally, or 100% when health factor is below 0.95. Metrics use accrued (pending interest) values for accuracy.</p>
       </div>
 
       {availableMarkets.length > 1 && (
@@ -121,10 +127,12 @@ export default function LiquidationView({ isConnected }: { isConnected: boolean 
 
         {hfDisplay && (
           <div style={{ marginBottom: 12, padding: 8, background: isUnhealthy ? "#3f1f1f" : "#1f3f1f", borderRadius: 6 }}>
-            <div style={{ fontSize: 12, color: "#aaa" }}>Health Factor</div>
+            <div style={{ fontSize: 12, color: "#aaa" }}>Health Factor (accrued)</div>
             <div style={{ fontSize: 18, color: isUnhealthy ? "#f87171" : "#4ade80", fontWeight: 600 }}>{hfDisplay}</div>
-            {targetDebt && <div style={{ fontSize: 12, color: "#888", marginTop: 4 }}>Debt: {Number(formatUnits(targetDebt as bigint, 18)).toFixed(2)}</div>}
-            {targetCollateral && <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>Collateral: {Number(formatUnits(targetCollateral as bigint, 18)).toFixed(2)}</div>}
+            {targetDebt && <div style={{ fontSize: 12, color: "#888", marginTop: 4 }}>Debt (accrued): {Number(formatUnits(targetDebt as bigint, 18)).toFixed(2)}</div>}
+            {pos && <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>Collateral: {Number(formatUnits(pos[2], 18)).toFixed(2)}</div>}
+            {ltvDisplay && <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>Current LTV: {ltvDisplay}</div>}
+            {liqPriceDisplay && <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>Liquidation Price: {liqPriceDisplay}</div>}
             {isUnhealthy && cfDisplay && (
               <div style={{ fontSize: 12, color: "#f87171", marginTop: 4 }}>Liquidatable · Close factor: {cfDisplay}%</div>
             )}
@@ -162,7 +170,7 @@ export default function LiquidationView({ isConnected }: { isConnected: boolean 
       </div>
 
       <p style={{ marginTop: 24, fontSize: 13, color: "#888" }}>
-        Only positions with health factor below 1 can be liquidated. You must have approved the market to spend the loan token before calling liquidate. Chainlink Automation keeper (MatrixLiquidationKeeper) can be registered to automate this. Close factor and estimated seize are read live from the market. Use the Max button to fill the maximum repayable amount under the current close factor.
+        Only positions with health factor below 1 can be liquidated. Metrics reflect pending interest for more accurate risk assessment. You must have approved the market to spend the loan token before calling liquidate. Chainlink Automation keeper (MatrixLiquidationKeeper) can be registered to automate this.
       </p>
     </div>
   );
