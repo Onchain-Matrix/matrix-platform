@@ -15,24 +15,27 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 - Supply and borrow caps (owner configurable, 0 = unlimited)
 - Configurable reserve factor (owner-settable, default 10%)
 - Live rate display (borrow/supply APY) on frontend MarketsView
-- Better risk metrics (maxBorrow capacity, getPrice views)
+- Better risk metrics (maxBorrow capacity, getPrice views, reserve factor, caps, oracle price)
 - Frontend: positions, utilization, history, vault deposit/redeem, repay, withdraw
-- Liquidation UI for keepers
-- Backend: indexer + keeper scripts
+- Liquidation UI for keepers (with live HF display for target borrower)
+- Backend: indexer + keeper scripts (improved multi-market event decoding)
 - Sepolia upgradeable deployment live
 - MatrixFactory for multi-market deployments
+- Multi-market frontend selector (MarketsView + LiquidationView)
+- Chainlink Automation compatible liquidation keeper contract (MatrixLiquidationKeeper)
+- Expanded unit tests (health factor, utilization, partial repay, multi-user interest, collateral withdrawal)
 
 ## In Progress
-- Better event decoding in indexer
-- More RWA collateral addresses
-- Multi-market support (factory + per-collateral markets + frontend selector)
+- Better event decoding in indexer (further improvements / persistence)
+- More RWA collateral addresses (Ondo, xStocks, bStocks, PAXG, etc.)
+- Full multi-market support (factory + per-collateral markets + frontend selector) — selector done; more live markets pending deployment
 
 ## Next
 - Subgraph or dedicated indexer for history
-- Chainlink Automation for liquidations
 - Mainnet deployments (Ethereum, BNB, Base)
 - Audit preparation (tests, formal specs, invariant checks)
-- Full multi-market frontend selector
+- Register MatrixLiquidationKeeper as Chainlink Automation upkeep on testnet
+- Deploy additional isolated markets via factory for major RWA collaterals
 
 ## Later
 - Governance token + timelock
