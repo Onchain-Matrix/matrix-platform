@@ -287,4 +287,78 @@ contract MatrixMarketTest is Test {
         // With price 1e18 and lltv 0.86e18, maxBorrow = 100 * 1 * 0.86 = 86
         assertEq(mb, 86e18);
     }
+
+    function testAvailableLiquidity() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        assertEq(market.availableLiquidity(), 100e18);
+
+        vm.prank(alice);
+        market.supplyCollateral(200e18);
+        vm.prank(alice);
+        market.borrow(40e18);
+        assertEq(market.availableLiquidity(), 60e18);
+    }
+
+    function testGetCloseFactor() public {
+        vm.prank(alice);
+        market.supplyCollateral(100e18);
+        assertEq(market.getCloseFactor(alice), 0);
+
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.borrow(80e18);
+        oracle.setPrice(0.5e18);
+        assertEq(market.getCloseFactor(alice), 0.5e18);
+
+        oracle.setPrice(0.4e18);
+        assertEq(market.getCloseFactor(alice), 1e18);
+    }
+
+    function testEstimateSeize() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(100e18);
+        vm.prank(alice);
+        market.borrow(80e18);
+
+        oracle.setPrice(0.5e18);
+        uint256 est = market.estimateSeize(alice, 40e18);
+        assertGt(est, 0);
+        // Rough check: 40 * 1.05 / 0.5 = 84
+        assertApproxEqAbs(est, 84e18, 1e18);
+    }
+
+    function testMarketSnapshot() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(200e18);
+        vm.prank(alice);
+        market.borrow(40e18);
+
+        (
+            uint256 supplyAssets,
+            uint256 borrowAssets,
+            uint256 util,
+            uint256 availLiq,
+            uint256 borrowRate,
+            uint256 supplyRate,
+            uint256 price,
+            uint256 supplyCap_,
+            uint256 borrowCap_
+        ) = market.getMarketSnapshot();
+
+        assertEq(supplyAssets, 100e18);
+        assertEq(borrowAssets, 40e18);
+        assertGt(util, 0);
+        assertEq(availLiq, 60e18);
+        assertGt(borrowRate, 0);
+        assertGt(supplyRate, 0);
+        assertEq(price, 1e18);
+        assertEq(supplyCap_, 0);
+        assertEq(borrowCap_, 0);
+    }
 }
