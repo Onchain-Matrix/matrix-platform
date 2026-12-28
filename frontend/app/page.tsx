@@ -11,6 +11,7 @@ import ChainSwitcher from "../components/ChainSwitcher";
 import History from "../components/History";
 import Faucet from "../components/Faucet";
 import HowItWorks from "../components/HowItWorks";
+import LiquidationView from "../components/LiquidationView";
 
 const LOGO = "https://raw.githubusercontent.com/Onchain-Matrix/brand-assets/main/logo_horizontal.png";
 
@@ -70,7 +71,7 @@ export default function Home() {
         </header>
         <div style={{ padding: "24px 0" }}>
           {section === "earn" && (<><VaultsView isConnected={isConnected} /><Faucet /><div style={{ marginTop: 32 }}><History /></div></>)}
-          {section === "borrow" && (<><MarketsView isConnected={isConnected} /><div style={{ marginTop: 32 }}><History /></div></>)}
+          {section === "borrow" && (<><MarketsView isConnected={isConnected} /><div style={{ marginTop: 32 }}><LiquidationView isConnected={isConnected} /></div><div style={{ marginTop: 32 }}><History /></div></>)}
           {section === "p2p" && <P2PView isConnected={isConnected} />}
           {section === "basket" && <BasketView />}
         </div>
