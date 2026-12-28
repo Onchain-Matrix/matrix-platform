@@ -22,6 +22,7 @@ import "./interfaces/IOracle.sol";
  * - Liquidation incentive
  * - Utilization cap
  * - Supply and borrow caps (owner configurable)
+ * - Configurable reserve factor
  */
 contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, PausableUpgradeable, ReentrancyGuardUpgradeable {
     using SafeERC20 for IERC20;
@@ -41,6 +42,7 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
 
     uint256 public supplyCap;   // 0 = unlimited
     uint256 public borrowCap;   // 0 = unlimited
+    uint256 public reserveFactor; // e.g. 0.1e18 = 10%
 
     mapping(address => uint256) public userSupplyAssets;
     mapping(address => uint256) public userBorrowAssets;
@@ -62,6 +64,7 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
     event Liquidate(address indexed liquidator, address indexed borrower, uint256 repaid, uint256 seized);
     event InterestAccrued(uint256 interest, uint256 newSupplyIndex, uint256 newBorrowIndex);
     event CapsUpdated(uint256 supplyCap, uint256 borrowCap);
+    event ReserveFactorUpdated(uint256 reserveFactor);
     event Upgraded(address indexed implementation);
 
     /// @custom:oz-upgrades-unsafe-allow constructor
@@ -91,6 +94,7 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         lastUpdate = block.timestamp;
         supplyIndex = 1e18;
         borrowIndex = 1e18;
+        reserveFactor = 0.1e18; // default 10%
     }
 
     function _authorizeUpgrade(address newImplementation) internal override onlyOwner {
@@ -112,10 +116,14 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         uint256 interest = (totalBorrowAssets * rate * (block.timestamp - lastUpdate)) / 1e18;
 
         if (interest > 0) {
+            // Protocol takes reserveFactor cut; rest goes to suppliers
+            uint256 toSuppliers = (interest * (1e18 - reserveFactor)) / 1e18;
             totalBorrowAssets += interest;
-            totalSupplyAssets += interest;
+            totalSupplyAssets += toSuppliers;
             borrowIndex = (borrowIndex * totalBorrowAssets) / (totalBorrowAssets - interest);
-            supplyIndex = (supplyIndex * totalSupplyAssets) / (totalSupplyAssets - interest);
+            if (totalSupplyAssets > toSuppliers) {
+                supplyIndex = (supplyIndex * totalSupplyAssets) / (totalSupplyAssets - toSuppliers);
+            }
             emit InterestAccrued(interest, supplyIndex, borrowIndex);
         }
         lastUpdate = block.timestamp;
@@ -254,10 +262,36 @@ contract MatrixMarketUpgradeable is UUPSUpgradeable, OwnableUpgradeable, Pausabl
         return (totalBorrowAssets * 1e18) / totalSupplyAssets;
     }
 
+    /// @notice Returns current per-second borrow and supply rates based on utilization and reserve factor.
+    function getRates() external view returns (uint256 borrowRatePerSecond, uint256 supplyRatePerSecond) {
+        if (totalSupplyAssets == 0) return (0, 0);
+        uint256 util = (totalBorrowAssets * 1e18) / totalSupplyAssets;
+        if (util > MAX_UTILIZATION) util = MAX_UTILIZATION;
+        borrowRatePerSecond = IIRM(irm).borrowRate(util);
+        supplyRatePerSecond = (borrowRatePerSecond * util * (1e18 - reserveFactor)) / 1e36;
+    }
+
+    /// @notice Current oracle price of collateral in loan token units (1e18 scale).
+    function getPrice() external view returns (uint256) {
+        return _getPrice();
+    }
+
+    /// @notice Max borrow capacity for a user given current collateral and price.
+    function maxBorrow(address user) external view returns (uint256) {
+        uint256 price = _getPrice();
+        return (collateralBalance[user] * price * lltv) / 1e36;
+    }
+
     function setCaps(uint256 _supplyCap, uint256 _borrowCap) external onlyOwner {
         supplyCap = _supplyCap;
         borrowCap = _borrowCap;
         emit CapsUpdated(_supplyCap, _borrowCap);
+    }
+
+    function setReserveFactor(uint256 _reserveFactor) external onlyOwner {
+        require(_reserveFactor <= 0.5e18, "reserve factor too high");
+        reserveFactor = _reserveFactor;
+        emit ReserveFactorUpdated(_reserveFactor);
     }
 
     function pause() external onlyOwner { _pause(); }

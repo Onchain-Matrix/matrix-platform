@@ -8,11 +8,17 @@ export const MATRIX_MARKET_ABI = [
   { name: "userBorrowAssets", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
   { name: "collateralBalance", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
   { name: "healthFactor", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
+  { name: "getRates", type: "function", stateMutability: "view", inputs: [], outputs: [{ name: "borrowRatePerSecond", type: "uint256" }, { name: "supplyRatePerSecond", type: "uint256" }] },
+  { name: "getPrice", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { name: "maxBorrow", type: "function", stateMutability: "view", inputs: [{ name: "user", type: "address" }], outputs: [{ type: "uint256" }] },
+  { name: "reserveFactor", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { name: "supply", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
   { name: "borrow", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
   { name: "repay", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
   { name: "supplyCollateral", type: "function", stateMutability: "nonpayable", inputs: [{ name: "amount", type: "uint256" }], outputs: [] },
   { name: "withdrawCollateral", type: "function", stateMutability: "nonpayable", inputs: [{ name: "amount", type: "uint256" }], outputs: [] },
+  { name: "liquidate", type: "function", stateMutability: "nonpayable", inputs: [{ name: "borrower", type: "address" }, { name: "repayAssets", type: "uint256" }], outputs: [] },
+  { name: "withdraw", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
 ] as const;
 
 export const MARKET_ADDRESSES: Record<number, `0x${string}`> = Object.fromEntries(

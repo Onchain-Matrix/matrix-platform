@@ -22,7 +22,7 @@ contract MatrixMarketTest is Test {
         collateral = new MockERC20("Collateral", "COLL", 18);
         oracle = new MockOracle(1e18);
         irm = new InterestRateModel(0.8e18, 0, 0.04e18 / 365 days, 0.6e18 / 365 days);
-        market = new MatrixMarket(address(loan), address(collateral), address(oracle), address(irm), 0.86e18);
+        market = new MatrixMarket(address(loan), address(collateral), address(oracle), address(irm), 0.86e18, address(this));
 
         loan.mint(alice, 1000e18);
         loan.mint(bob, 1000e18);
@@ -84,5 +84,22 @@ contract MatrixMarketTest is Test {
         vm.prank(alice);
         vm.expectRevert();
         market.borrow(100e18);
+    }
+
+    function testHealthFactorAndMaxBorrow() public {
+        vm.prank(alice);
+        market.supplyCollateral(100e18);
+        uint256 hf = market.healthFactor(alice);
+        assertEq(hf, type(uint256).max);
+    }
+
+    function testUtilizationCap() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(200e18);
+        vm.prank(alice);
+        vm.expectRevert("utilization cap");
+        market.borrow(96e18);
     }
 }
