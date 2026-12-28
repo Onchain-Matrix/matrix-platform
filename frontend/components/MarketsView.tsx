@@ -15,6 +15,25 @@ function toAPY(ratePerSecond: bigint | undefined): string {
   return apy.toFixed(2);
 }
 
+function MarketOverview({ market }: { market: { address: `0x${string}`; name: string; lltv: number } }) {
+  const { data: snapshot } = useReadContract({
+    address: market.address,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getMarketSnapshot",
+    query: { enabled: market.address !== "0x0000000000000000000000000000000000000000" },
+  });
+  const snap = snapshot as any;
+  const supplyAPY = toAPY(snap?.[5]);
+  const borrowAPY = toAPY(snap?.[4]);
+  const util = snap ? (Number(formatUnits(snap[2], 18)) * 100).toFixed(1) : "—";
+  return (
+    <div style={{ padding: 8, background: "#1a1a1a", borderRadius: 6, fontSize: 13 }}>
+      <div style={{ fontWeight: 600 }}>{market.name}</div>
+      <div>Supply: {supplyAPY}% · Borrow: {borrowAPY}% · Util: {util}%</div>
+    </div>
+  );
+}
+
 export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const [amount, setAmount] = useState("");
   const [action, setAction] = useState<"supply" | "borrow" | "repay" | "withdraw" | "supplyCollateral" | "withdrawCollateral">("supply");
@@ -88,6 +107,30 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     });
   };
 
+  const setMax = () => {
+    if (!snapshot || !underCaps || !userPos) return;
+    const snap = snapshot as any;
+    const pos = userPos as any;
+    let maxAmount = "0";
+    if (action === "supply") {
+      const rem = underCaps[0];
+      maxAmount = rem === BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? "1000" : formatUnits(rem, 18);
+    } else if (action === "borrow") {
+      const rem = underCaps[1];
+      const maxB = pos[4];
+      const avail = snap[3];
+      let m = rem;
+      if (m > maxB) m = maxB;
+      if (m > avail) m = avail;
+      maxAmount = formatUnits(m > 0n ? m : 0n, 18);
+    } else if (action === "repay") {
+      maxAmount = formatUnits(pos[1], 18);
+    } else if (action === "withdraw") {
+      maxAmount = formatUnits(pos[0], 18);
+    }
+    setAmount(maxAmount);
+  };
+
   const snap = snapshot as any;
   const supply = snap ? Number(formatUnits(snap[0], 18)).toFixed(2) : "—";
   const borrow = snap ? Number(formatUnits(snap[1], 18)).toFixed(2) : "—";
@@ -128,12 +171,18 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
-        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest).</p>
+        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, and health.</p>
       </div>
 
       {availableMarkets.length > 1 && (
         <div style={{ marginTop: 12 }}>
-          <label style={{ fontSize: 13 }}>Select Market</label>
+          <div style={{ fontSize: 13, marginBottom: 8 }}>All Markets Overview</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            {availableMarkets.map((m) => (
+              <MarketOverview key={m.address} market={m} />
+            ))}
+          </div>
+          <label style={{ fontSize: 13, marginTop: 12, display: "block" }}>Select Market</label>
           <select
             value={selectedMarketIndex}
             onChange={(e) => setSelectedMarketIndex(Number(e.target.value))}
@@ -209,13 +258,21 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             </button>
           ))}
         </div>
-        <input
-          type="number"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          placeholder="Amount"
-          style={{ width: "100%", padding: 8, marginTop: 12, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}
-        />
+        <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+          <input
+            type="number"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="Amount"
+            style={{ flex: 1, padding: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}
+          />
+          <button
+            onClick={setMax}
+            style={{ padding: "8px 12px", background: "#333", color: "#fff", border: "1px solid #555", borderRadius: 6, cursor: "pointer" }}
+          >
+            Max
+          </button>
+        </div>
         <button
           onClick={doAction}
           disabled={!isConnected || !amount || isPending || market === "0x0000000000000000000000000000000000000000"}
@@ -223,7 +280,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
         >
           {isPending ? "Pending…" : action.charAt(0).toUpperCase() + action.slice(1)}
         </button>
-        <p style={{ marginTop: 8, fontSize: 12, color: "#888" }}>Approve the market to spend tokens before supply / repay / collateral actions.</p>
+        <p style={{ marginTop: 8, fontSize: 12, color: "#888" }}>Approve the market to spend tokens before supply / repay / collateral actions. Max uses remaining caps, available liquidity, and position limits.</p>
       </div>
     </div>
   );
