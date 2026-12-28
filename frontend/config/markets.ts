@@ -39,9 +39,43 @@ export const MARKETS_BY_CHAIN: Record<number, MarketInfo[]> = {
       lltv: 8600,
     },
   ],
-  1: [],
-  56: [],
-  8453: [],
+  1: [
+    // Planned RWA isolated markets (deploy via MatrixFactory on mainnet)
+    // {
+    //   address: "0x0000000000000000000000000000000000000000",
+    //   name: "USDC / NVDAon",
+    //   loanSymbol: "USDC",
+    //   collateralSymbol: "NVDAon",
+    //   lltv: 6200,
+    // },
+    // {
+    //   address: "0x0000000000000000000000000000000000000000",
+    //   name: "USDC / PAXG",
+    //   loanSymbol: "USDC",
+    //   collateralSymbol: "PAXG",
+    //   lltv: 7500,
+    // },
+    // {
+    //   address: "0x0000000000000000000000000000000000000000",
+    //   name: "USDC / SPYon",
+    //   loanSymbol: "USDC",
+    //   collateralSymbol: "SPYon",
+    //   lltv: 7000,
+    // },
+  ],
+  56: [
+    // Planned BNB Chain RWA markets
+    // {
+    //   address: "0x0000000000000000000000000000000000000000",
+    //   name: "USDC / NVDAB",
+    //   loanSymbol: "USDC",
+    //   collateralSymbol: "NVDAB",
+    //   lltv: 6200,
+    // },
+  ],
+  8453: [
+    // Planned Base RWA markets
+  ],
 };
 
 export function getMarketsForChain(chainId: number): MarketInfo[] {
