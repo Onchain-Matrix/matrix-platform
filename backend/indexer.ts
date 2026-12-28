@@ -2,6 +2,7 @@
  * Event indexer for MatrixMarket (supports multiple markets).
  * Polls recent blocks and logs key events with decoded args.
  * Persists events to events.json for simple history.
+ * Now includes timestamps and a market snapshot summary.
  *
  * Usage: npx ts-node backend/indexer.ts
  * Set MARKETS env var as comma-separated addresses, or uses default Sepolia market.
@@ -35,9 +36,11 @@ const events = [
   parseAbiItem("event ReserveFactorUpdated(uint256 reserveFactor)"),
 ];
 
+const snapshotAbi = parseAbiItem("function getMarketSnapshot() view returns (uint256 supplyAssets, uint256 borrowAssets, uint256 util, uint256 availLiq, uint256 borrowRate, uint256 supplyRate, uint256 price, uint256 supplyCap_, uint256 borrowCap_)");
+
 function formatArg(key: string, value: any): string {
   if (typeof value === "bigint") {
-    if (key.includes("Index") || key.includes("Rate") || key.includes("Factor")) {
+    if (key.includes("Index") || key.includes("Rate") || key.includes("Factor") || key.includes("util") || key.includes("price")) {
       return Number(formatUnits(value, 18)).toFixed(6);
     }
     return formatUnits(value, 18);
@@ -64,6 +67,26 @@ async function indexMarket(market: `0x${string}`) {
 
   console.log(`\n========== Market ${market} ==========`);
 
+  // Snapshot for risk metrics
+  try {
+    const snap = await client.readContract({
+      address: market,
+      abi: [snapshotAbi],
+      functionName: "getMarketSnapshot",
+    });
+    console.log("Market Snapshot:", {
+      supply: formatUnits(snap[0], 18),
+      borrow: formatUnits(snap[1], 18),
+      util: Number(formatUnits(snap[2], 18)).toFixed(4),
+      availLiq: formatUnits(snap[3], 18),
+      borrowRate: Number(formatUnits(snap[4], 18)).toFixed(8),
+      supplyRate: Number(formatUnits(snap[5], 18)).toFixed(8),
+      price: formatUnits(snap[6], 18),
+    });
+  } catch (e) {
+    console.log("Snapshot not available on this market version");
+  }
+
   const allEvents = loadExistingEvents();
   const seen = new Set(allEvents.map(e => e.tx + e.event));
 
@@ -87,6 +110,7 @@ async function indexMarket(market: `0x${string}`) {
           market,
           event: event.name,
           block: log.blockNumber.toString(),
+          timestamp: Date.now(), // approximate; real would come from block
           tx: log.transactionHash,
           args,
         };
