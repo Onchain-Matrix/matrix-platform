@@ -11,7 +11,8 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 - ERC-4626 vault (upgradeable) that supplies into the market
 - UUPS upgradeable Market + Vault
 - Health factor checks
-- Frontend: positions, utilization, history, vault deposit/redeem
+- Variable close factor (50% normal, 100% when HF <= 0.95) — Aave-style
+- Frontend: positions, utilization, history, vault deposit/redeem, repay, withdraw
 - Backend: indexer + keeper scripts
 - Sepolia upgradeable deployment live
 
@@ -21,10 +22,10 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 - More RWA collateral addresses
 
 ## Next
-- Full repay + withdraw UI flows
-- Liquidation UI for keepers
-- Subgraph or dedicated indexer for history
+- Supply and borrow caps (owner configurable)
 - Multi-market support (separate markets per collateral)
+- Subgraph or dedicated indexer for history
+- Liquidation UI for keepers
 - Reserve factor configurable by owner
 - Chainlink Automation for liquidations
 - Mainnet deployments (Ethereum, BNB, Base)
@@ -32,7 +33,6 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 
 ## Later
 - Governance token + timelock
-- Isolation mode parameters per asset
-- eMode-style correlated asset efficiency
+- Isolation mode / eMode-style efficiency for correlated assets
 - Flash loans
 - Full risk dashboard
