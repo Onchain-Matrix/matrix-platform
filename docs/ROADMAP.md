@@ -14,8 +14,8 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 - Variable close factor (50% normal, 100% when HF <= 0.95) — Aave-style
 - Supply and borrow caps (owner configurable, 0 = unlimited)
 - Configurable reserve factor (owner-settable, default 10%)
-- Live rate display support (getRates view + frontend ABI)
-- Better risk metrics (maxBorrow, getPrice views)
+- Live rate display (borrow/supply APY) on frontend MarketsView
+- Better risk metrics (maxBorrow capacity, getPrice views)
 - Frontend: positions, utilization, history, vault deposit/redeem, repay, withdraw
 - Liquidation UI for keepers
 - Backend: indexer + keeper scripts
@@ -26,7 +26,6 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 - Better event decoding in indexer
 - More RWA collateral addresses
 - Multi-market support (factory + per-collateral markets + frontend selector)
-- Frontend live APY rendering from getRates
 
 ## Next
 - Subgraph or dedicated indexer for history
