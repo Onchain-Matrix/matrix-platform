@@ -10,8 +10,10 @@ import { useChainPreference } from "../context/ChainPreference";
 const SECONDS_PER_YEAR = 365 * 86400;
 
 function toAPY(ratePerSecond: bigint | undefined): string {
-  if (!ratePerSecond) return "—";
-  const apy = Number(formatUnits(ratePerSecond, 18)) * SECONDS_PER_YEAR * 100;
+  if (!ratePerSecond || ratePerSecond === 0n) return "0.00";
+  const rate = Number(formatUnits(ratePerSecond, 18));
+  // Continuous compounding approximation for more accurate APY display
+  const apy = (Math.exp(rate * SECONDS_PER_YEAR) - 1) * 100;
   return apy.toFixed(2);
 }
 
@@ -87,7 +89,6 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     args: address ? [address] : undefined,
     query: { enabled: enabled && !!address },
   });
-
 
   const { data: riskInd } = useReadContract({
     address: market,
@@ -186,7 +187,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
-        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom.</p>
+        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY uses continuous compounding approximation.</p>
       </div>
 
       {availableMarkets.length > 1 && (
