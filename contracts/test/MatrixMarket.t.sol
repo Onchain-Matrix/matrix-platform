@@ -62,6 +62,7 @@ contract MatrixMarketTest is Test {
         vm.warp(block.timestamp + 365 days);
         market.accrueInterest();
         assertGt(market.totalSupplyAssets(), before);
+        assertGt(market.totalBorrowAssets(), 50e18);
     }
 
     function testLiquidation() public {
@@ -91,6 +92,15 @@ contract MatrixMarketTest is Test {
         market.supplyCollateral(100e18);
         uint256 hf = market.healthFactor(alice);
         assertEq(hf, type(uint256).max);
+
+        // After borrow, HF should be finite
+        vm.prank(alice);
+        market.supply(200e18);
+        vm.prank(alice);
+        market.borrow(50e18);
+        uint256 hf2 = market.healthFactor(alice);
+        assertLt(hf2, type(uint256).max);
+        assertGt(hf2, 1e18);
     }
 
     function testUtilizationCap() public {
@@ -101,5 +111,64 @@ contract MatrixMarketTest is Test {
         vm.prank(alice);
         vm.expectRevert("utilization cap");
         market.borrow(96e18);
+    }
+
+    function testWithdrawCollateralHealthy() public {
+        vm.prank(alice);
+        market.supplyCollateral(100e18);
+        vm.prank(alice);
+        market.withdrawCollateral(50e18);
+        assertEq(market.collateralBalance(alice), 50e18);
+    }
+
+    function testCannotWithdrawCollateralUnhealthy() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(100e18);
+        vm.prank(alice);
+        market.borrow(80e18);
+
+        oracle.setPrice(0.8e18); // still healthy at 0.86 LLTV?
+        // Force unhealthy
+        oracle.setPrice(0.5e18);
+        vm.prank(alice);
+        vm.expectRevert("unhealthy");
+        market.withdrawCollateral(10e18);
+    }
+
+    function testRepayPartialAndFull() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(200e18);
+        vm.prank(alice);
+        market.borrow(40e18);
+
+        vm.prank(alice);
+        market.repay(20e18);
+        assertEq(market.userBorrowAssets(alice), 20e18);
+
+        vm.prank(alice);
+        market.repay(100e18); // over-repay should only repay remaining
+        assertEq(market.userBorrowAssets(alice), 0);
+    }
+
+    function testMultipleUsersInterest() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(bob);
+        market.supply(100e18);
+
+        vm.prank(alice);
+        market.supplyCollateral(300e18);
+        vm.prank(alice);
+        market.borrow(50e18);
+
+        vm.warp(block.timestamp + 30 days);
+        market.accrueInterest();
+
+        assertGt(market.userSupplyAssets(alice), 100e18);
+        assertGt(market.userSupplyAssets(bob), 100e18);
     }
 }
