@@ -414,6 +414,45 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
         return capacity;
     }
 
+    /// @notice Consolidated risk indicators for frontend risk dashboards and warnings.
+    function getRiskIndicators(address user) external view returns (
+        uint256 hf,
+        uint256 currentLTV,
+        uint256 liqPrice,
+        uint256 borrowCapacity,
+        bool lowHFWarning,
+        bool highUtilWarning
+    ) {
+        hf = _healthFactor(user);
+
+        // Current LTV
+        if (collateralBalance[user] == 0 || userBorrowAssets[user] == 0) {
+            currentLTV = 0;
+        } else {
+            uint256 price = _getPrice();
+            if (price == 0) {
+                currentLTV = 0;
+            } else {
+                uint256 collValue = (collateralBalance[user] * price) / 1e18;
+                currentLTV = collValue == 0 ? 0 : (userBorrowAssets[user] * 1e18) / collValue;
+            }
+        }
+
+        // Liquidation price
+        if (userBorrowAssets[user] == 0 || collateralBalance[user] == 0) {
+            liqPrice = 0;
+        } else {
+            liqPrice = (userBorrowAssets[user] * 1e36) / (collateralBalance[user] * lltv);
+        }
+
+        borrowCapacity = this.getBorrowCapacity(user);
+
+        lowHFWarning = (hf < 1.2e18 && hf != type(uint256).max);
+
+        uint256 util = totalSupplyAssets == 0 ? 0 : (totalBorrowAssets * 1e18) / totalSupplyAssets;
+        highUtilWarning = util > 0.8e18;
+    }
+
     function setCaps(uint256 _supplyCap, uint256 _borrowCap) external onlyOwner {
         supplyCap = _supplyCap;
         borrowCap = _borrowCap;
