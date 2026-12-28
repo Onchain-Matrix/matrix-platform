@@ -321,6 +321,24 @@ contract MatrixMarket is Ownable, Pausable, ReentrancyGuard {
         maxBorrow_ = (collateral * price * lltv) / 1e36;
     }
 
+    /// @notice Current LTV (borrow value / collateral value). Returns 0 if no collateral.
+    function getCurrentLTV(address user) external view returns (uint256) {
+        if (collateralBalance[user] == 0 || userBorrowAssets[user] == 0) return 0;
+        uint256 price = _getPrice();
+        if (price == 0) return 0;
+        uint256 collValue = (collateralBalance[user] * price) / 1e18;
+        if (collValue == 0) return 0;
+        return (userBorrowAssets[user] * 1e18) / collValue;
+    }
+
+    /// @notice Oracle price at which HF would equal 1 (liquidation threshold price).
+    function getLiquidationPrice(address user) external view returns (uint256) {
+        if (userBorrowAssets[user] == 0 || collateralBalance[user] == 0) return 0;
+        // price such that (coll * price * lltv) / (borrow * 1e18) == 1e18
+        // price = (borrow * 1e36) / (coll * lltv)
+        return (userBorrowAssets[user] * 1e36) / (collateralBalance[user] * lltv);
+    }
+
     function setCaps(uint256 _supplyCap, uint256 _borrowCap) external onlyOwner {
         supplyCap = _supplyCap;
         borrowCap = _borrowCap;
