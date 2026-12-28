@@ -429,4 +429,49 @@ contract MatrixMarketTest is Test {
         assertGt(supplied, 100e18);
         assertGt(borrowed, 30e18);
     }
+
+    function testSetReserveFactor() public {
+        market.setReserveFactor(0.2e18);
+        assertEq(market.reserveFactor(), 0.2e18);
+
+        vm.expectRevert("reserve factor too high");
+        market.setReserveFactor(0.6e18);
+    }
+
+    function testInvariantTotalSupplyGteBorrow() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(200e18);
+        vm.prank(alice);
+        market.borrow(40e18);
+
+        assertGe(market.totalSupplyAssets(), market.totalBorrowAssets());
+
+        vm.warp(block.timestamp + 90 days);
+        market.accrueInterest();
+        assertGe(market.totalSupplyAssets(), market.totalBorrowAssets());
+
+        vm.prank(alice);
+        market.repay(20e18);
+        assertGe(market.totalSupplyAssets(), market.totalBorrowAssets());
+    }
+
+    function testWithdrawAllAfterInterest() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(200e18);
+        vm.prank(alice);
+        market.borrow(30e18);
+
+        vm.warp(block.timestamp + 60 days);
+        market.accrueInterest();
+
+        uint256 supplied = market.userSupplyAssets(alice);
+        vm.prank(alice);
+        market.withdraw(supplied);
+        assertEq(market.userSupplyAssets(alice), 0);
+        assertGe(market.totalSupplyAssets(), market.totalBorrowAssets());
+    }
 }

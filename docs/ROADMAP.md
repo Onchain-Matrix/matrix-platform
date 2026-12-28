@@ -16,26 +16,26 @@ Goal: reach feature and safety parity with Aave / Morpho-style isolated markets.
 - Configurable reserve factor (owner-settable, default 10%)
 - Live rate display (borrow/supply APY) on frontend MarketsView
 - Better risk metrics (maxBorrow capacity, getPrice views, reserve factor, caps, oracle price, available capacity under caps, availableLiquidity, getCloseFactor, estimateSeize, getMarketSnapshot, availableUnderCaps, getUserPosition)
-- Frontend: positions, utilization, history, vault deposit/redeem, repay, withdraw, available liquidity & remaining caps display
+- Frontend: positions, utilization, history, vault deposit/redeem, repay, withdraw, available liquidity & remaining caps display, multi-market selector with APY rates and risk dashboard
 - Liquidation UI for keepers (with live HF display for target borrower, close factor, max repayable, estimated seized collateral)
 - Backend: indexer + keeper scripts (improved multi-market event decoding + JSON persistence + real block timestamps + market snapshot logging)
 - Sepolia upgradeable deployment live
 - MatrixFactory for multi-market deployments
 - Multi-market frontend selector (MarketsView + LiquidationView)
 - Chainlink Automation compatible liquidation keeper contract (MatrixLiquidationKeeper) — improved with close-factor awareness
-- Expanded unit tests (health factor, utilization, partial repay, multi-user interest, collateral withdrawal, pause/unpause, partial close factor, zero-borrow interest, supply/borrow caps, getRates, full close factor, maxBorrow, availableLiquidity, getCloseFactor, estimateSeize, getMarketSnapshot, availableUnderCaps, getUserPosition, interest-adjusted positions, liquidation keeper)
-- Additional RWA collateral addresses (SPYon, QQQon, METAon) in frontend config
-- Multi-market config expanded with RWA placeholders for mainnet/BNB/Base
+- Expanded unit tests (health factor, utilization, partial repay, multi-user interest, collateral withdrawal, pause/unpause, partial close factor, zero-borrow interest, supply/borrow caps, getRates, full close factor, maxBorrow, availableLiquidity, getCloseFactor, estimateSeize, getMarketSnapshot, availableUnderCaps, getUserPosition, interest-adjusted positions, liquidation keeper, setReserveFactor, supply >= borrow invariant, full withdraw after interest)
+- Additional RWA collateral addresses (SPYon, QQQon, METAon, TSLAon, AAPLon, etc.) in frontend config
+- Multi-market config expanded with RWA placeholders for mainnet/BNB/Base (NVDAon, PAXG, SPYon, QQQon, AAPLon, NVDAB, TSLAB)
 
 ## In Progress
 - Better event decoding in indexer (further improvements / persistence) — real timestamps + snapshot done
 - More RWA collateral addresses (Ondo, xStocks, bStocks, PAXG, etc.) — expanded
-- Full multi-market support (factory + per-collateral markets + frontend selector) — selector done; more live markets pending deployment
+- Full multi-market support (factory + per-collateral markets + frontend selector) — selector + risk views done; more live markets pending deployment
 
 ## Next
 - Subgraph or dedicated indexer for history
 - Mainnet deployments (Ethereum, BNB, Base)
-- Audit preparation (tests, formal specs, invariant checks)
+- Audit preparation (tests, formal specs, invariant checks) — more invariants and tests added
 - Register MatrixLiquidationKeeper as Chainlink Automation upkeep on testnet
 - Deploy additional isolated markets via factory for major RWA collaterals
 

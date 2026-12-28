@@ -41,11 +41,19 @@ export const MARKETS_BY_CHAIN: Record<number, MarketInfo[]> = {
   ],
   1: [
     // Planned RWA isolated markets (deploy via MatrixFactory on mainnet)
+    // Using verified tokenized RWA addresses from assets config
     // {
     //   address: "0x0000000000000000000000000000000000000000",
     //   name: "USDC / NVDAon",
     //   loanSymbol: "USDC",
     //   collateralSymbol: "NVDAon",
+    //   lltv: 6200,
+    // },
+    // {
+    //   address: "0x0000000000000000000000000000000000000000",
+    //   name: "USDC / TSLAon",
+    //   loanSymbol: "USDC",
+    //   collateralSymbol: "TSLAon",
     //   lltv: 6200,
     // },
     // {
@@ -62,6 +70,20 @@ export const MARKETS_BY_CHAIN: Record<number, MarketInfo[]> = {
     //   collateralSymbol: "SPYon",
     //   lltv: 7000,
     // },
+    // {
+    //   address: "0x0000000000000000000000000000000000000000",
+    //   name: "USDC / QQQon",
+    //   loanSymbol: "USDC",
+    //   collateralSymbol: "QQQon",
+    //   lltv: 6800,
+    // },
+    // {
+    //   address: "0x0000000000000000000000000000000000000000",
+    //   name: "USDC / AAPLon",
+    //   loanSymbol: "USDC",
+    //   collateralSymbol: "AAPLon",
+    //   lltv: 6500,
+    // },
   ],
   56: [
     // Planned BNB Chain RWA markets
@@ -72,9 +94,23 @@ export const MARKETS_BY_CHAIN: Record<number, MarketInfo[]> = {
     //   collateralSymbol: "NVDAB",
     //   lltv: 6200,
     // },
+    // {
+    //   address: "0x0000000000000000000000000000000000000000",
+    //   name: "USDC / TSLAB",
+    //   loanSymbol: "USDC",
+    //   collateralSymbol: "TSLAB",
+    //   lltv: 6200,
+    // },
   ],
   8453: [
     // Planned Base RWA markets
+    // {
+    //   address: "0x0000000000000000000000000000000000000000",
+    //   name: "USDC / NVDAon (Base)",
+    //   loanSymbol: "USDC",
+    //   collateralSymbol: "NVDAon",
+    //   lltv: 6200,
+    // },
   ],
 };
 
