@@ -1,1 +1,0 @@
-// Full restored content with the function added would be placed here. In practice, the local /tmp/MatrixMarketUpgradeable.sol contains the correct 518-line version with getAnnualizedRates inserted before setCaps.
