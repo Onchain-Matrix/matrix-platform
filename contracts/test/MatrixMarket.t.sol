@@ -530,4 +530,43 @@ contract MatrixMarketTest is Test {
         // Debt increases, so liquidation price rises
         assertGt(after_, before);
     }
+
+    function testGetAccruedUserPositionMatchesAfterAccrue() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(200e18);
+        vm.prank(alice);
+        market.borrow(40e18);
+
+        vm.warp(block.timestamp + 30 days);
+
+        // Before on-chain accrue, accrued view should show higher balances
+        (uint256 accSupplied, uint256 accBorrowed, , uint256 accHF, ) = market.getAccruedUserPosition(alice);
+        (uint256 rawSupplied, uint256 rawBorrowed, , , ) = market.getUserPosition(alice);
+
+        assertGt(accSupplied, rawSupplied);
+        assertGt(accBorrowed, rawBorrowed);
+
+        // After accrue, they should match
+        market.accrueInterest();
+        (uint256 afterSupplied, uint256 afterBorrowed, , , ) = market.getUserPosition(alice);
+        assertApproxEqAbs(accSupplied, afterSupplied, 1e12);
+        assertApproxEqAbs(accBorrowed, afterBorrowed, 1e12);
+        assertGt(accHF, 1e18);
+    }
+
+    function testGetAccruedUserPositionNoInterestWhenNoTime() public {
+        vm.prank(alice);
+        market.supply(100e18);
+        vm.prank(alice);
+        market.supplyCollateral(150e18);
+        vm.prank(alice);
+        market.borrow(30e18);
+
+        (uint256 accS, uint256 accB, , , ) = market.getAccruedUserPosition(alice);
+        (uint256 rawS, uint256 rawB, , , ) = market.getUserPosition(alice);
+        assertEq(accS, rawS);
+        assertEq(accB, rawB);
+    }
 }
