@@ -6,9 +6,10 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 /**
  * @title MatrixTimelock
  * @notice Minimal timelock stub for governance of MatrixMarket parameters.
- * Queues parameter changes (reserve factor, caps, e-mode, debt ceiling) with a delay.
+ * Queues parameter changes (reserve factor, caps, e-mode, debt ceiling, pause, incentive, reserves withdraw) with a delay.
  * For mainnet readiness. Not a full OZ TimelockController; intended as a starting point.
  * Owner (or future DAO) proposes; after delay, anyone can execute.
+ * Convenience helpers encode common admin calls for easier queuing.
  */
 contract MatrixTimelock is Ownable {
     uint256 public constant MIN_DELAY = 1 hours; // for testing; increase on mainnet
@@ -34,11 +35,51 @@ contract MatrixTimelock is Ownable {
     }
 
     function queue(address target, bytes calldata data) external onlyOwner returns (bytes32 id) {
+        id = _queue(target, data);
+    }
+
+    function _queue(address target, bytes memory data) internal returns (bytes32 id) {
         id = keccak256(abi.encode(target, data, block.timestamp));
         require(proposals[id].eta == 0, "already queued");
         uint256 eta = block.timestamp + delay;
         proposals[id] = Proposal(target, data, eta, false);
         emit ProposalQueued(id, target, eta);
+    }
+
+    // Convenience helpers for common MatrixMarket admin functions
+    function queueSetReserveFactor(address market, uint256 rf) external onlyOwner returns (bytes32) {
+        bytes memory data = abi.encodeWithSignature("setReserveFactor(uint256)", rf);
+        return _queue(market, data);
+    }
+
+    function queueSetEMode(address market, uint256 lltv) external onlyOwner returns (bytes32) {
+        bytes memory data = abi.encodeWithSignature("setEMode(uint256)", lltv);
+        return _queue(market, data);
+    }
+
+    function queueSetCaps(address market, uint256 supplyCap, uint256 borrowCap) external onlyOwner returns (bytes32) {
+        bytes memory data = abi.encodeWithSignature("setCaps(uint256,uint256)", supplyCap, borrowCap);
+        return _queue(market, data);
+    }
+
+    function queueSetDebtCeiling(address market, uint256 ceiling) external onlyOwner returns (bytes32) {
+        bytes memory data = abi.encodeWithSignature("setDebtCeiling(uint256)", ceiling);
+        return _queue(market, data);
+    }
+
+    function queueSetPaused(address market, bool paused) external onlyOwner returns (bytes32) {
+        bytes memory data = abi.encodeWithSignature("setPaused(bool)", paused);
+        return _queue(market, data);
+    }
+
+    function queueSetLiquidationIncentive(address market, uint256 incentive) external onlyOwner returns (bytes32) {
+        bytes memory data = abi.encodeWithSignature("setLiquidationIncentive(uint256)", incentive);
+        return _queue(market, data);
+    }
+
+    function queueWithdrawReserves(address market, address to, uint256 amount) external onlyOwner returns (bytes32) {
+        bytes memory data = abi.encodeWithSignature("withdrawReserves(address,uint256)", to, amount);
+        return _queue(market, data);
     }
 
     function execute(bytes32 id) external {
