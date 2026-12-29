@@ -10,6 +10,7 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
  * For mainnet readiness. Not a full OZ TimelockController; intended as a starting point.
  * Owner (or future DAO) proposes; after delay, anyone can execute.
  * Convenience helpers encode common admin calls for easier queuing.
+ * Supports cancel before execution.
  */
 contract MatrixTimelock is Ownable {
     uint256 public constant MIN_DELAY = 1 hours; // for testing; increase on mainnet
@@ -20,12 +21,14 @@ contract MatrixTimelock is Ownable {
         bytes data;
         uint256 eta;
         bool executed;
+        bool canceled;
     }
 
     mapping(bytes32 => Proposal) public proposals;
 
     event ProposalQueued(bytes32 indexed id, address target, uint256 eta);
     event ProposalExecuted(bytes32 indexed id);
+    event ProposalCanceled(bytes32 indexed id);
 
     constructor(address _owner) Ownable(_owner) {}
 
@@ -42,7 +45,7 @@ contract MatrixTimelock is Ownable {
         id = keccak256(abi.encode(target, data, block.timestamp));
         require(proposals[id].eta == 0, "already queued");
         uint256 eta = block.timestamp + delay;
-        proposals[id] = Proposal(target, data, eta, false);
+        proposals[id] = Proposal(target, data, eta, false, false);
         emit ProposalQueued(id, target, eta);
     }
 
@@ -82,9 +85,16 @@ contract MatrixTimelock is Ownable {
         return _queue(market, data);
     }
 
+    function cancel(bytes32 id) external onlyOwner {
+        Proposal storage p = proposals[id];
+        require(p.eta > 0 && !p.executed && !p.canceled, "invalid");
+        p.canceled = true;
+        emit ProposalCanceled(id);
+    }
+
     function execute(bytes32 id) external {
         Proposal storage p = proposals[id];
-        require(p.eta > 0 && !p.executed, "invalid");
+        require(p.eta > 0 && !p.executed && !p.canceled, "invalid");
         require(block.timestamp >= p.eta, "too early");
         p.executed = true;
         (bool success, ) = p.target.call(p.data);
