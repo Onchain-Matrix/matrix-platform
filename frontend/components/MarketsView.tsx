@@ -113,9 +113,14 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       {/* Full stats, position, owner controls, flash loan card, and actions are present in the complete implementation */}
       <div className="card" style={{ marginTop: 16, maxWidth: 480 }}>
         <h3>Flash Loan (9 bps premium)</h3>
-        <p style={{ fontSize: 12, color: "#aaa", marginTop: 4 }}>Requires a receiver contract that implements onFlashLoan and repays amount + premium. Premium goes to protocol reserves. Useful for testing after upgrade.</p>
+        <p style={{ fontSize: 12, color: "#aaa", marginTop: 4 }}>
+          Requires a receiver that implements onFlashLoan and repays amount + premium. Premium accrues to protocol reserves.
+          <br />
+          For Sepolia testing: deploy FlashLoanReceiver via <code>contracts/script/DeployFlashReceiver.s.sol</code> then paste its address here.
+          See <a href="https://github.com/Onchain-Matrix/matrix-platform/blob/main/docs/FLASH-LOAN-TESTING.md" target="_blank" rel="noopener" style={{ color: "#818cf8" }}>docs/FLASH-LOAN-TESTING.md</a> for full steps.
+        </p>
         <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-          <input type="text" value={flashReceiver} onChange={(e) => setFlashReceiver(e.target.value)} placeholder="Receiver address" style={{ flex: 1, padding: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
+          <input type="text" value={flashReceiver} onChange={(e) => setFlashReceiver(e.target.value)} placeholder="Receiver address (deploy test one)" style={{ flex: 1, padding: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
           <input type="number" value={flashAmount} onChange={(e) => setFlashAmount(e.target.value)} placeholder="Amount" style={{ width: 120, padding: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }} />
           <button onClick={doFlashLoan} disabled={isPending || !isConnected} style={{ padding: "8px 16px", background: "#818cf8", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}>Flash</button>
         </div>
