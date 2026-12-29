@@ -153,6 +153,20 @@ export const MATRIX_FACTORY_ABI = [
   ], outputs: [{ name: "market", type: "address" }] },
 ] as const;
 
+export const MATRIX_TIMELOCK_ABI = [
+  { name: "delay", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { name: "queueSetReserveFactor", type: "function", stateMutability: "nonpayable", inputs: [{ name: "market", type: "address" }, { name: "rf", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { name: "queueSetEMode", type: "function", stateMutability: "nonpayable", inputs: [{ name: "market", type: "address" }, { name: "lltv", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { name: "queueSetCaps", type: "function", stateMutability: "nonpayable", inputs: [{ name: "market", type: "address" }, { name: "supplyCap", type: "uint256" }, { name: "borrowCap", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { name: "queueSetDebtCeiling", type: "function", stateMutability: "nonpayable", inputs: [{ name: "market", type: "address" }, { name: "ceiling", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { name: "queueSetPaused", type: "function", stateMutability: "nonpayable", inputs: [{ name: "market", type: "address" }, { name: "paused", type: "bool" }], outputs: [{ type: "bytes32" }] },
+  { name: "queueSetLiquidationIncentive", type: "function", stateMutability: "nonpayable", inputs: [{ name: "market", type: "address" }, { name: "incentive", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { name: "queueWithdrawReserves", type: "function", stateMutability: "nonpayable", inputs: [{ name: "market", type: "address" }, { name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { name: "queueTransferOwnership", type: "function", stateMutability: "nonpayable", inputs: [{ name: "market", type: "address" }, { name: "newOwner", type: "address" }], outputs: [{ type: "bytes32" }] },
+  { name: "execute", type: "function", stateMutability: "nonpayable", inputs: [{ name: "id", type: "bytes32" }], outputs: [] },
+  { name: "cancel", type: "function", stateMutability: "nonpayable", inputs: [{ name: "id", type: "bytes32" }], outputs: [] },
+] as const;
+
 export const MARKET_ADDRESSES: Record<number, `0x${string}`> = Object.fromEntries(
   Object.entries(ADDRESS_BOOK).map(([id, a]) => [Number(id), a.market || "0x0000000000000000000000000000000000000000"])
 ) as Record<number, `0x${string}`>;
