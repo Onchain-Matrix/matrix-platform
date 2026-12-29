@@ -56,6 +56,8 @@
 - [x] New audit tests (MatrixMarketUUPS.t.sol: upgrade auth, flash premium, reserves, e-mode)
 - [x] Frontend ABI extended for pause / incentive / reserves
 - [x] Updated testing checklist and Sepolia upgrade docs for new flows
+- [x] **Owner controls UI for pause and liquidation incentive** (MarketsView: status display, setPaused, setLiquidationIncentive; visible to owner)
+- [x] Additional admin edge-case tests (MatrixMarketAdmin.t.sol: pause blocks actions, incentive bounds + seize impact, non-owner reverts, reserves withdraw after accrual)
 
 ## In Progress / Next
 
@@ -65,17 +67,16 @@
 - [ ] Actual mainnet deploys + address book population
 - [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — docs added)
 - [ ] Frontend flash loan UI (optional)
-- [ ] Owner controls UI for pause and liquidation incentive
-- [ ] Multi-market factory discovery in frontend
+- [ ] Multi-market factory discovery in frontend (factory.getDeployedMarkets ready; wire dynamic list)
 
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
 See `docs/TESTING-DEC29.md` for the checklist.
-**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views, Owner Controls, and charts after Vercel redeploy.
+**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views, Owner Controls (incl. pause/incentive), and charts after Vercel redeploy.
 
 ## Preferred Focus Areas (per run)
 
 Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
-Last updated: 2026-12-29 (post UUPS + flash safety + reserves withdrawal + factory e-mode + new tests + docs)
+Last updated: 2026-12-29 (post owner pause/incentive controls + admin tests)
