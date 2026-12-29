@@ -40,6 +40,8 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const [amount, setAmount] = useState("");
   const [action, setAction] = useState<"supply" | "borrow" | "repay" | "withdraw" | "supplyCollateral" | "withdrawCollateral">("supply");
   const [selectedMarketIndex, setSelectedMarketIndex] = useState(0);
+  const [eModeInput, setEModeInput] = useState("90");
+  const [rfInput, setRfInput] = useState("10");
   const { address, chain, isConnected: wagmiConnected } = useAccount();
   const connectedChainId = useChainId();
   const { preferredChainId } = useChainPreference();
@@ -184,6 +186,23 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     query: { enabled },
   });
 
+  const { data: marketOwner } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "owner",
+    query: { enabled },
+  });
+
+  const { data: closeFactor } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getCloseFactor",
+    args: address ? [address] : undefined,
+    query: { enabled: enabled && !!address },
+  });
+
+  const isOwner = address && marketOwner && address.toLowerCase() === (marketOwner as string).toLowerCase();
+
   const doAction = () => {
     if (!address || !chain || !amount || market === "0x0000000000000000000000000000000000000000") return;
     writeContract({
@@ -191,6 +210,32 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       abi: MATRIX_MARKET_ABI,
       functionName: action,
       args: [parseUnits(amount, 18)],
+      account: address,
+      chain,
+    });
+  };
+
+  const setEMode = () => {
+    if (!address || !chain || !isOwner) return;
+    const lltv = parseUnits((Number(eModeInput) / 100).toString(), 18);
+    writeContract({
+      address: market,
+      abi: MATRIX_MARKET_ABI,
+      functionName: "setEMode",
+      args: [lltv],
+      account: address,
+      chain,
+    });
+  };
+
+  const setReserveFactor = () => {
+    if (!address || !chain || !isOwner) return;
+    const rf = parseUnits((Number(rfInput) / 100).toString(), 18);
+    writeContract({
+      address: market,
+      abi: MATRIX_MARKET_ABI,
+      functionName: "setReserveFactor",
+      args: [rf],
       account: address,
       chain,
     });
@@ -243,6 +288,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const rfDisplay = reserveFactor ? (Number(formatUnits(reserveFactor as bigint, 18)) * 100).toFixed(1) + "%" : "—";
   const reservesDisplay = protocolReserves ? Number(formatUnits(protocolReserves as bigint, 18)).toFixed(4) : "—";
   const eModeDisplay = eModeEnabled ? `Enabled (${effectiveLLTV ? (Number(formatUnits(effectiveLLTV as bigint, 18)) * 100).toFixed(0) : "—"}%)` : "Disabled";
+  const closeFactorDisplay = closeFactor ? (Number(formatUnits(closeFactor as bigint, 18)) * 100).toFixed(0) + "%" : "—";
 
   const highUtil = riskInd ? riskInd[5] : utilNum > 80;
   const lowHF = riskInd ? riskInd[4] : (userHF !== "∞" && Number(userHF) < 1.2);
@@ -263,13 +309,11 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     { id: "withdrawCollateral" as const, label: "Withdraw Collateral" },
   ];
 
-  const demoSnapshots: any[] = [];
-
   return (
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
-        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization. Historical charts track utilization and rates over time (demo until indexer snapshots are loaded). Utilization headroom shows distance to the 95% cap. Risk level aggregates health factor for quick assessment. Flash loans available (9 bps premium to protocol reserves). E-mode available for correlated assets (higher LLTV).</p>
+        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization. Historical charts track utilization and rates over time (auto-loads /snapshots.json). Utilization headroom shows distance to the 95% cap. Risk level aggregates health factor for quick assessment. Flash loans available (9 bps premium to protocol reserves). E-mode available for correlated assets (higher LLTV). Owners can configure e-mode and reserve factor directly.</p>
       </div>
 
       {availableMarkets.length > 1 && (
@@ -339,7 +383,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             </div>
           </div>
 
-          <HistoricalChart snapshots={demoSnapshots} />
+          <HistoricalChart />
         </div>
       )}
 
@@ -361,6 +405,46 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             <div className="stat"><div className="stat-label">Current LTV</div><div className="stat-value">{ltvDisplay}</div></div>
             <div className="stat"><div className="stat-label">Liquidation Price</div><div className="stat-value">{liqPriceDisplay}</div></div>
             <div className="stat"><div className="stat-label">Distance to Liq.</div><div className="stat-value">{distanceToLiq && distanceToLiq !== BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? (Number(formatUnits(distanceToLiq as bigint, 18)) * 100).toFixed(1) + "%" : "—"}</div></div>
+            <div className="stat"><div className="stat-label">Close Factor</div><div className="stat-value">{closeFactorDisplay}</div></div>
+          </div>
+        </div>
+      )}
+
+      {isOwner && (
+        <div className="card" style={{ marginTop: 16, maxWidth: 480 }}>
+          <h3>Owner Controls (E-Mode / Reserve Factor)</h3>
+          <p style={{ fontSize: 12, color: "#aaa", marginTop: 4 }}>Only visible to the market owner. Changes take effect immediately. For production, route via Timelock.</p>
+          <div style={{ marginTop: 12 }}>
+            <label style={{ fontSize: 13 }}>E-Mode LLTV (%)</label>
+            <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+              <input
+                type="number"
+                value={eModeInput}
+                onChange={(e) => setEModeInput(e.target.value)}
+                placeholder="90"
+                style={{ flex: 1, padding: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}
+              />
+              <button onClick={setEMode} disabled={isPending} style={{ padding: "8px 16px", background: "#4ade80", color: "#000", border: "none", borderRadius: 6, cursor: "pointer" }}>
+                Set E-Mode
+              </button>
+            </div>
+            <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>0 to disable. Must be > base LLTV and ≤ 95%.</div>
+          </div>
+          <div style={{ marginTop: 12 }}>
+            <label style={{ fontSize: 13 }}>Reserve Factor (%)</label>
+            <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+              <input
+                type="number"
+                value={rfInput}
+                onChange={(e) => setRfInput(e.target.value)}
+                placeholder="10"
+                style={{ flex: 1, padding: 8, background: "#111", color: "#fff", border: "1px solid #333", borderRadius: 6 }}
+              />
+              <button onClick={setReserveFactor} disabled={isPending} style={{ padding: "8px 16px", background: "#60a5fa", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}>
+                Set RF
+              </button>
+            </div>
+            <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>0–50%. Portion of interest to protocol reserves.</div>
           </div>
         </div>
       )}
