@@ -26,14 +26,16 @@
 - [x] Debt ceiling enforcement in borrow
 - [x] Flash loan + reserves + debt ceiling enforcement tests
 - [x] Frontend ABI updated for flash loans and protocol reserves
-- [x] Indexer now collects market snapshots to snapshots.json for historical charts
+- [x] Indexer now collects market snapshots to snapshots.json for historical charts (incl. continuous APYs)
+- [x] Historical rate / utilization charts UI (SVG chart in MarketsView, ready for snapshots.json)
+- [x] Additional edge-case tests (util cap, pause, caps, max liquidatable)
 
 ## In Progress / Next
 
 - [ ] E-mode / correlated asset efficiency (Morpho/Aave)
 - [ ] Governance / timelock for parameters
 - [ ] More RWA markets on mainnets
-- [ ] Historical rate / utilization charts (backend + frontend) — indexer now collects snapshots
+- [ ] Historical rate / utilization charts — UI done, wire to live snapshots.json serving
 - [ ] Full audit readiness (more edge-case tests, fuzzing)
 - [ ] Position distance-to-liquidation metric (%) [done]
 

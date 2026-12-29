@@ -2,8 +2,8 @@
  * Event indexer for MatrixMarket (supports multiple markets).
  * Polls recent blocks and logs key events with decoded args.
  * Persists events to events.json for simple history.
- * Now includes real block timestamps, market snapshot with APYs, multi-chain support,
- * and periodic market snapshots to snapshots.json for historical rate/utilization charts.
+ * Now includes real block timestamps, market snapshot with APYs (simple + continuous),
+ * multi-chain support, and periodic market snapshots to snapshots.json for historical rate/utilization charts.
  *
  * Usage: npx ts-node backend/indexer.ts
  * Set MARKETS env var as comma-separated addresses, or uses default Sepolia market.
@@ -53,8 +53,14 @@ const snapshotAbi = parseAbiItem("function getMarketSnapshot() view returns (uin
 
 const SECONDS_PER_YEAR = 365 * 86400;
 
-function toAPY(ratePerSecond: bigint): string {
+function toSimpleAPY(ratePerSecond: bigint): string {
   const apy = Number(formatUnits(ratePerSecond, 18)) * SECONDS_PER_YEAR * 100;
+  return apy.toFixed(2);
+}
+
+function toContinuousAPY(ratePerSecond: bigint): string {
+  const rate = Number(formatUnits(ratePerSecond, 18));
+  const apy = (Math.exp(rate * SECONDS_PER_YEAR) - 1) * 100;
   return apy.toFixed(2);
 }
 
@@ -116,8 +122,8 @@ async function indexMarket(market: `0x${string}`) {
       abi: [snapshotAbi],
       functionName: "getMarketSnapshot",
     });
-    const borrowAPY = toAPY(snap[4]);
-    const supplyAPY = toAPY(snap[5]);
+    const borrowRate = snap[4];
+    const supplyRate = snap[5];
     const snapshotEntry = {
       market,
       chainId: CHAIN_ID,
@@ -128,8 +134,10 @@ async function indexMarket(market: `0x${string}`) {
       util: Number(formatUnits(snap[2], 18)).toFixed(4),
       highUtilWarning: Number(formatUnits(snap[2], 18)) > 0.8,
       availLiq: formatUnits(snap[3], 18),
-      borrowAPY: borrowAPY + "%",
-      supplyAPY: supplyAPY + "%",
+      borrowAPYSimple: toSimpleAPY(borrowRate) + "%",
+      supplyAPYSimple: toSimpleAPY(supplyRate) + "%",
+      borrowAPYCont: toContinuousAPY(borrowRate) + "%",
+      supplyAPYCont: toContinuousAPY(supplyRate) + "%",
       price: formatUnits(snap[6], 18),
     };
     console.log("Market Snapshot:", snapshotEntry);

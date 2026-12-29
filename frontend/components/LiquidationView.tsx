@@ -66,7 +66,7 @@ export default function LiquidationView() {
     <div>
       <div className="section-header">
         <h2>Liquidation</h2>
-        <p>Liquidate unhealthy positions. Close factor is 50% above 0.95 HF and 100% at or below. Incentive is 5%.</p>
+        <p>Liquidate unhealthy positions. Close factor is 50% above 0.95 HF and 100% at or below. Liquidation incentive is 5% (seized collateral = repaid * 1.05 / price).</p>
       </div>
       {availableMarkets.length > 1 && (
         <select
@@ -98,7 +98,7 @@ export default function LiquidationView() {
         <div style={{ marginTop: 12, fontSize: 13 }}>
           <div>Health Factor: {hfDisplay}</div>
           <div>Close Factor: {cf.toFixed(0)}%</div>
-          <div>Estimated collateral seized: {seize}</div>
+          <div>Estimated collateral seized: {seize} (includes 5% incentive)</div>
         </div>
         <button
           onClick={doLiquidate}

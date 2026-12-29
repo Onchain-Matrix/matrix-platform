@@ -6,6 +6,7 @@ import { parseUnits, formatUnits } from "viem";
 import { MATRIX_MARKET_ABI } from "../config/contracts";
 import { getMarketsForChain } from "../config/markets";
 import { useChainPreference } from "../context/ChainPreference";
+import HistoricalChart from "./HistoricalChart";
 
 const SECONDS_PER_YEAR = 365 * 86400;
 
@@ -247,11 +248,14 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     { id: "withdrawCollateral" as const, label: "Withdraw Collateral" },
   ];
 
+  // Demo snapshots for chart (replace with fetched snapshots.json when available)
+  const demoSnapshots: any[] = [];
+
   return (
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
-        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization. Flash loans available (9 bps premium to protocol reserves).</p>
+        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization. Historical charts track utilization and rates over time (demo until indexer snapshots are loaded). Flash loans available (9 bps premium to protocol reserves).</p>
       </div>
 
       {availableMarkets.length > 1 && (
@@ -317,6 +321,8 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
               })}
             </div>
           </div>
+
+          <HistoricalChart snapshots={demoSnapshots} />
         </div>
       )}
 
