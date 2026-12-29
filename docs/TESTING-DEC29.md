@@ -6,7 +6,7 @@ User available for end-to-end testing on Sepolia.
 - Wallet with Sepolia ETH for gas
 - Sepolia USDC (or mock) for supply/borrow
 - Connected to Sepolia network
-- Frontend redeployed if needed (Vercel) — Owner Controls, flash loan UI, and util headroom now available
+- Frontend redeployed if needed (Vercel) — Owner Controls, flash loan UI, util headroom, distance-to-liquidation, and close factor now available
 
 ## Live addresses (Sepolia)
 - Market Proxy: `0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`
@@ -14,6 +14,7 @@ User available for end-to-end testing on Sepolia.
 - Owner: `0x06174575CAa02D508Ce45b194bD868C3b434BeFA`
 - Factory: Deploy via `contracts/script/DeployFactory.s.sol` then update addresses.ts
 - Flash Receiver: Deploy via `contracts/script/DeployFlashReceiver.s.sol` (see docs/FLASH-LOAN-TESTING.md)
+- Timelock: Deploy via `contracts/script/DeployTimelock.s.sol` then transfer market ownership for delayed changes
 
 ## Flows to test
 1. **Connect wallet** and switch to Sepolia
@@ -21,14 +22,14 @@ User available for end-to-end testing on Sepolia.
 3. **Withdraw** some of the supplied amount
 4. **Deposit collateral** (RWA or mock)
 5. **Borrow** against collateral
-6. **Check health factor** and position metrics (incl. distance-to-liquidation, current LTV, util headroom)
+6. **Check health factor** and position metrics (incl. distance-to-liquidation %, close factor %, current LTV, util headroom)
 7. **Repay** part or all of the debt
 8. **Vault deposit** (ERC-4626) and **redeem**
 9. **Liquidation** (if a position is made unhealthy) — observe close factor (50%/100%)
 10. **History** tab shows events
 11. **E-mode** (owner): after upgrade, set higher LLTV and verify max borrow increases
-12. **Risk dashboard**: low-HF / high-util warnings, protocol reserves, reserve factor display, status (Active/PAUSED), liq incentive, util headroom
-13. **Historical charts**: utilization / APY over time (sample data)
+12. **Risk dashboard**: low-HF / high-util warnings, protocol reserves, reserve factor display, status (Active/PAUSED), liq incentive, util headroom, distance-to-liq, close factor
+13. **Historical charts**: utilization / APY over time (sample data; status label shows live vs demo)
 14. **Pause** (owner): use Owner Controls checkbox + Set Pause; verify supply/borrow/etc revert; then unpause
 15. **Liquidation incentive** (owner): use Owner Controls to set % and observe seize estimates change
 16. **Reserves withdrawal** (owner): withdrawReserves after some interest/flash activity
@@ -37,15 +38,16 @@ User available for end-to-end testing on Sepolia.
 19. **Flash loan**: deploy FlashLoanReceiver (see docs/FLASH-LOAN-TESTING.md), use its address in the UI with a small amount; confirm protocolReserves increase by 9 bps premium
 20. **Factory multi-market**: deploy factory, update address, observe dynamic list in selector (after Vercel redeploy)
 21. **Dynamic market details**: new markets show real loan/coll symbols via getMarketDetails (after upgrade)
-22. **Full MarketsView**: verify stats, position HF/LTV, actions, owner controls, flash, and historical chart all render and function
+22. **Full MarketsView**: verify stats, position HF/LTV/distance/close factor, actions, owner controls, flash, and historical chart all render and function
+23. **Timelock**: deploy via DeployTimelock.s.sol, transfer ownership, queue a parameter change, wait delay, execute
 
 ## Notes
-- Frontend changes need a Vercel redeploy to appear (Owner Controls, flash loan UI, util headroom, dynamic markets)
+- Frontend changes need a Vercel redeploy to appear (Owner Controls, flash loan UI, util headroom, dynamic markets, distance/close factor)
 - Contract upgrades require a new implementation + upgrade tx from owner (see docs/SEPOLIA-UPGRADE.md)
 - Caps, reserve factor, debt ceiling, e-mode, pause, and liquidation incentive are owner-configurable via UI or direct calls
 - Flash loans: 9 bps premium to reserves (with balance safety check); deployable test receiver ready
 - Factory now supports deployMarketWithEMode for correlated assets; tests cover tracking + extra audit cases
-- Timelock helpers simplify queuing common admin actions
-- New tests: MatrixMarketFactory.t.sol, MatrixTimelock.t.sol, MatrixMarketAuditExtra.t.sol, MatrixMarketFlashReceiver.t.sol
+- Timelock helpers simplify queuing common admin actions; deploy script ready
+- New tests: MatrixMarketFactory.t.sol, MatrixTimelock.t.sol, MatrixMarketAuditExtra.t.sol, MatrixMarketFlashReceiver.t.sol, MatrixMarketFuzzExtra.t.sol
 - See docs/FACTORY-DEPLOY.md and docs/FLASH-LOAN-TESTING.md for deployment steps
 - See docs/MAINNET-READINESS.md for production checklist
