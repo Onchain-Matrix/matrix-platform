@@ -112,6 +112,22 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     query: { enabled: enabled && !!address },
   });
 
+  const { data: distance } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getDistanceToLiquidation",
+    args: address ? [address] : undefined,
+    query: { enabled: enabled && !!address },
+  });
+
+  const { data: closeFactor } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getCloseFactor",
+    args: address ? [address] : undefined,
+    query: { enabled: enabled && !!address },
+  });
+
   const { data: owner } = useReadContract({
     address: market,
     abi: MATRIX_MARKET_ABI,
@@ -144,6 +160,9 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const utilHeadroom = snap ? Math.max(0, 95 - Number(formatUnits(snap[2], 18)) * 100).toFixed(1) : "—";
   const supplyAPY = toAPY(snap?.[5]);
   const borrowAPY = toAPY(snap?.[4]);
+
+  const distPct = distance ? (Number(formatUnits(distance as bigint, 18)) * 100).toFixed(1) : "—";
+  const cfPct = closeFactor ? (Number(formatUnits(closeFactor as bigint, 18)) * 100).toFixed(0) : "—";
 
   const doAction = () => {
     if (!address || !chain || !amount || market === "0x0000000000000000000000000000000000000000") return;
@@ -186,7 +205,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
-        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization. Historical charts track utilization and rates over time (auto-loads /snapshots.json). Utilization headroom shows distance to the 95% cap. Risk level aggregates health factor for quick assessment. Flash loans available (9 bps premium to protocol reserves; UI below). Multi-market discovery ready when factory address is set. E-mode available for correlated assets (higher LLTV). Owners can configure e-mode, reserve factor, pause, liquidation incentive, caps, debt ceiling, and withdraw reserves directly.</p>
+        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization. Historical charts track utilization and rates over time (auto-loads /snapshots.json). Utilization headroom shows distance to the 95% cap. Risk level aggregates health factor for quick assessment. Flash loans available (9 bps premium to protocol reserves; UI below). Multi-market discovery ready when factory address is set. E-mode available for correlated assets (higher LLTV). Owners can configure e-mode, reserve factor, pause, liquidation incentive, caps, debt ceiling, and withdraw reserves directly. Distance-to-liquidation and close factor now shown for better risk visibility.</p>
       </div>
 
       {availableMarkets.length > 1 && (
@@ -220,6 +239,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
           <div>Supplied: {formatUnits(pos[0], 18)} · Borrowed: {formatUnits(pos[1], 18)} · Collateral: {formatUnits(pos[2], 18)}</div>
           <div>Health Factor: {pos[3] === BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? "∞" : (Number(formatUnits(pos[3], 18))).toFixed(3)}</div>
           <div>Max Borrow: {formatUnits(pos[4], 18)}</div>
+          <div>Distance to Liquidation: {distPct}% · Close Factor: {cfPct}%</div>
           {rsk && (
             <div>
               Current LTV: {(Number(formatUnits(rsk[1], 18)) * 100).toFixed(2)}% · Liq Price: {formatUnits(rsk[2], 18)} · 
