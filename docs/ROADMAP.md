@@ -30,19 +30,25 @@
 - [x] Historical rate / utilization charts UI (SVG chart in MarketsView, ready for snapshots.json)
 - [x] Additional edge-case tests (util cap, pause, caps, max liquidatable)
 - [x] Audit-oriented edge-case tests (accrual + reserves, multi-user, util exact, distance accuracy, debt ceiling strict)
+- [x] Dec 29 AM EST testing checklist created
 
 ## In Progress / Next
 
 - [ ] E-mode / correlated asset efficiency (Morpho/Aave)
 - [ ] Governance / timelock for parameters
 - [ ] More RWA markets on mainnets
-- [ ] Historical rate / utilization charts — UI done, wire to live snapshots.json serving (frontend fetch ready; run indexer)
-- [ ] Full audit readiness (more edge-case tests, fuzzing) — progressed with MatrixMarketAudit.t.sol
-- [ ] Position distance-to-liquidation metric (%) [done]
+- [ ] Historical rate / utilization charts — wire to live snapshots.json serving
+- [ ] Full audit readiness (more edge-case tests, fuzzing)
 - [ ] Better rate display (simple vs continuous clearer) + utilization headroom + risk level badge
+- [ ] Mainnet deployment readiness and actual deploys
+
+## Testing Window
+
+**Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
+See `docs/TESTING-DEC29.md` for the checklist.
 
 ## Preferred Focus Areas (per run)
 
-Supply/borrow caps, better rate display, multi-market support, liquidation UI, more tests, better risk metrics.
+Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
 Last updated: 2026-12-29
