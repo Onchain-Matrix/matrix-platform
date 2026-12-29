@@ -27,9 +27,15 @@ User available for end-to-end testing on Sepolia.
 11. **E-mode** (owner): after upgrade, set higher LLTV and verify max borrow increases
 12. **Risk dashboard**: low-HF / high-util warnings, protocol reserves, reserve factor display
 13. **Historical charts**: utilization / APY over time (sample data)
+14. **Pause** (owner): setPaused(true) and verify supply/borrow/etc revert; then unpause
+15. **Liquidation incentive** (owner): adjust and observe seize estimates change
+16. **Reserves withdrawal** (owner): withdrawReserves after some interest/flash activity
+17. **UUPS upgrade**: deploy new impl and upgradeToAndCall from owner; verify state preserved
+18. **Flash loan**: simple receiver that repays premium; confirm protocolReserves increase
 
 ## Notes
 - Frontend changes need a Vercel redeploy to appear
 - Contract upgrades require a new implementation + upgrade tx from owner (see docs/SEPOLIA-UPGRADE.md)
-- Caps, reserve factor, debt ceiling, and e-mode are owner-configurable
-- Flash loans: 9 bps premium to reserves
+- Caps, reserve factor, debt ceiling, e-mode, pause, and liquidation incentive are owner-configurable
+- Flash loans: 9 bps premium to reserves (with balance safety check)
+- Factory now supports deployMarketWithEMode for correlated assets
