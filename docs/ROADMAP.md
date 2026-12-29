@@ -98,13 +98,19 @@
 - [x] Enriched historical snapshots.json sample
 - [x] Updated MAINNET-READINESS.md and AUDIT-NOTES.md
 
+- [x] **More audit tests** (MatrixMarketAuditMore.t.sol: multi-user interest distribution, share rounding, flash premium on small amounts, liquidation after e-mode, debt ceiling on available-to-borrow, partial repay improves HF)
+- [x] **Indexer event ABI alignment** (matches MatrixMarketUpgradeable events for accurate historical data)
+- [x] **Historical chart polish** (legend, continuous compounding note)
+- [x] **Timelock ownership transfer helper** + nonce-based proposal IDs (avoids collisions)
+- [x] **Frontend risk polish** (available-to-borrow under all constraints displayed in position card; Max button uses it for borrow)
+
 ## In Progress / Next
 
 - [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes)
 - [ ] More RWA markets on mainnets (deploy via factory)
 - [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status)
 - [ ] Actual mainnet deploys + address book population
-- [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — helpers + docs + deploy script added)
+- [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — helpers + docs + deploy script added; ownership helper now present)
 - [ ] Frontend flash loan UI polish (receiver contract examples — now documented + deployable)
 - [x] Interest accrual preview / simulate HF after action in frontend (basic preview added)
 
@@ -112,10 +118,10 @@
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
 See `docs/TESTING-DEC29.md` and `docs/SEPOLIA-E2E.md` for the checklist and one-shot deploy.
-**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner, or use DeploySepoliaTest.s.sol for a fresh stack. Frontend will reflect new views, Owner Controls (incl. pause/incentive/caps/ceiling/reserves), flash loan UI, distance/close factor, liquidation UI, rate curve, Max buttons (now constraint-aware + balances), and charts after Vercel redeploy. Deploy factory via DeployFactory.s.sol or the one-shot script and update address book for dynamic multi-market list. Deploy FlashLoanReceiver via DeployFlashReceiver.s.sol (or one-shot) and use its address in the flash UI. Deploy MatrixTimelock via DeployTimelock.s.sol for delayed governance testing (now with cancel).
+**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner, or use DeploySepoliaTest.s.sol for a fresh stack. Frontend will reflect new views, Owner Controls (incl. pause/incentive/caps/ceiling/reserves), flash loan UI, distance/close factor, liquidation UI, rate curve, Max buttons (now constraint-aware + balances + available-to-borrow), and charts after Vercel redeploy. Deploy factory via DeployFactory.s.sol or the one-shot script and update address book for dynamic multi-market list. Deploy FlashLoanReceiver via DeployFlashReceiver.s.sol (or one-shot) and use its address in the flash UI. Deploy MatrixTimelock via DeployTimelock.s.sol for delayed governance testing (now with cancel and ownership transfer helper).
 
 ## Preferred Focus Areas (per run)
 
 Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
-Last updated: 2026-12-30 (full MatrixMarketUpgradeable implementation + core parity tests + simulate HF preview + docs)
+Last updated: 2026-12-30 (audit more tests + indexer alignment + chart polish + timelock ownership + available-to-borrow display)
