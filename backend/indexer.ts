@@ -35,18 +35,24 @@ const client = createPublicClient({
   transport: http(RPC),
 });
 
+// Event signatures matching MatrixMarketUpgradeable
 const events = [
-  parseAbiItem("event Supply(address indexed user, uint256 assets)"),
-  parseAbiItem("event Withdraw(address indexed user, uint256 assets)"),
-  parseAbiItem("event Borrow(address indexed user, uint256 assets)"),
-  parseAbiItem("event Repay(address indexed user, uint256 assets)"),
-  parseAbiItem("event CollateralSupplied(address indexed user, uint256 amount)"),
-  parseAbiItem("event CollateralWithdrawn(address indexed user, uint256 amount)"),
-  parseAbiItem("event Liquidate(address indexed liquidator, address indexed borrower, uint256 repaid, uint256 seized)"),
-  parseAbiItem("event InterestAccrued(uint256 interest, uint256 newSupplyIndex, uint256 newBorrowIndex)"),
+  parseAbiItem("event Supply(address indexed user, uint256 assets, uint256 shares)"),
+  parseAbiItem("event Withdraw(address indexed user, uint256 assets, uint256 shares)"),
+  parseAbiItem("event Borrow(address indexed user, uint256 assets, uint256 shares)"),
+  parseAbiItem("event Repay(address indexed user, uint256 assets, uint256 shares)"),
+  parseAbiItem("event SupplyCollateral(address indexed user, uint256 amount)"),
+  parseAbiItem("event WithdrawCollateral(address indexed user, uint256 amount)"),
+  parseAbiItem("event Liquidate(address indexed liquidator, address indexed borrower, uint256 repayAssets, uint256 seized)"),
+  parseAbiItem("event FlashLoan(address indexed receiver, uint256 amount, uint256 premium)"),
+  parseAbiItem("event InterestAccrued(uint256 supplyIndex, uint256 borrowIndex)"),
   parseAbiItem("event CapsUpdated(uint256 supplyCap, uint256 borrowCap)"),
-  parseAbiItem("event ReserveFactorUpdated(uint256 reserveFactor)"),
-  parseAbiItem("event FlashLoan(address indexed receiver, address indexed initiator, uint256 amount, uint256 premium)"),
+  parseAbiItem("event DebtCeilingUpdated(uint256 ceiling)"),
+  parseAbiItem("event PausedUpdated(bool paused)"),
+  parseAbiItem("event LiquidationIncentiveUpdated(uint256 incentive)"),
+  parseAbiItem("event ReservesWithdrawn(address indexed to, uint256 amount)"),
+  parseAbiItem("event EModeSet(uint256 lltv)"),
+  parseAbiItem("event ReserveFactorSet(uint256 rf)"),
 ];
 
 const snapshotAbi = parseAbiItem("function getMarketSnapshot() view returns (uint256 supplyAssets, uint256 borrowAssets, uint256 util, uint256 availLiq, uint256 borrowRate, uint256 supplyRate, uint256 price, uint256 supplyCap_, uint256 borrowCap_)");
@@ -66,7 +72,7 @@ function toContinuousAPY(ratePerSecond: bigint): string {
 
 function formatArg(key: string, value: any): string {
   if (typeof value === "bigint") {
-    if (key.includes("Index") || key.includes("Rate") || key.includes("Factor") || key.includes("util") || key.includes("price")) {
+    if (key.includes("Index") || key.includes("Rate") || key.includes("Factor") || key.includes("util") || key.includes("price") || key.includes("lltv") || key.includes("rf")) {
       return Number(formatUnits(value, 18)).toFixed(6);
     }
     return formatUnits(value, 18);
