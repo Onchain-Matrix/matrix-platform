@@ -1,25 +1,21 @@
-use client";
+"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import { useAccount, useWriteContract, useReadContract, useChainId } from "wagmi";
-import { parseUnits, formatUnits, type Address } from "viem";
+import { parseUnits, formatUnits, type Address, isAddress } from "viem";
 import { MATRIX_MARKET_ABI, MATRIX_FACTORY_ABI } from "../config/contracts";
 import { getAddresses } from "../config/addresses";
 import { getMarketsForChain } from "../config/markets";
 import HistoricalChart from "./HistoricalChart";
 
-const ERC20_ABI = [
-  { name: "approve", type: "function", stateMutability: "nonpayable", inputs: [{ name: "spender", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ type: "bool" }] },
-  { name: "allowance", type: "function", stateMutability: "view", inputs: [{ name: "owner", type: "address" }, { name: "spender", type: "address" }], outputs: [{ type: "uint256" }] },
-  { name: "balanceOf", type: "function", stateMutability: "view", inputs: [{ name: "account", type: "address" }], outputs: [{ type: "uint256" }] },
-] as const;
+const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 
 export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const { address } = useAccount();
   const chainId = useChainId();
   const addresses = getAddresses(chainId);
   const staticMarkets = getMarketsForChain(chainId);
-  const [selectedMarket, setSelectedMarket] = useState<Address>(staticMarkets[0]?.address || addresses?.market || "0x0000000000000000000000000000000000000000");
+  const [selectedMarket, setSelectedMarket] = useState<Address>(staticMarkets[0]?.address || addresses?.market || ZERO);
   const [amount, setAmount] = useState("");
   const [action, setAction] = useState<"supply" | "borrow" | "repay" | "supplyCollateral" | "withdraw" | "withdrawCollateral">("supply");
   const [liqBorrower, setLiqBorrower] = useState("");
@@ -28,6 +24,13 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const [flashAmount, setFlashAmount] = useState("");
   const [ownerParam, setOwnerParam] = useState("");
   const [simulateAmount, setSimulateAmount] = useState("");
+
+  const factory = addresses?.factory && addresses.factory !== ZERO ? addresses.factory : undefined;
+  const { data: deployedMarkets } = useReadContract({
+    address: factory,
+    abi: MATRIX_FACTORY_ABI,
+    functionName: "getDeployedMarkets",
+  });
 
   const market = selectedMarket;
   const { writeContract, isPending } = useWriteContract();
@@ -43,7 +46,6 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const { data: paused } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "paused" });
   const { data: dist } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getDistanceToLiquidation", args: address ? [address] : undefined });
   const { data: rates } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getAnnualizedRates" });
-  const { data: snapshot } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getMarketSnapshot" });
 
   const hfNum = hf ? Number(formatUnits(hf as bigint, 18)) : 0;
   const utilNum = util ? Number(formatUnits(util as bigint, 18)) * 100 : 0;
@@ -51,6 +53,11 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const utilColor = utilNum > 80 ? "#f87171" : "#4ade80";
 
   const fmt = (v?: bigint) => v ? Number(formatUnits(v, 18)).toFixed(4) : "0";
+
+  const flashAmtWei = parseUnits(flashAmount || "0", 18);
+  const flashPremium = (flashAmtWei * 9n) / 10000n;
+  const flashPremiumFmt = Number(formatUnits(flashPremium, 18)).toFixed(6);
+  const flashReceiverValid = isAddress(flashReceiver);
 
   const doAction = (fn: string, args: any[]) => {
     if (!address) return;
@@ -66,30 +73,39 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     const utils = [0, 0.5, 0.8, 0.95];
     return utils.map(u => ({
       util: (u * 100).toFixed(0) + "%",
-      // Approximate; real would call getRatesAtUtilization
       borrow: (4 + u * 12).toFixed(1) + "%",
       supply: (2 + u * 6).toFixed(1) + "%",
     }));
   }, []);
 
+  const allMarkets = useMemo(() => {
+    const list = [...staticMarkets];
+    if (deployedMarkets && Array.isArray(deployedMarkets)) {
+      (deployedMarkets as Address[]).forEach((m) => {
+        if (!list.find(x => x.address.toLowerCase() === m.toLowerCase())) {
+          list.push({ address: m, name: `Factory ${m.slice(0, 6)}...${m.slice(-4)}`, loanSymbol: "?", collateralSymbol: "?", lltv: 0 });
+        }
+      });
+    }
+    return list;
+  }, [staticMarkets, deployedMarkets]);
+
   return (
     <div style={{ padding: 16, color: "#eee" }}>
       <h2>Isolated Markets — Full Risk Dashboard</h2>
       <p style={{ color: "#aaa", fontSize: 13 }}>
-        Multi-market selector, color-coded HF (green &gt;1.5 / yellow &gt;1.05 / red ≤1.05), util warning, owner controls, flash loans, liquidation, rate curve, Max, simulate, historical charts. Ready for Sepolia E2E after Vercel redeploy.
+        Multi-market selector (static + dynamic factory discovery), color-coded HF (green >1.5 / yellow >1.05 / red ≤1.05), util warning, owner controls, flash loans (premium preview), liquidation, rate curve, Max, simulate, historical charts. Ready for Sepolia E2E after Vercel redeploy.
       </p>
 
       {/* Market selector */}
       <div style={{ margin: "12px 0" }}>
         <label>Market: </label>
         <select value={selectedMarket} onChange={e => setSelectedMarket(e.target.value as Address)} style={{ background: "#222", color: "#fff", padding: 4 }}>
-          {staticMarkets.map(m => (
+          {allMarkets.map(m => (
             <option key={m.address} value={m.address}>{m.name}</option>
           ))}
-          {addresses?.factory && addresses.factory !== "0x0000000000000000000000000000000000000000" && (
-            <option value={addresses.market || ""}>Factory-discovered (update after deploy)</option>
-          )}
         </select>
+        {factory && <span style={{ marginLeft: 12, color: "#60a5fa", fontSize: 12 }}>Factory: {factory.slice(0, 6)}... ({(deployedMarkets as any)?.length || 0} discovered)</span>}
         {eMode && <span style={{ marginLeft: 12, color: "#60a5fa" }}>E-Mode ON (LLTV {effectiveLltv ? Number(formatUnits(effectiveLltv as bigint, 18)).toFixed(2) : ""})</span>}
         {paused && <span style={{ marginLeft: 12, color: "#f87171" }}>PAUSED</span>}
       </div>
@@ -163,12 +179,21 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
         <div style={{ fontSize: 13, marginBottom: 6 }}>Flash Loan (9 bps premium to reserves)</div>
         <input value={flashReceiver} onChange={e => setFlashReceiver(e.target.value)} placeholder="Receiver address" style={{ background: "#222", color: "#fff", padding: 6, marginRight: 8, width: 280 }} />
         <input value={flashAmount} onChange={e => setFlashAmount(e.target.value)} placeholder="Amount" style={{ background: "#222", color: "#fff", padding: 6, width: 120 }} />
-        <button disabled={isPending} onClick={() => doAction("flashLoan", [flashReceiver as Address, parseUnits(flashAmount || "0", 18), "0x"])} style={{ marginLeft: 8, background: "#05a", color: "#fff" }}>Flash</button>
+        <button
+          disabled={isPending || !flashReceiverValid || flashAmtWei === 0n}
+          onClick={() => doAction("flashLoan", [flashReceiver as Address, flashAmtWei, "0x"])}
+          style={{ marginLeft: 8, background: flashReceiverValid ? "#05a" : "#555", color: "#fff" }}
+        >
+          Flash
+        </button>
+        <div style={{ fontSize: 12, color: "#aaa", marginTop: 6 }}>
+          Premium preview: {flashPremiumFmt} (9 bps) · Receiver {flashReceiverValid ? "valid" : "invalid address"}
+        </div>
       </div>
 
       {/* Owner controls (basic) */}
       <div style={{ background: "#1a1a1a", padding: 12, borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ fontSize: 13, marginBottom: 6 }}>Owner Controls (requires ownership)</div>
+        <div style={{ fontSize: 13, marginBottom: 6 }}>Owner Controls (requires ownership; use Timelock for delayed changes — see docs/TIMELOCK-FRONTEND.md)</div>
         <input value={ownerParam} onChange={e => setOwnerParam(e.target.value)} placeholder="e.g. 0.15 for RF or LLTV" style={{ background: "#222", color: "#fff", padding: 6, width: 200 }} />
         <button onClick={() => doAction("setReserveFactor", [parseUnits(ownerParam || "0", 18)])} style={{ marginLeft: 8 }}>Set RF</button>
         <button onClick={() => doAction("setEMode", [parseUnits(ownerParam || "0", 18)])} style={{ marginLeft: 8 }}>Set E-Mode</button>
