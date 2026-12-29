@@ -88,6 +88,45 @@ export const MATRIX_MARKET_ABI = [
   { name: "withdrawReserves", type: "function", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [] },
 ] as const;
 
+export const MATRIX_FACTORY_ABI = [
+  { name: "getDeployedMarkets", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "address[]" }] },
+  { name: "marketCount", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { name: "isMarket", type: "function", stateMutability: "view", inputs: [{ name: "market", type: "address" }], outputs: [{ type: "bool" }] },
+  { name: "getMarketDetails", type: "function", stateMutability: "view", inputs: [{ name: "market", type: "address" }], outputs: [
+    { name: "loan", type: "address" },
+    { name: "coll", type: "address" },
+    { name: "lltv", type: "uint256" },
+    { name: "eMode", type: "bool" },
+    { name: "rf", type: "uint256" }
+  ] },
+  { name: "deployMarket", type: "function", stateMutability: "nonpayable", inputs: [
+    { name: "loanToken", type: "address" },
+    { name: "collateralToken", type: "address" },
+    { name: "oracle", type: "address" },
+    { name: "irm", type: "address" },
+    { name: "lltv", type: "uint256" }
+  ], outputs: [{ name: "market", type: "address" }] },
+  { name: "deployMarketWithParams", type: "function", stateMutability: "nonpayable", inputs: [
+    { name: "loanToken", type: "address" },
+    { name: "collateralToken", type: "address" },
+    { name: "oracle", type: "address" },
+    { name: "irm", type: "address" },
+    { name: "lltv", type: "uint256" },
+    { name: "reserveFactor", type: "uint256" },
+    { name: "supplyCap", type: "uint256" },
+    { name: "borrowCap", type: "uint256" },
+    { name: "debtCeiling", type: "uint256" }
+  ], outputs: [{ name: "market", type: "address" }] },
+  { name: "deployMarketWithEMode", type: "function", stateMutability: "nonpayable", inputs: [
+    { name: "loanToken", type: "address" },
+    { name: "collateralToken", type: "address" },
+    { name: "oracle", type: "address" },
+    { name: "irm", type: "address" },
+    { name: "lltv", type: "uint256" },
+    { name: "eModeLLTV", type: "uint256" }
+  ], outputs: [{ name: "market", type: "address" }] },
+] as const;
+
 export const MARKET_ADDRESSES: Record<number, `0x${string}`> = Object.fromEntries(
   Object.entries(ADDRESS_BOOK).map(([id, a]) => [Number(id), a.market || "0x0000000000000000000000000000000000000000"])
 ) as Record<number, `0x${string}`>;
