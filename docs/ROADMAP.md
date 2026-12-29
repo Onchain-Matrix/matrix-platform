@@ -73,25 +73,28 @@
 - [x] **Dynamic market details (getSymbols + getMarketDetails views)** on MatrixMarketUpgradeable for loan/coll symbols, LLTVs, RF, e-mode status
 - [x] **Frontend dynamic market naming & full MarketsView** (complete UI with selector, stats, position, actions, owner controls, flash, charts; uses getMarketDetails for pair display)
 - [x] **MatrixMarketSymbols.t.sol** audit tests for symbols and details (incl. e-mode effect)
+- [x] **Extra fuzz tests** (MatrixMarketFuzzExtra.t.sol: liquidation close factor, flash premium accrual, RF interest split, util cap enforcement)
+- [x] **Risk dashboard polish** (distance-to-liquidation % and close factor % displayed in position card)
+- [x] **DeployTimelock.s.sol** for governance / mainnet readiness
+- [x] Historical chart status labeling improved (live vs demo)
 
 ## In Progress / Next
 
 - [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes)
 - [ ] More RWA markets on mainnets (deploy via factory)
-- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches)
+- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status)
 - [ ] Actual mainnet deploys + address book population
-- [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — helpers + docs added)
+- [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — helpers + docs + deploy script added)
 - [ ] Frontend flash loan UI polish (receiver contract examples — now documented + deployable)
-- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches)
 
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
 See `docs/TESTING-DEC29.md` for the checklist.
-**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views, Owner Controls (incl. pause/incentive/caps/ceiling/reserves), flash loan UI, and charts after Vercel redeploy. Deploy factory via DeployFactory.s.sol and update address book for dynamic multi-market list. Deploy FlashLoanReceiver via DeployFlashReceiver.s.sol and use its address in the flash UI.
+**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views, Owner Controls (incl. pause/incentive/caps/ceiling/reserves), flash loan UI, distance/close factor, and charts after Vercel redeploy. Deploy factory via DeployFactory.s.sol and update address book for dynamic multi-market list. Deploy FlashLoanReceiver via DeployFlashReceiver.s.sol and use its address in the flash UI. Deploy MatrixTimelock via DeployTimelock.s.sol for delayed governance testing.
 
 ## Preferred Focus Areas (per run)
 
 Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
-Last updated: 2026-12-29 (post dynamic market details + full MarketsView UI + symbols tests)
+Last updated: 2026-12-29 (post extra fuzz tests + risk dashboard distance/close factor + DeployTimelock + chart status)
