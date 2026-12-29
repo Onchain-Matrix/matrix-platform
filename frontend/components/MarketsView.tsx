@@ -130,6 +130,14 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     query: { enabled: enabled && !!address },
   });
 
+  const { data: availableToBorrow } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getAvailableToBorrow",
+    args: address ? [address] : undefined,
+    query: { enabled: enabled && !!address },
+  });
+
   const { data: owner } = useReadContract({
     address: market,
     abi: MATRIX_MARKET_ABI,
@@ -252,7 +260,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     } else if (action === "withdraw") {
       max = formatUnits(pos[0], 18);
     } else if (action === "borrow") {
-      max = formatUnits(pos[4], 18);
+      max = availableToBorrow ? formatUnits(availableToBorrow as bigint, 18) : formatUnits(pos[4], 18);
     } else if (action === "repay") {
       max = formatUnits(pos[1], 18);
     } else if (action === "supplyCollateral") {
@@ -267,7 +275,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
-        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on position and capacity. Rate curve samples show rates at key utilizations. Historical charts track utilization and rates over time (auto-loads /snapshots.json). Liquidation UI available for testing unhealthy positions. Flash loans (9 bps), e-mode, owner controls, and multi-market discovery ready.</p>
+        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on position and capacity (uses getAvailableToBorrow for borrow). Rate curve samples show rates at key utilizations. Historical charts track utilization and rates over time (auto-loads /snapshots.json). Liquidation UI available for testing unhealthy positions. Flash loans (9 bps), e-mode, owner controls, and multi-market discovery ready.</p>
       </div>
 
       {availableMarkets.length > 1 && (
@@ -300,7 +308,8 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
           <h3>Your Position</h3>
           <div>Supplied: {formatUnits(pos[0], 18)} · Borrowed: {formatUnits(pos[1], 18)} · Collateral: {formatUnits(pos[2], 18)}</div>
           <div>Health Factor: {pos[3] === BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? "∞" : (Number(formatUnits(pos[3], 18))).toFixed(3)}</div>
-          <div>Max Borrow: {formatUnits(pos[4], 18)}</div>
+          <div>Max Borrow (HF): {formatUnits(pos[4], 18)}</div>
+          <div>Available to Borrow (all constraints): {availableToBorrow ? formatUnits(availableToBorrow as bigint, 18) : "—"}</div>
           <div>Distance to Liquidation: {distPct}% · Close Factor: {cfPct}%</div>
           {rsk && (
             <div>
@@ -403,7 +412,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             <button onClick={() => doOwnerAction("setDebtCeiling", [parseUnits(debtCeilingInput || "0", 18)])} disabled={isPending}>Set Ceiling</button>
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <input type="number" value={reservesWithdrawAmount} onChange={e => setReservesWithdrawAmount(e.target.value)} placeholder="Reserves to withdraw" style={{ width: 160, padding: 6 }} />
+            <input type="number" value={reservesWithdrawAmount} onChange={e => setReservesWithdrawAmount(e.target.value)} placeholder="Reserves amount" style={{ width: 140, padding: 6 }} />
             <button onClick={() => doOwnerAction("withdrawReserves", [address, parseUnits(reservesWithdrawAmount || "0", 18)])} disabled={isPending}>Withdraw Reserves</button>
           </div>
         </div>
