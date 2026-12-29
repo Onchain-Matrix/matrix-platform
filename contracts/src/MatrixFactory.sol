@@ -9,7 +9,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  * @notice Deploys isolated MatrixMarketUpgradeable proxies for different collateral tokens.
  * One market per collateral/loan pair. Owner-controlled. Supports multi-market deployments.
  * After deploy, update frontend address book / markets.ts.
- * Tracks all deployed markets for discovery.
+ * Tracks all deployed markets for discovery. Supports post-deploy parameter setting including e-mode.
  */
 contract MatrixFactory {
     address public immutable implementation;
@@ -72,11 +72,41 @@ contract MatrixFactory {
         MatrixMarketUpgradeable(market).setDebtCeiling(debtCeiling);
     }
 
+    /// @notice Deploy and immediately enable e-mode with higher LLTV for correlated assets
+    function deployMarketWithEMode(
+        address loanToken,
+        address collateralToken,
+        address oracle,
+        address irm,
+        uint256 lltv,
+        uint256 eModeLLTV
+    ) external onlyOwner returns (address market) {
+        market = deployMarket(loanToken, collateralToken, oracle, irm, lltv);
+        if (eModeLLTV > 0) {
+            MatrixMarketUpgradeable(market).setEMode(eModeLLTV);
+        }
+    }
+
     function getDeployedMarkets() external view returns (address[] memory) {
         return deployedMarkets;
     }
 
     function marketCount() external view returns (uint256) {
         return deployedMarkets.length;
+    }
+
+    function getMarketDetails(address market) external view returns (
+        address loan,
+        address coll,
+        uint256 lltv,
+        bool eMode,
+        uint256 rf
+    ) {
+        MatrixMarketUpgradeable m = MatrixMarketUpgradeable(market);
+        loan = m.loanToken();
+        coll = m.collateralToken();
+        lltv = m.getEffectiveLLTV();
+        eMode = m.eModeEnabled();
+        rf = m.reserveFactor();
     }
 }
