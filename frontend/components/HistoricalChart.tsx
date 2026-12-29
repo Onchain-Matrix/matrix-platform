@@ -67,15 +67,20 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
       <div style={{ fontSize: 13, marginBottom: 8, color: "#aaa" }}>
         Historical Utilization & Rates — {status}. Continuous APY preferred for display.
       </div>
+      <div style={{ display: "flex", gap: 16, fontSize: 11, marginBottom: 6, color: "#ccc" }}>
+        <span><span style={{ color: "#fbbf24" }}>●</span> Utilization %</span>
+        <span><span style={{ color: "#4ade80" }}>●</span> Supply APY (cont.)</span>
+        <span><span style={{ color: "#60a5fa" }}>●</span> Borrow APY (cont.)</span>
+      </div>
       <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} style={{ background: "#111", borderRadius: 6 }}>
         <path d={utilPath} fill="none" stroke="#fbbf24" strokeWidth="2" />
         <path d={supplyPath} fill="none" stroke="#4ade80" strokeWidth="1.5" />
         <path d={borrowPath} fill="none" stroke="#60a5fa" strokeWidth="1.5" />
-        <text x={pad} y={16} fill="#888" fontSize="10">Util (yellow, %) · Supply APY (green) · Borrow APY (blue)</text>
+        <text x={pad} y={16} fill="#888" fontSize="10">Util (yellow) · Supply (green) · Borrow (blue)</text>
         <text x={pad} y={height - 8} fill="#666" fontSize="9">{isLive ? "Updated by backend/indexer.ts — ready for production serving" : "Run indexer to populate live data"}</text>
       </svg>
       <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>
-        Simple APY = rate × 365 days; Continuous ≈ e^(rate×year) - 1. Charts ready for live data from indexer or static host.
+        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (demo data labeled) and are ready for live indexer output.
       </div>
     </div>
   );
