@@ -5,6 +5,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {UUPSUpgradeable} from "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol";
 import "./interfaces/IIRM.sol";
 
 /**
@@ -13,9 +14,9 @@ import "./interfaces/IIRM.sol";
  * configurable reserve factor, e-mode for correlated assets, caps, debt ceiling,
  * flash loans (9 bps), variable close factor, and comprehensive risk views.
  * Designed for UUPS proxies (initialize) and direct testing (new + initialize).
- * Storage layout is fixed for upgrade safety.
+ * Storage layout is fixed for upgrade safety. Inherits UUPSUpgradeable for proxy upgrades.
  */
-contract MatrixMarketUpgradeable is Ownable, ReentrancyGuard {
+contract MatrixMarketUpgradeable is Ownable, ReentrancyGuard, UUPSUpgradeable {
     using SafeERC20 for IERC20;
 
     uint256 public constant PRECISION = 1e18;
@@ -69,6 +70,7 @@ contract MatrixMarketUpgradeable is Ownable, ReentrancyGuard {
     event FlashLoan(address indexed receiver, uint256 amount, uint256 premium);
     event EModeSet(uint256 lltv);
     event ReserveFactorSet(uint256 factor);
+    event ReservesWithdrawn(address indexed to, uint256 amount);
 
     constructor() Ownable(msg.sender) {}
 
@@ -90,6 +92,8 @@ contract MatrixMarketUpgradeable is Ownable, ReentrancyGuard {
         lastUpdate = block.timestamp;
         _transferOwnership(_owner);
     }
+
+    function _authorizeUpgrade(address newImplementation) internal override onlyOwner {}
 
     // --- Admin ---
     function setReserveFactor(uint256 _rf) external onlyOwner {
@@ -126,6 +130,13 @@ contract MatrixMarketUpgradeable is Ownable, ReentrancyGuard {
 
     function setPaused(bool _paused) external onlyOwner {
         paused = _paused;
+    }
+
+    function withdrawReserves(address to, uint256 amount) external onlyOwner {
+        require(amount <= protocolReserves, "exceeds reserves");
+        protocolReserves -= amount;
+        IERC20(loanToken).safeTransfer(to, amount);
+        emit ReservesWithdrawn(to, amount);
     }
 
     function getEffectiveLLTV() public view returns (uint256) {
@@ -443,12 +454,15 @@ contract MatrixMarketUpgradeable is Ownable, ReentrancyGuard {
     function flashLoan(address receiver, uint256 amount, bytes calldata params) external nonReentrant {
         require(!paused, "paused");
         uint256 premium = getFlashLoanPremium(amount);
+        uint256 balanceBefore = IERC20(loanToken).balanceOf(address(this));
         IERC20(loanToken).safeTransfer(receiver, amount);
         // Simple callback
         (bool success, ) = receiver.call(abi.encodeWithSignature("onFlashLoan(address,uint256,uint256,bytes)", msg.sender, amount, premium, params));
         require(success, "flash failed");
         uint256 repay = amount + premium;
         IERC20(loanToken).safeTransferFrom(receiver, address(this), repay);
+        uint256 balanceAfter = IERC20(loanToken).balanceOf(address(this));
+        require(balanceAfter >= balanceBefore + premium, "premium not received");
         protocolReserves += premium;
         emit FlashLoan(receiver, amount, premium);
     }
