@@ -67,6 +67,9 @@
 - [x] **Extra audit tests** (MatrixMarketAuditExtra.t.sol: flash premium exact, e-mode on liquidation path, util cap exact, partial repay shares, pause blocks flash)
 - [x] **DeployFactory.s.sol** + docs/FACTORY-DEPLOY.md for multi-market mainnet readiness and Sepolia testing
 - [x] Risk dashboard polish (utilization headroom % to 95% cap)
+- [x] **FlashLoanReceiver.sol** + DeployFlashReceiver.s.sol + tests for easy end-to-end flash loan testing on Sepolia
+- [x] **docs/FLASH-LOAN-TESTING.md** guide
+- [x] **docs/MAINNET-READINESS.md** checklist
 
 ## In Progress / Next
 
@@ -75,17 +78,17 @@
 - [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches)
 - [ ] Actual mainnet deploys + address book population
 - [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — helpers + docs added)
-- [ ] Frontend flash loan UI polish (receiver contract examples)
+- [ ] Frontend flash loan UI polish (receiver contract examples — now documented + deployable)
 - [ ] Dynamic market details (loan/coll symbols from getMarketDetails)
 
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
 See `docs/TESTING-DEC29.md` for the checklist.
-**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views, Owner Controls (incl. pause/incentive/caps/ceiling/reserves), flash loan UI, and charts after Vercel redeploy. Deploy factory via DeployFactory.s.sol and update address book for dynamic multi-market list.
+**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views, Owner Controls (incl. pause/incentive/caps/ceiling/reserves), flash loan UI, and charts after Vercel redeploy. Deploy factory via DeployFactory.s.sol and update address book for dynamic multi-market list. Deploy FlashLoanReceiver via DeployFlashReceiver.s.sol and use its address in the flash UI.
 
 ## Preferred Focus Areas (per run)
 
 Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
-Last updated: 2026-12-29 (post factory discovery + flash UI + extra audit tests + DeployFactory)
+Last updated: 2026-12-29 (post flash receiver + mainnet readiness docs + extra tests)
