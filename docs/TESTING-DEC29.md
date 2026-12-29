@@ -6,12 +6,13 @@ User available for end-to-end testing on Sepolia.
 - Wallet with Sepolia ETH for gas
 - Sepolia USDC (or mock) for supply/borrow
 - Connected to Sepolia network
-- Frontend redeployed if needed (Vercel) — Owner Controls now include pause, liquidation incentive, caps, debt ceiling, and reserves withdrawal
+- Frontend redeployed if needed (Vercel) — Owner Controls, flash loan UI, and util headroom now available
 
 ## Live addresses (Sepolia)
 - Market Proxy: `0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`
 - Vault Proxy: `0x9873a23F57f7bAdA8Db239e51Ae29d1Fe0c33515`
 - Owner: `0x06174575CAa02D508Ce45b194bD868C3b434BeFA`
+- Factory: Deploy via `contracts/script/DeployFactory.s.sol` then update addresses.ts
 
 ## Flows to test
 1. **Connect wallet** and switch to Sepolia
@@ -19,26 +20,28 @@ User available for end-to-end testing on Sepolia.
 3. **Withdraw** some of the supplied amount
 4. **Deposit collateral** (RWA or mock)
 5. **Borrow** against collateral
-6. **Check health factor** and position metrics (incl. distance-to-liquidation, current LTV)
+6. **Check health factor** and position metrics (incl. distance-to-liquidation, current LTV, util headroom)
 7. **Repay** part or all of the debt
 8. **Vault deposit** (ERC-4626) and **redeem**
 9. **Liquidation** (if a position is made unhealthy) — observe close factor (50%/100%)
 10. **History** tab shows events
 11. **E-mode** (owner): after upgrade, set higher LLTV and verify max borrow increases
-12. **Risk dashboard**: low-HF / high-util warnings, protocol reserves, reserve factor display, status (Active/PAUSED), liq incentive
+12. **Risk dashboard**: low-HF / high-util warnings, protocol reserves, reserve factor display, status (Active/PAUSED), liq incentive, util headroom
 13. **Historical charts**: utilization / APY over time (sample data)
 14. **Pause** (owner): use Owner Controls checkbox + Set Pause; verify supply/borrow/etc revert; then unpause
 15. **Liquidation incentive** (owner): use Owner Controls to set % and observe seize estimates change
 16. **Reserves withdrawal** (owner): withdrawReserves after some interest/flash activity
 17. **Caps / Debt ceiling** (owner): set via Owner Controls and verify enforcement
 18. **UUPS upgrade**: deploy new impl and upgradeToAndCall from owner; verify state preserved
-19. **Flash loan**: simple receiver that repays premium; confirm protocolReserves increase
+19. **Flash loan**: use new UI with a receiver that repays premium; confirm protocolReserves increase
+20. **Factory multi-market**: deploy factory, update address, observe dynamic list in selector (after Vercel redeploy)
 
 ## Notes
-- Frontend changes need a Vercel redeploy to appear (Owner Controls for pause + incentive + caps + ceiling + reserves now available)
+- Frontend changes need a Vercel redeploy to appear (Owner Controls, flash loan UI, util headroom, dynamic markets)
 - Contract upgrades require a new implementation + upgrade tx from owner (see docs/SEPOLIA-UPGRADE.md)
 - Caps, reserve factor, debt ceiling, e-mode, pause, and liquidation incentive are owner-configurable via UI or direct calls
-- Flash loans: 9 bps premium to reserves (with balance safety check)
-- Factory now supports deployMarketWithEMode for correlated assets; tests cover tracking
+- Flash loans: 9 bps premium to reserves (with balance safety check); UI ready
+- Factory now supports deployMarketWithEMode for correlated assets; tests cover tracking + extra audit cases
 - Timelock helpers simplify queuing common admin actions
-- New tests: MatrixMarketFactory.t.sol, MatrixTimelock.t.sol
+- New tests: MatrixMarketFactory.t.sol, MatrixTimelock.t.sol, MatrixMarketAuditExtra.t.sol
+- See docs/FACTORY-DEPLOY.md for factory deployment steps
