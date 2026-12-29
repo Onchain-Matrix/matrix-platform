@@ -60,21 +60,22 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
   const borrowPath = data.map((d, i) => `${i === 0 ? "M" : "L"} ${xScale(i)} ${yRate(d.borrow)}`).join(" ");
 
   const isLive = snapshots.length > 0 && !propSnapshots;
+  const status = isLive ? "live (from /snapshots.json)" : "demo (replace via indexer)";
 
   return (
     <div style={{ marginTop: 16 }}>
       <div style={{ fontSize: 13, marginBottom: 8, color: "#aaa" }}>
-        Historical Utilization & Rates {isLive ? "(live from /snapshots.json)" : "(demo data)"} — continuous APY preferred
+        Historical Utilization & Rates — {status}. Continuous APY preferred for display.
       </div>
       <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} style={{ background: "#111", borderRadius: 6 }}>
         <path d={utilPath} fill="none" stroke="#fbbf24" strokeWidth="2" />
         <path d={supplyPath} fill="none" stroke="#4ade80" strokeWidth="1.5" />
         <path d={borrowPath} fill="none" stroke="#60a5fa" strokeWidth="1.5" />
         <text x={pad} y={16} fill="#888" fontSize="10">Util (yellow, %) · Supply APY (green) · Borrow APY (blue)</text>
-        <text x={pad} y={height - 8} fill="#666" fontSize="9">{isLive ? "Populated by backend/indexer.ts" : "Run indexer to replace demo data"}</text>
+        <text x={pad} y={height - 8} fill="#666" fontSize="9">{isLive ? "Updated by backend/indexer.ts — ready for production serving" : "Run indexer to populate live data"}</text>
       </svg>
       <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>
-        Simple APY = rate × 365 days; Continuous ≈ e^(rate×year) - 1. Charts ready for live data.
+        Simple APY = rate × 365 days; Continuous ≈ e^(rate×year) - 1. Charts ready for live data from indexer or static host.
       </div>
     </div>
   );
