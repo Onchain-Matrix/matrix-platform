@@ -13,6 +13,7 @@ interface Snapshot {
 
 export default function HistoricalChart({ snapshots: propSnapshots }: { snapshots?: Snapshot[] }) {
   const [fetched, setFetched] = useState<Snapshot[] | null>(null);
+  const [range, setRange] = useState<"24h" | "7d" | "all">("all");
 
   useEffect(() => {
     if (propSnapshots && propSnapshots.length > 0) return;
@@ -25,7 +26,13 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
   const snapshots = propSnapshots && propSnapshots.length > 0 ? propSnapshots : (fetched || []);
 
   const data = useMemo(() => {
-    if (!snapshots || snapshots.length === 0) {
+    let filtered = snapshots;
+    if (range !== "all" && snapshots.length > 0) {
+      const now = Math.floor(Date.now() / 1000);
+      const cutoff = range === "24h" ? now - 86400 : now - 7 * 86400;
+      filtered = snapshots.filter(s => s.timestamp >= cutoff);
+    }
+    if (!filtered || filtered.length < 2) {
       const now = Math.floor(Date.now() / 1000);
       return Array.from({ length: 16 }, (_, i) => ({
         t: now - (15 - i) * 3600,
@@ -34,13 +41,13 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
         borrow: 4.6 + Math.sin(i / 2.5) * 1.8,
       }));
     }
-    return snapshots.slice(-32).map((s) => ({
+    return filtered.slice(-48).map((s) => ({
       t: s.timestamp,
       util: parseFloat(s.util) * 100,
       supply: parseFloat((s.supplyAPYCont || s.supplyAPYSimple || "0").replace("%", "")),
       borrow: parseFloat((s.borrowAPYCont || s.borrowAPYSimple || "0").replace("%", "")),
     }));
-  }, [snapshots]);
+  }, [snapshots, range]);
 
   if (data.length < 2) return null;
 
@@ -64,14 +71,20 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
   const isLive = snapshots.length > 0 && !propSnapshots;
   const status = isLive ? "live (from /snapshots.json)" : "demo (replace via indexer)";
 
-  // Simple time labels (first and last)
   const firstT = new Date(data[0].t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   const lastT = new Date(data[data.length - 1].t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   return (
     <div style={{ marginTop: 16 }}>
-      <div style={{ fontSize: 13, marginBottom: 8, color: "#aaa" }}>
-        Historical Utilization & Rates — {status}. Continuous APY preferred. Dashed line = 95% util cap.
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+        <div style={{ fontSize: 13, color: "#aaa" }}>
+          Historical Utilization & Rates — {status}. Continuous APY preferred. Dashed line = 95% util cap.
+        </div>
+        <div style={{ fontSize: 11 }}>
+          <button onClick={() => setRange("24h")} style={{ background: range === "24h" ? "#333" : "#222", color: "#fff", border: "1px solid #444", marginRight: 4 }}>24h</button>
+          <button onClick={() => setRange("7d")} style={{ background: range === "7d" ? "#333" : "#222", color: "#fff", border: "1px solid #444", marginRight: 4 }}>7d</button>
+          <button onClick={() => setRange("all")} style={{ background: range === "all" ? "#333" : "#222", color: "#fff", border: "1px solid #444" }}>All</button>
+        </div>
       </div>
       <div style={{ display: "flex", gap: 16, fontSize: 11, marginBottom: 6, color: "#ccc" }}>
         <span><span style={{ color: "#fbbf24" }}>●</span> Utilization %</span>
@@ -90,7 +103,7 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
         <text x={pad} y={height - 8} fill="#666" fontSize="9">{isLive ? "Updated by backend/indexer.ts — ready for production serving" : "Run indexer to populate live data"}</text>
       </svg>
       <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>
-        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (demo data labeled) and are ready for live indexer output. 95% utilization cap shown for risk context. Time labels on first/last point.
+        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (sample data included for testing) and are ready for live indexer output. 95% utilization cap shown for risk context. Range selector + time labels on first/last point.
       </div>
     </div>
   );
