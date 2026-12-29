@@ -52,6 +52,15 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const { data: rates } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getAnnualizedRates" });
   const { data: availLiq } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "availableLiquidity" });
   const { data: selectedSymbols } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getSymbols" });
+  const { data: userSupply } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "userSupplyAssets", args: address ? [address] : undefined });
+  const { data: userBorrow } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "userBorrowAssets", args: address ? [address] : undefined });
+  const { data: userColl } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "collateralBalance", args: address ? [address] : undefined });
+
+  // Real rate samples at fixed util points
+  const { data: rates0 } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getRatesAtUtilization", args: [0n] });
+  const { data: rates50 } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getRatesAtUtilization", args: [parseUnits("0.5", 18)] });
+  const { data: rates80 } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getRatesAtUtilization", args: [parseUnits("0.8", 18)] });
+  const { data: rates95 } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getRatesAtUtilization", args: [parseUnits("0.95", 18)] });
 
   // Fetch symbols for all factory-discovered markets
   useEffect(() => {
@@ -105,17 +114,36 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
 
   const onMax = () => {
     if (action === "borrow" && maxB) setAmount(formatUnits(maxB as bigint, 18));
-    else if (action === "supply" || action === "repay") setAmount("1000"); // demo
+    else if (action === "repay" && userBorrow) setAmount(formatUnits(userBorrow as bigint, 18));
+    else if (action === "withdraw" && userSupply) setAmount(formatUnits(userSupply as bigint, 18));
+    else if (action === "withdrawCollateral" && userColl) setAmount(formatUnits(userColl as bigint, 18));
+    else if (action === "supply" || action === "supplyCollateral") setAmount("1000"); // demo; real would need wallet balance
   };
 
   const rateSamples = useMemo(() => {
-    const utils = [0, 0.5, 0.8, 0.95];
-    return utils.map(u => ({
-      util: (u * 100).toFixed(0) + "%",
-      borrow: (4 + u * 12).toFixed(1) + "%",
-      supply: (2 + u * 6).toFixed(1) + "%",
-    }));
-  }, []);
+    const samples = [
+      { util: "0%", data: rates0 },
+      { util: "50%", data: rates50 },
+      { util: "80%", data: rates80 },
+      { util: "95%", data: rates95 },
+    ];
+    return samples.map(s => {
+      if (!s.data) return { util: s.util, borrow: "—", supply: "—" };
+      const [br, sr] = s.data as [bigint, bigint];
+      const bApy = Number(formatUnits(br * 365n * 24n * 3600n, 18)) * 100;
+      const sApy = Number(formatUnits(sr * 365n * 24n * 3600n, 18)) * 100;
+      return { util: s.util, borrow: bApy.toFixed(2) + "%", supply: sApy.toFixed(2) + "%" };
+    });
+  }, [rates0, rates50, rates80, rates95]);
+
+  const projectedHF = useMemo(() => {
+    if (!hfNum || !simulateAmount || !userBorrow || Number(simulateAmount) <= 0) return null;
+    const extra = Number(simulateAmount);
+    const currentDebt = Number(formatUnits(userBorrow as bigint, 18));
+    if (currentDebt + extra <= 0) return hfNum;
+    // Approximate: HF scales inversely with debt (assuming constant collateral value)
+    return hfNum * (currentDebt / (currentDebt + extra));
+  }, [hfNum, simulateAmount, userBorrow]);
 
   const allMarkets = useMemo(() => {
     const list = [...staticMarkets];
@@ -139,7 +167,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div style={{ padding: 16, color: "#eee" }}>
       <h2>Isolated Markets — Full Risk Dashboard</h2>
       <p style={{ color: "#aaa", fontSize: 13 }}>
-        Multi-market selector with dynamic factory symbols, color-coded HF/util, flash loans (premium + total repay + liquidity check), Timelock queue helpers, liquidation, rate curve, Max, simulate, historical charts. Ready for Sepolia E2E after Vercel redeploy.
+        Multi-market selector with dynamic factory symbols, color-coded HF/util, flash loans (premium + total repay + liquidity check), Timelock queue helpers, liquidation, live rate curve samples, position-aware Max, improved HF simulate, historical charts. Ready for Sepolia E2E after Vercel redeploy.
       </p>
 
       {/* Market selector */}
@@ -198,20 +226,22 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             {isPending ? "Pending…" : action}
           </button>
         </div>
-        <div style={{ fontSize: 12, color: "#888", marginTop: 4 }}>Available to borrow: {fmt(maxB as bigint)}</div>
+        <div style={{ fontSize: 12, color: "#888", marginTop: 4 }}>
+          Available to borrow: {fmt(maxB as bigint)} · Your supply: {fmt(userSupply as bigint)} · Debt: {fmt(userBorrow as bigint)} · Coll: {fmt(userColl as bigint)}
+        </div>
       </div>
 
       {/* Simulate */}
       <div style={{ background: "#111", padding: 12, borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ fontSize: 13, marginBottom: 6 }}>Simulate additional borrow (HF preview)</div>
+        <div style={{ fontSize: 13, marginBottom: 6 }}>Simulate additional borrow (HF preview — inverse to debt)</div>
         <input value={simulateAmount} onChange={e => setSimulateAmount(e.target.value)} placeholder="Borrow amount" style={{ background: "#222", color: "#fff", padding: 6, width: 120 }} />
-        <span style={{ marginLeft: 12 }}>Projected HF: {hfNum && simulateAmount ? (hfNum * (1 - Number(simulateAmount) / 1000)).toFixed(2) : "—"} (demo calc)</span>
+        <span style={{ marginLeft: 12 }}>Projected HF: {projectedHF !== null ? projectedHF.toFixed(2) : "—"}</span>
       </div>
 
       {/* Rate curve samples */}
       <div style={{ marginBottom: 16 }}>
-        <div style={{ fontSize: 13, marginBottom: 6 }}>Rate curve samples (approx)</div>
-        <div style={{ display: "flex", gap: 16, fontSize: 12 }}>
+        <div style={{ fontSize: 13, marginBottom: 6 }}>Rate curve samples (live from getRatesAtUtilization)</div>
+        <div style={{ display: "flex", gap: 16, fontSize: 12, flexWrap: "wrap" }}>
           {rateSamples.map(s => <span key={s.util}>{s.util}: B {s.borrow} / S {s.supply}</span>)}
         </div>
       </div>

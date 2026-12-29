@@ -14,6 +14,7 @@ interface Snapshot {
 export default function HistoricalChart({ snapshots: propSnapshots }: { snapshots?: Snapshot[] }) {
   const [fetched, setFetched] = useState<Snapshot[] | null>(null);
   const [range, setRange] = useState<"24h" | "7d" | "all">("all");
+  const [showPoints, setShowPoints] = useState(false);
 
   useEffect(() => {
     if (propSnapshots && propSnapshots.length > 0) return;
@@ -69,7 +70,7 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
   const capLine = `M ${pad} ${capY} L ${width - pad} ${capY}`;
 
   const isLive = snapshots.length > 0 && !propSnapshots;
-  const status = isLive ? "live (from /snapshots.json)" : "demo (replace via indexer)";
+  const status = isLive ? `live (${snapshots.length} points from /snapshots.json)` : "demo (replace via indexer)";
 
   const firstT = new Date(data[0].t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   const lastT = new Date(data[data.length - 1].t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -81,6 +82,7 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
           Historical Utilization & Rates — {status}. Continuous APY preferred. Dashed line = 95% util cap.
         </div>
         <div style={{ fontSize: 11 }}>
+          <button onClick={() => setShowPoints(!showPoints)} style={{ background: showPoints ? "#333" : "#222", color: "#fff", border: "1px solid #444", marginRight: 8 }}>Points</button>
           <button onClick={() => setRange("24h")} style={{ background: range === "24h" ? "#333" : "#222", color: "#fff", border: "1px solid #444", marginRight: 4 }}>24h</button>
           <button onClick={() => setRange("7d")} style={{ background: range === "7d" ? "#333" : "#222", color: "#fff", border: "1px solid #444", marginRight: 4 }}>7d</button>
           <button onClick={() => setRange("all")} style={{ background: range === "all" ? "#333" : "#222", color: "#fff", border: "1px solid #444" }}>All</button>
@@ -97,13 +99,16 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
         <path d={supplyPath} fill="none" stroke="#4ade80" strokeWidth="1.5" />
         <path d={borrowPath} fill="none" stroke="#60a5fa" strokeWidth="1.5" />
         <path d={capLine} fill="none" stroke="#f87171" strokeWidth="1" strokeDasharray="4 3" />
+        {showPoints && data.map((d, i) => (
+          <circle key={i} cx={xScale(i)} cy={yUtil(d.util)} r="2.5" fill="#fbbf24" />
+        ))}
         <text x={pad} y={16} fill="#888" fontSize="10">Util (yellow) · Supply (green) · Borrow (blue) · Cap (red dashed)</text>
         <text x={pad} y={height - 20} fill="#666" fontSize="9">{firstT}</text>
         <text x={width - pad - 40} y={height - 20} fill="#666" fontSize="9">{lastT}</text>
         <text x={pad} y={height - 8} fill="#666" fontSize="9">{isLive ? "Updated by backend/indexer.ts — ready for production serving" : "Run indexer to populate live data"}</text>
       </svg>
       <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>
-        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (sample data included for testing) and are ready for live indexer output. 95% utilization cap shown for risk context. Range selector + time labels on first/last point.
+        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (sample data included for testing) and are ready for live indexer output. 95% utilization cap shown for risk context. Range selector + time labels on first/last point. Toggle Points to see data density.
       </div>
     </div>
   );

@@ -23,12 +23,17 @@
 - [x] **Timelock queue helper UI** (MarketsView shows queue panel when timelock address is set in addresses.ts; buttons for queueSetReserveFactor / queueSetEMode / queueSetPaused)
 - [x] **Additional flash + symbols audit tests** (MatrixMarketAuditFlashMore.t.sol: exact premium/reserves, liquidity exceed, paused, symbols consistency)
 - [x] **Recent sample snapshots** (snapshots.json updated with Dec 2026-relative timestamps so 24h/7d range selectors filter real sample data)
+- [x] **Audit stress tests** (MatrixMarketAuditStress.t.sol: zero-RF interest routing, high-util reserve withdrawal, multi-user share fairness, full close-factor seize bounds, exact util-cap)
+- [x] **Live rate curve samples** (MarketsView now calls getRatesAtUtilization at 0/50/80/95% and displays real annualized rates)
+- [x] **Position-aware Max + improved HF simulate** (Max uses userSupplyAssets / userBorrowAssets / collateralBalance; simulate approximates inverse-debt HF)
+- [x] **HistoricalChart points toggle** (optional data-point circles + point-count status for better live/demo inspection)
+- [x] **Expanded formal verification notes** (AUDIT-NOTES.md updated with stress coverage and additional candidates)
 
 ## In Progress / Next
 
-- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes)
+- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress suite added; more fuzz / formal still open)
 - [ ] More RWA markets on mainnets (deploy via factory)
-- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready and range-tested)
+- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready and range-tested; points toggle added)
 - [ ] Actual mainnet deploys + address book population
 - [ ] Full Timelock integration with market admin functions (ownership transfer + frontend queue helper UI — helper panel now present; needs live address)
 - [ ] Frontend flash loan UI further polish (receiver validation against onFlashLoan support — current version has liquidity + total repay checks)
@@ -37,6 +42,6 @@
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
-Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers. Full MarketsView with color-coded risk indicators, chart range selector (now with recent sample data), flash premium/total/liquidity checks, symbols for factory markets, and Timelock queue panel available after Vercel redeploy.
+Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers. Full MarketsView with color-coded risk indicators, live rate curve, position-aware Max, improved HF simulate, chart range selector + points toggle (with recent sample data), flash premium/total/liquidity checks, symbols for factory markets, and Timelock queue panel available after Vercel redeploy.
 
-Last updated: 2026-12-30 (Dynamic symbols + flash liquidity/total polish + Timelock queue UI + extra audit tests + recent chart samples for Sepolia readiness)
+Last updated: 2026-12-30 (Stress audit tests + live rate curve + position-aware Max/simulate + chart points toggle + expanded audit notes for Sepolia readiness)
