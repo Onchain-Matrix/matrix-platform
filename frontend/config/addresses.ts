@@ -7,6 +7,7 @@
  * - BNB Testnet: market + vault set (older non-upgradeable)
  *
  * Mainnet (Ethereum, BNB, Base) still need deployment via GitHub Actions workflow.
+ * Factory addresses are placeholders until deployed for multi-market discovery.
  */
 
 export const DEPLOYER = "0x06174575CAa02D508Ce45b194bD868C3b434BeFA" as const;
@@ -19,6 +20,7 @@ export interface ChainAddresses {
   chainlinkFeed: `0x${string}`;
   market?: `0x${string}`;
   vault?: `0x${string}`;
+  factory?: `0x${string}`;
 }
 
 export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
@@ -30,6 +32,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", // ETH/USD
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
+    factory: "0x0000000000000000000000000000000000000000",
   },
   11155111: {
     chainId: 11155111,
@@ -39,6 +42,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
     market: "0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804", // Market Proxy (upgradeable)
     vault: "0x9873a23F57f7bAdA8Db239e51Ae29d1Fe0c33515",  // Vault Proxy (upgradeable)
+    factory: "0x0000000000000000000000000000000000000000", // Deploy MatrixFactory and update for dynamic market list
   },
   56: {
     chainId: 56,
@@ -48,6 +52,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     chainlinkFeed: "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e", // ETH/USD
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
+    factory: "0x0000000000000000000000000000000000000000",
   },
   97: {
     chainId: 97,
@@ -57,6 +62,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     chainlinkFeed: "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e",
     market: "0xb0D4240173f09B7A5c5F4Ad0329C158a0213827f",
     vault: "0x7429567F2355Bd98B84cB3d1408D7b6cc2d39dBA",
+    factory: "0x0000000000000000000000000000000000000000",
   },
   8453: {
     chainId: 8453,
@@ -66,6 +72,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     chainlinkFeed: "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70", // ETH/USD
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
+    factory: "0x0000000000000000000000000000000000000000",
   },
 };
 

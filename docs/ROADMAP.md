@@ -58,6 +58,10 @@
 - [x] Updated testing checklist and Sepolia upgrade docs for new flows
 - [x] **Owner controls UI for pause and liquidation incentive** (MarketsView: status display, setPaused, setLiquidationIncentive; visible to owner)
 - [x] Additional admin edge-case tests (MatrixMarketAdmin.t.sol: pause blocks actions, incentive bounds + seize impact, non-owner reverts, reserves withdraw after accrual)
+- [x] **Owner controls for caps, debt ceiling, and reserves withdrawal** (MarketsView UI)
+- [x] **MatrixFactory tests** (MatrixMarketFactory.t.sol: tracking, deployWithParams, deployWithEMode, ownership)
+- [x] **Timelock convenience helpers** (queueSetReserveFactor, queueSetEMode, queueSetCaps, etc.) + tests (MatrixTimelock.t.sol)
+- [x] Factory address placeholders in address book for future multi-market discovery
 
 ## In Progress / Next
 
@@ -65,18 +69,18 @@
 - [ ] More RWA markets on mainnets (deploy via factory)
 - [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches)
 - [ ] Actual mainnet deploys + address book population
-- [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — docs added)
+- [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — helpers + docs added)
 - [ ] Frontend flash loan UI (optional)
-- [ ] Multi-market factory discovery in frontend (factory.getDeployedMarkets ready; wire dynamic list)
+- [ ] Multi-market factory discovery in frontend (factory.getDeployedMarkets ready; wire dynamic list — ABI + address placeholders added)
 
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
 See `docs/TESTING-DEC29.md` for the checklist.
-**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views, Owner Controls (incl. pause/incentive), and charts after Vercel redeploy.
+**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views, Owner Controls (incl. pause/incentive/caps/ceiling/reserves), and charts after Vercel redeploy.
 
 ## Preferred Focus Areas (per run)
 
 Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
-Last updated: 2026-12-29 (post owner pause/incentive controls + admin tests)
+Last updated: 2026-12-29 (post caps/ceiling/reserves owner controls + factory/timelock tests + helpers)

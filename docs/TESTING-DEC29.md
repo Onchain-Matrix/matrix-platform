@@ -6,7 +6,7 @@ User available for end-to-end testing on Sepolia.
 - Wallet with Sepolia ETH for gas
 - Sepolia USDC (or mock) for supply/borrow
 - Connected to Sepolia network
-- Frontend redeployed if needed (Vercel) — Owner Controls now include pause and liquidation incentive
+- Frontend redeployed if needed (Vercel) — Owner Controls now include pause, liquidation incentive, caps, debt ceiling, and reserves withdrawal
 
 ## Live addresses (Sepolia)
 - Market Proxy: `0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`
@@ -30,13 +30,15 @@ User available for end-to-end testing on Sepolia.
 14. **Pause** (owner): use Owner Controls checkbox + Set Pause; verify supply/borrow/etc revert; then unpause
 15. **Liquidation incentive** (owner): use Owner Controls to set % and observe seize estimates change
 16. **Reserves withdrawal** (owner): withdrawReserves after some interest/flash activity
-17. **UUPS upgrade**: deploy new impl and upgradeToAndCall from owner; verify state preserved
-18. **Flash loan**: simple receiver that repays premium; confirm protocolReserves increase
+17. **Caps / Debt ceiling** (owner): set via Owner Controls and verify enforcement
+18. **UUPS upgrade**: deploy new impl and upgradeToAndCall from owner; verify state preserved
+19. **Flash loan**: simple receiver that repays premium; confirm protocolReserves increase
 
 ## Notes
-- Frontend changes need a Vercel redeploy to appear (Owner Controls for pause + incentive now available)
+- Frontend changes need a Vercel redeploy to appear (Owner Controls for pause + incentive + caps + ceiling + reserves now available)
 - Contract upgrades require a new implementation + upgrade tx from owner (see docs/SEPOLIA-UPGRADE.md)
 - Caps, reserve factor, debt ceiling, e-mode, pause, and liquidation incentive are owner-configurable via UI or direct calls
 - Flash loans: 9 bps premium to reserves (with balance safety check)
-- Factory now supports deployMarketWithEMode for correlated assets
-- New tests: MatrixMarketAdmin.t.sol covers pause, incentive bounds, non-owner, reserves withdraw
+- Factory now supports deployMarketWithEMode for correlated assets; tests cover tracking
+- Timelock helpers simplify queuing common admin actions
+- New tests: MatrixMarketFactory.t.sol, MatrixTimelock.t.sol
