@@ -1,1 +1,7 @@
-PLACEHOLDER
+[
+  {"timestamp": 1735000000, "util": "0.45", "supplyAPYCont": "3.2%", "borrowAPYCont": "5.1%"},
+  {"timestamp": 1735003600, "util": "0.48", "supplyAPYCont": "3.4%", "borrowAPYCont": "5.4%"},
+  {"timestamp": 1735007200, "util": "0.52", "supplyAPYCont": "3.7%", "borrowAPYCont": "5.8%"},
+  {"timestamp": 1735010800, "util": "0.55", "supplyAPYCont": "4.0%", "borrowAPYCont": "6.2%"},
+  {"timestamp": 1735014400, "util": "0.50", "supplyAPYCont": "3.6%", "borrowAPYCont": "5.6%"}
+]
