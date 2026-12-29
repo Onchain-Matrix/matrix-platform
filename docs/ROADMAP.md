@@ -77,6 +77,10 @@
 - [x] **Risk dashboard polish** (distance-to-liquidation % and close factor % displayed in position card)
 - [x] **DeployTimelock.s.sol** for governance / mainnet readiness
 - [x] Historical chart status labeling improved (live vs demo)
+- [x] **Liquidation UI in MarketsView** (borrower address + repay amount for testing close factor / seize on Sepolia)
+- [x] **Rate curve samples display** (0/50/80/95% util APYs in MarketsView)
+- [x] **Max buttons for actions** (fills based on position, capacity, liquidity)
+- [x] **Liquidation edge-case tests** (MatrixMarketLiquidationEdge.t.sol: normal/severe close factor, seize accuracy, healthy revert, e-mode effect)
 
 ## In Progress / Next
 
@@ -91,10 +95,10 @@
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
 See `docs/TESTING-DEC29.md` for the checklist.
-**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views, Owner Controls (incl. pause/incentive/caps/ceiling/reserves), flash loan UI, distance/close factor, and charts after Vercel redeploy. Deploy factory via DeployFactory.s.sol and update address book for dynamic multi-market list. Deploy FlashLoanReceiver via DeployFlashReceiver.s.sol and use its address in the flash UI. Deploy MatrixTimelock via DeployTimelock.s.sol for delayed governance testing.
+**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views, Owner Controls (incl. pause/incentive/caps/ceiling/reserves), flash loan UI, distance/close factor, liquidation UI, rate curve, Max buttons, and charts after Vercel redeploy. Deploy factory via DeployFactory.s.sol and update address book for dynamic multi-market list. Deploy FlashLoanReceiver via DeployFlashReceiver.s.sol and use its address in the flash UI. Deploy MatrixTimelock via DeployTimelock.s.sol for delayed governance testing.
 
 ## Preferred Focus Areas (per run)
 
 Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
-Last updated: 2026-12-29 (post extra fuzz tests + risk dashboard distance/close factor + DeployTimelock + chart status)
+Last updated: 2026-12-29 (post liquidation UI + rate curve + Max buttons + LiquidationEdge tests)
