@@ -64,6 +64,10 @@ export const MATRIX_MARKET_ABI = [
   { name: "debtCeiling", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { name: "protocolReserves", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { name: "getFlashLoanPremium", type: "function", stateMutability: "pure", inputs: [{ name: "amount", type: "uint256" }], outputs: [{ type: "uint256" }] },
+  { name: "eModeEnabled", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "bool" }] },
+  { name: "eModeLLTV", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { name: "getEffectiveLLTV", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { name: "baseLLTV", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { name: "flashLoan", type: "function", stateMutability: "nonpayable", inputs: [{ name: "receiverAddress", type: "address" }, { name: "amount", type: "uint256" }, { name: "params", type: "bytes" }], outputs: [] },
   { name: "supply", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
   { name: "borrow", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
@@ -72,6 +76,8 @@ export const MATRIX_MARKET_ABI = [
   { name: "withdrawCollateral", type: "function", stateMutability: "nonpayable", inputs: [{ name: "amount", type: "uint256" }], outputs: [] },
   { name: "liquidate", type: "function", stateMutability: "nonpayable", inputs: [{ name: "borrower", type: "address" }, { name: "repayAssets", type: "uint256" }], outputs: [] },
   { name: "withdraw", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
+  { name: "setEMode", type: "function", stateMutability: "nonpayable", inputs: [{ name: "lltv", type: "uint256" }], outputs: [] },
+  { name: "setReserveFactor", type: "function", stateMutability: "nonpayable", inputs: [{ name: "rf", type: "uint256" }], outputs: [] },
 ] as const;
 
 export const MARKET_ADDRESSES: Record<number, `0x${string}`> = Object.fromEntries(
