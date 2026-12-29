@@ -8,6 +8,8 @@
  *
  * Mainnet (Ethereum, BNB, Base) still need deployment via GitHub Actions workflow.
  * Factory addresses are placeholders until deployed for multi-market discovery.
+ * After deploying MatrixFactory (or via DeploySepoliaTest.s.sol), update the factory field
+ * so MarketsView can dynamically list getDeployedMarkets().
  */
 
 export const DEPLOYER = "0x06174575CAa02D508Ce45b194bD868C3b434BeFA" as const;
@@ -42,7 +44,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
     market: "0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804", // Market Proxy (upgradeable)
     vault: "0x9873a23F57f7bAdA8Db239e51Ae29d1Fe0c33515",  // Vault Proxy (upgradeable)
-    factory: "0x0000000000000000000000000000000000000000", // Deploy MatrixFactory and update for dynamic market list
+    factory: "0x0000000000000000000000000000000000000000", // Deploy MatrixFactory (or one-shot) and update for dynamic market list in MarketsView
   },
   56: {
     chainId: 56,
