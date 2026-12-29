@@ -7,17 +7,30 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
 /**
  * @title MatrixFactory
  * @notice Deploys isolated MatrixMarketUpgradeable proxies for different collateral tokens.
- * Enables multi-market support (one market per collateral / loan pair).
+ * One market per collateral/loan pair. Owner-controlled. Supports multi-market deployments.
+ * After deploy, update frontend address book / markets.ts.
  */
 contract MatrixFactory {
     address public immutable implementation;
     address public owner;
 
     event MarketDeployed(address indexed market, address loanToken, address collateralToken, uint256 lltv);
+    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     constructor(address _implementation, address _owner) {
         implementation = _implementation;
         owner = _owner;
+    }
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "only owner");
+        _;
+    }
+
+    function transferOwnership(address newOwner) external onlyOwner {
+        require(newOwner != address(0), "zero");
+        emit OwnershipTransferred(owner, newOwner);
+        owner = newOwner;
     }
 
     function deployMarket(
@@ -26,13 +39,30 @@ contract MatrixFactory {
         address oracle,
         address irm,
         uint256 lltv
-    ) external returns (address market) {
-        require(msg.sender == owner, "only owner");
+    ) external onlyOwner returns (address market) {
         bytes memory initData = abi.encodeCall(
             MatrixMarketUpgradeable.initialize,
             (loanToken, collateralToken, oracle, irm, lltv, owner)
         );
         market = address(new ERC1967Proxy(implementation, initData));
         emit MarketDeployed(market, loanToken, collateralToken, lltv);
+    }
+
+    /// @notice Deploy with custom reserve factor and caps post-init (owner of market is factory owner)
+    function deployMarketWithParams(
+        address loanToken,
+        address collateralToken,
+        address oracle,
+        address irm,
+        uint256 lltv,
+        uint256 reserveFactor,
+        uint256 supplyCap,
+        uint256 borrowCap,
+        uint256 debtCeiling
+    ) external onlyOwner returns (address market) {
+        market = deployMarket(loanToken, collateralToken, oracle, irm, lltv);
+        MatrixMarketUpgradeable(market).setReserveFactor(reserveFactor);
+        MatrixMarketUpgradeable(market).setCaps(supplyCap, borrowCap);
+        MatrixMarketUpgradeable(market).setDebtCeiling(debtCeiling);
     }
 }

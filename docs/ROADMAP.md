@@ -6,7 +6,7 @@
 - [x] Health factor checks, variable close factor (50% / 100% below 0.95 HF), configurable liquidation incentive
 - [x] Supply / borrow caps + debt ceiling (isolation-style)
 - [x] Utilization cap (95%)
-- [x] Reserve factor
+- [x] Configurable reserve factor (owner-set, default 10%)
 - [x] Two-slope interest rate model (kink)
 - [x] Accrued user position views (pending interest simulated)
 - [x] Risk indicators: HF, current LTV, liquidation price, borrow capacity, low-HF / high-util warnings, distance-to-liquidation
@@ -37,24 +37,30 @@
 - [x] More audit tests (MatrixMarketEMode.t.sol)
 - [x] Risk dashboard polish (e-mode status display)
 - [x] Mainnet deployment readiness (ADDRESS_BOOK.md, DEPLOY.md updates, factory notes)
+- [x] **Full MatrixMarketUpgradeable implementation** (index-based shares, all core actions, e-mode, reserve factor, flash, caps, risk views, close factor)
+- [x] Fuzz tests (MatrixMarketFuzz.t.sol) for supply/borrow health, interest accrual, e-mode max borrow
+- [x] Factory enhancements (deployMarketWithParams for RF/caps/debt ceiling)
+- [x] Better historical sample data (snapshots.json)
+- [x] Sepolia upgrade guidance
 
 ## In Progress / Next
 
-- [ ] Full audit readiness (more edge-case tests, fuzzing, invariants)
+- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes)
 - [ ] More RWA markets on mainnets (deploy via factory)
 - [ ] Live historical charts serving (host snapshots.json or indexer endpoint)
 - [ ] Actual mainnet deploys + address book population
-- [ ] Frontend e-mode controls for owners (optional)
-- [ ] Full Timelock integration with market admin functions
+- [ ] Frontend e-mode controls for owners (optional UI)
+- [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples)
+- [ ] UUPS upgrade path verification on Sepolia proxy
 
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
 See `docs/TESTING-DEC29.md` for the checklist.
-**Note**: E-mode and new views require upgrading the Sepolia market proxy to the new implementation.
+**Note**: To use the new implementation, deploy a new MatrixMarketUpgradeable and upgrade the Sepolia market proxy (`0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`) from the owner. Frontend will reflect new views after Vercel redeploy.
 
 ## Preferred Focus Areas (per run)
 
 Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
-Last updated: 2026-12-29 (post e-mode + timelock)
+Last updated: 2026-12-29 (post full market impl + fuzz + factory params)

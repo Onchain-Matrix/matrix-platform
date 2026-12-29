@@ -1,7 +1,9 @@
 [
-  {"timestamp": 1735000000, "util": "0.45", "supplyAPYCont": "3.2%", "borrowAPYCont": "5.1%"},
-  {"timestamp": 1735003600, "util": "0.48", "supplyAPYCont": "3.4%", "borrowAPYCont": "5.4%"},
-  {"timestamp": 1735007200, "util": "0.52", "supplyAPYCont": "3.7%", "borrowAPYCont": "5.8%"},
-  {"timestamp": 1735010800, "util": "0.55", "supplyAPYCont": "4.0%", "borrowAPYCont": "6.2%"},
-  {"timestamp": 1735014400, "util": "0.50", "supplyAPYCont": "3.6%", "borrowAPYCont": "5.6%"}
+  {"timestamp": 1735000000, "util": "0.42", "supplyAPYCont": "3.1%", "borrowAPYCont": "4.9%", "supplyAPYSimple": "3.0%", "borrowAPYSimple": "4.8%"},
+  {"timestamp": 1735003600, "util": "0.47", "supplyAPYCont": "3.4%", "borrowAPYCont": "5.3%", "supplyAPYSimple": "3.3%", "borrowAPYSimple": "5.2%"},
+  {"timestamp": 1735007200, "util": "0.51", "supplyAPYCont": "3.7%", "borrowAPYCont": "5.7%", "supplyAPYSimple": "3.6%", "borrowAPYSimple": "5.5%"},
+  {"timestamp": 1735010800, "util": "0.56", "supplyAPYCont": "4.1%", "borrowAPYCont": "6.3%", "supplyAPYSimple": "3.9%", "borrowAPYSimple": "6.1%"},
+  {"timestamp": 1735014400, "util": "0.49", "supplyAPYCont": "3.5%", "borrowAPYCont": "5.5%", "supplyAPYSimple": "3.4%", "borrowAPYSimple": "5.3%"},
+  {"timestamp": 1735018000, "util": "0.53", "supplyAPYCont": "3.8%", "borrowAPYCont": "5.9%", "supplyAPYSimple": "3.7%", "borrowAPYSimple": "5.7%"},
+  {"timestamp": 1735021600, "util": "0.58", "supplyAPYCont": "4.3%", "borrowAPYCont": "6.6%", "supplyAPYSimple": "4.1%", "borrowAPYSimple": "6.4%"}
 ]
