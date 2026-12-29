@@ -6,7 +6,7 @@ User available for end-to-end testing on Sepolia.
 - Wallet with Sepolia ETH for gas
 - Sepolia USDC (or mock) for supply/borrow
 - Connected to Sepolia network
-- Frontend redeployed if needed (Vercel)
+- Frontend redeployed if needed (Vercel) — Owner Controls now include pause and liquidation incentive
 
 ## Live addresses (Sepolia)
 - Market Proxy: `0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`
@@ -25,17 +25,18 @@ User available for end-to-end testing on Sepolia.
 9. **Liquidation** (if a position is made unhealthy) — observe close factor (50%/100%)
 10. **History** tab shows events
 11. **E-mode** (owner): after upgrade, set higher LLTV and verify max borrow increases
-12. **Risk dashboard**: low-HF / high-util warnings, protocol reserves, reserve factor display
+12. **Risk dashboard**: low-HF / high-util warnings, protocol reserves, reserve factor display, status (Active/PAUSED), liq incentive
 13. **Historical charts**: utilization / APY over time (sample data)
-14. **Pause** (owner): setPaused(true) and verify supply/borrow/etc revert; then unpause
-15. **Liquidation incentive** (owner): adjust and observe seize estimates change
+14. **Pause** (owner): use Owner Controls checkbox + Set Pause; verify supply/borrow/etc revert; then unpause
+15. **Liquidation incentive** (owner): use Owner Controls to set % and observe seize estimates change
 16. **Reserves withdrawal** (owner): withdrawReserves after some interest/flash activity
 17. **UUPS upgrade**: deploy new impl and upgradeToAndCall from owner; verify state preserved
 18. **Flash loan**: simple receiver that repays premium; confirm protocolReserves increase
 
 ## Notes
-- Frontend changes need a Vercel redeploy to appear
+- Frontend changes need a Vercel redeploy to appear (Owner Controls for pause + incentive now available)
 - Contract upgrades require a new implementation + upgrade tx from owner (see docs/SEPOLIA-UPGRADE.md)
-- Caps, reserve factor, debt ceiling, e-mode, pause, and liquidation incentive are owner-configurable
+- Caps, reserve factor, debt ceiling, e-mode, pause, and liquidation incentive are owner-configurable via UI or direct calls
 - Flash loans: 9 bps premium to reserves (with balance safety check)
 - Factory now supports deployMarketWithEMode for correlated assets
+- New tests: MatrixMarketAdmin.t.sol covers pause, incentive bounds, non-owner, reserves withdraw
