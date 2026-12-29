@@ -13,6 +13,7 @@ User available for end-to-end testing on Sepolia.
 - Vault Proxy: `0x9873a23F57f7bAdA8Db239e51Ae29d1Fe0c33515`
 - Owner: `0x06174575CAa02D508Ce45b194bD868C3b434BeFA`
 - Factory: Deploy via `contracts/script/DeployFactory.s.sol` then update addresses.ts
+- Flash Receiver: Deploy via `contracts/script/DeployFlashReceiver.s.sol` (see docs/FLASH-LOAN-TESTING.md)
 
 ## Flows to test
 1. **Connect wallet** and switch to Sepolia
@@ -33,15 +34,16 @@ User available for end-to-end testing on Sepolia.
 16. **Reserves withdrawal** (owner): withdrawReserves after some interest/flash activity
 17. **Caps / Debt ceiling** (owner): set via Owner Controls and verify enforcement
 18. **UUPS upgrade**: deploy new impl and upgradeToAndCall from owner; verify state preserved
-19. **Flash loan**: use new UI with a receiver that repays premium; confirm protocolReserves increase
+19. **Flash loan**: deploy FlashLoanReceiver (see docs/FLASH-LOAN-TESTING.md), use its address in the UI with a small amount; confirm protocolReserves increase by 9 bps premium
 20. **Factory multi-market**: deploy factory, update address, observe dynamic list in selector (after Vercel redeploy)
 
 ## Notes
 - Frontend changes need a Vercel redeploy to appear (Owner Controls, flash loan UI, util headroom, dynamic markets)
 - Contract upgrades require a new implementation + upgrade tx from owner (see docs/SEPOLIA-UPGRADE.md)
 - Caps, reserve factor, debt ceiling, e-mode, pause, and liquidation incentive are owner-configurable via UI or direct calls
-- Flash loans: 9 bps premium to reserves (with balance safety check); UI ready
+- Flash loans: 9 bps premium to reserves (with balance safety check); deployable test receiver ready
 - Factory now supports deployMarketWithEMode for correlated assets; tests cover tracking + extra audit cases
 - Timelock helpers simplify queuing common admin actions
-- New tests: MatrixMarketFactory.t.sol, MatrixTimelock.t.sol, MatrixMarketAuditExtra.t.sol
-- See docs/FACTORY-DEPLOY.md for factory deployment steps
+- New tests: MatrixMarketFactory.t.sol, MatrixTimelock.t.sol, MatrixMarketAuditExtra.t.sol, MatrixMarketFlashReceiver.t.sol
+- See docs/FACTORY-DEPLOY.md and docs/FLASH-LOAN-TESTING.md for deployment steps
+- See docs/MAINNET-READINESS.md for production checklist
