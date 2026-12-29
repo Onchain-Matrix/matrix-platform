@@ -170,6 +170,20 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     query: { enabled },
   });
 
+  const { data: eModeEnabled } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "eModeEnabled",
+    query: { enabled },
+  });
+
+  const { data: effectiveLLTV } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getEffectiveLLTV",
+    query: { enabled },
+  });
+
   const doAction = () => {
     if (!address || !chain || !amount || market === "0x0000000000000000000000000000000000000000") return;
     writeContract({
@@ -228,6 +242,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const liqPriceDisplay = liqPrice ? Number(formatUnits(liqPrice as bigint, 18)).toFixed(4) : "—";
   const rfDisplay = reserveFactor ? (Number(formatUnits(reserveFactor as bigint, 18)) * 100).toFixed(1) + "%" : "—";
   const reservesDisplay = protocolReserves ? Number(formatUnits(protocolReserves as bigint, 18)).toFixed(4) : "—";
+  const eModeDisplay = eModeEnabled ? `Enabled (${effectiveLLTV ? (Number(formatUnits(effectiveLLTV as bigint, 18)) * 100).toFixed(0) : "—"}%)` : "Disabled";
 
   const highUtil = riskInd ? riskInd[5] : utilNum > 80;
   const lowHF = riskInd ? riskInd[4] : (userHF !== "∞" && Number(userHF) < 1.2);
@@ -248,14 +263,13 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     { id: "withdrawCollateral" as const, label: "Withdraw Collateral" },
   ];
 
-  // Demo snapshots for chart (replace with fetched snapshots.json when available)
   const demoSnapshots: any[] = [];
 
   return (
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
-        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization. Historical charts track utilization and rates over time (demo until indexer snapshots are loaded). Utilization headroom shows distance to the 95% cap. Risk level aggregates health factor for quick assessment. Flash loans available (9 bps premium to protocol reserves).</p>
+        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization. Historical charts track utilization and rates over time (demo until indexer snapshots are loaded). Utilization headroom shows distance to the 95% cap. Risk level aggregates health factor for quick assessment. Flash loans available (9 bps premium to protocol reserves). E-mode available for correlated assets (higher LLTV).</p>
       </div>
 
       {availableMarkets.length > 1 && (
@@ -303,6 +317,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             <div className="stat"><div className="stat-label">Borrow Cap Remaining</div><div className="stat-value">{bRem}</div></div>
             <div className="stat"><div className="stat-label">Debt Ceiling Remaining</div><div className="stat-value">{dRem}</div></div>
             <div className="stat"><div className="stat-label">Util Headroom</div><div className="stat-value">{snap ? Math.max(0, 95 - utilNum).toFixed(1) + "%" : "—"}</div></div>
+            <div className="stat"><div className="stat-label">E-Mode</div><div className="stat-value" style={{ color: eModeEnabled ? "#4ade80" : undefined }}>{eModeDisplay}</div></div>
             <div className="stat"><div className="stat-label">Risk Level</div><div className="stat-value" style={{ color: Number(userHF) < 1.2 ? "#f87171" : Number(userHF) < 1.5 ? "#fbbf24" : "#4ade80" }}>{userHF === "∞" ? "Safe" : Number(userHF) < 1.2 ? "Danger" : Number(userHF) < 1.5 ? "Caution" : "Safe"}</div></div>
           </div>
 
@@ -380,19 +395,27 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
           />
           <button
             onClick={setMax}
-            style={{ padding: "8px 12px", background: "#333", color: "#fff", border: "1px solid #555", borderRadius: 6, cursor: "pointer" }}
+            style={{ padding: "8px 12px", background: "#333", color: "#fff", border: "1px solid #444", borderRadius: 6, cursor: "pointer" }}
           >
             Max
           </button>
         </div>
         <button
           onClick={doAction}
-          disabled={!isConnected || !amount || isPending || market === "0x0000000000000000000000000000000000000000"}
-          style={{ width: "100%", marginTop: 12, padding: 12, background: "#6366f1", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}
+          disabled={isPending || !isConnected}
+          style={{
+            marginTop: 12,
+            width: "100%",
+            padding: 10,
+            background: isPending ? "#444" : "#6366f1",
+            color: "#fff",
+            border: "none",
+            borderRadius: 6,
+            cursor: isPending || !isConnected ? "not-allowed" : "pointer",
+          }}
         >
-          {isPending ? "Pending…" : action.charAt(0).toUpperCase() + action.slice(1)}
+          {isPending ? "Pending..." : action.charAt(0).toUpperCase() + action.slice(1)}
         </button>
-        <p style={{ marginTop: 8, fontSize: 12, color: "#888" }}>Approve the market to spend tokens before supply / repay / collateral actions. Max uses remaining caps, available liquidity, health capacity, and utilization headroom. Flash loans charge 0.09% premium to protocol reserves.</p>
       </div>
     </div>
   );
