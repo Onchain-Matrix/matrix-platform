@@ -26,7 +26,6 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
 
   const data = useMemo(() => {
     if (!snapshots || snapshots.length === 0) {
-      // Demo data when no real snapshots yet
       const now = Math.floor(Date.now() / 1000);
       return Array.from({ length: 16 }, (_, i) => ({
         t: now - (15 - i) * 3600,
@@ -46,8 +45,8 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
   if (data.length < 2) return null;
 
   const width = 520;
-  const height = 200;
-  const pad = 36;
+  const height = 220;
+  const pad = 40;
   const maxUtil = Math.max(...data.map((d) => d.util), 100);
   const maxRate = Math.max(...data.map((d) => Math.max(d.supply, d.borrow)), 12);
 
@@ -59,17 +58,20 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
   const supplyPath = data.map((d, i) => `${i === 0 ? "M" : "L"} ${xScale(i)} ${yRate(d.supply)}`).join(" ");
   const borrowPath = data.map((d, i) => `${i === 0 ? "M" : "L"} ${xScale(i)} ${yRate(d.borrow)}`).join(" ");
 
-  // 95% utilization cap reference line
   const capY = yUtil(95);
   const capLine = `M ${pad} ${capY} L ${width - pad} ${capY}`;
 
   const isLive = snapshots.length > 0 && !propSnapshots;
   const status = isLive ? "live (from /snapshots.json)" : "demo (replace via indexer)";
 
+  // Simple time labels (first and last)
+  const firstT = new Date(data[0].t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const lastT = new Date(data[data.length - 1].t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
   return (
     <div style={{ marginTop: 16 }}>
       <div style={{ fontSize: 13, marginBottom: 8, color: "#aaa" }}>
-        Historical Utilization & Rates — {status}. Continuous APY preferred for display. Dashed line = 95% util cap.
+        Historical Utilization & Rates — {status}. Continuous APY preferred. Dashed line = 95% util cap.
       </div>
       <div style={{ display: "flex", gap: 16, fontSize: 11, marginBottom: 6, color: "#ccc" }}>
         <span><span style={{ color: "#fbbf24" }}>●</span> Utilization %</span>
@@ -83,10 +85,12 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
         <path d={borrowPath} fill="none" stroke="#60a5fa" strokeWidth="1.5" />
         <path d={capLine} fill="none" stroke="#f87171" strokeWidth="1" strokeDasharray="4 3" />
         <text x={pad} y={16} fill="#888" fontSize="10">Util (yellow) · Supply (green) · Borrow (blue) · Cap (red dashed)</text>
+        <text x={pad} y={height - 20} fill="#666" fontSize="9">{firstT}</text>
+        <text x={width - pad - 40} y={height - 20} fill="#666" fontSize="9">{lastT}</text>
         <text x={pad} y={height - 8} fill="#666" fontSize="9">{isLive ? "Updated by backend/indexer.ts — ready for production serving" : "Run indexer to populate live data"}</text>
       </svg>
       <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>
-        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (demo data labeled) and are ready for live indexer output. 95% utilization cap shown for risk context.
+        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (demo data labeled) and are ready for live indexer output. 95% utilization cap shown for risk context. Time labels on first/last point.
       </div>
     </div>
   );
