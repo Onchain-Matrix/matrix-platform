@@ -9,10 +9,14 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  * @notice Deploys isolated MatrixMarketUpgradeable proxies for different collateral tokens.
  * One market per collateral/loan pair. Owner-controlled. Supports multi-market deployments.
  * After deploy, update frontend address book / markets.ts.
+ * Tracks all deployed markets for discovery.
  */
 contract MatrixFactory {
     address public immutable implementation;
     address public owner;
+
+    address[] public deployedMarkets;
+    mapping(address => bool) public isMarket;
 
     event MarketDeployed(address indexed market, address loanToken, address collateralToken, uint256 lltv);
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
@@ -45,6 +49,8 @@ contract MatrixFactory {
             (loanToken, collateralToken, oracle, irm, lltv, owner)
         );
         market = address(new ERC1967Proxy(implementation, initData));
+        deployedMarkets.push(market);
+        isMarket[market] = true;
         emit MarketDeployed(market, loanToken, collateralToken, lltv);
     }
 
@@ -64,5 +70,13 @@ contract MatrixFactory {
         MatrixMarketUpgradeable(market).setReserveFactor(reserveFactor);
         MatrixMarketUpgradeable(market).setCaps(supplyCap, borrowCap);
         MatrixMarketUpgradeable(market).setDebtCeiling(debtCeiling);
+    }
+
+    function getDeployedMarkets() external view returns (address[] memory) {
+        return deployedMarkets;
+    }
+
+    function marketCount() external view returns (uint256) {
+        return deployedMarkets.length;
     }
 }
