@@ -69,6 +69,8 @@ export const MATRIX_MARKET_ABI = [
   { name: "getEffectiveLLTV", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { name: "baseLLTV", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { name: "owner", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+  { name: "paused", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "bool" }] },
+  { name: "liquidationIncentive", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { name: "flashLoan", type: "function", stateMutability: "nonpayable", inputs: [{ name: "receiverAddress", type: "address" }, { name: "amount", type: "uint256" }, { name: "params", type: "bytes" }], outputs: [] },
   { name: "supply", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
   { name: "borrow", type: "function", stateMutability: "nonpayable", inputs: [{ name: "assets", type: "uint256" }], outputs: [] },
@@ -81,6 +83,9 @@ export const MATRIX_MARKET_ABI = [
   { name: "setReserveFactor", type: "function", stateMutability: "nonpayable", inputs: [{ name: "rf", type: "uint256" }], outputs: [] },
   { name: "setCaps", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_supplyCap", type: "uint256" }, { name: "_borrowCap", type: "uint256" }], outputs: [] },
   { name: "setDebtCeiling", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_ceiling", type: "uint256" }], outputs: [] },
+  { name: "setPaused", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_paused", type: "bool" }], outputs: [] },
+  { name: "setLiquidationIncentive", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_incentive", type: "uint256" }], outputs: [] },
+  { name: "withdrawReserves", type: "function", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [] },
 ] as const;
 
 export const MARKET_ADDRESSES: Record<number, `0x${string}`> = Object.fromEntries(
