@@ -162,6 +162,13 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     query: { enabled },
   });
 
+  const { data: protocolReserves } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "protocolReserves",
+    query: { enabled },
+  });
+
   const doAction = () => {
     if (!address || !chain || !amount || market === "0x0000000000000000000000000000000000000000") return;
     writeContract({
@@ -219,6 +226,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const ltvDisplay = currentLTV ? (Number(formatUnits(currentLTV as bigint, 18)) * 100).toFixed(2) + "%" : "—";
   const liqPriceDisplay = liqPrice ? Number(formatUnits(liqPrice as bigint, 18)).toFixed(4) : "—";
   const rfDisplay = reserveFactor ? (Number(formatUnits(reserveFactor as bigint, 18)) * 100).toFixed(1) + "%" : "—";
+  const reservesDisplay = protocolReserves ? Number(formatUnits(protocolReserves as bigint, 18)).toFixed(4) : "—";
 
   const highUtil = riskInd ? riskInd[5] : utilNum > 80;
   const lowHF = riskInd ? riskInd[4] : (userHF !== "∞" && Number(userHF) < 1.2);
@@ -243,7 +251,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
-        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization.</p>
+        <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization. Flash loans available (9 bps premium to protocol reserves).</p>
       </div>
 
       {availableMarkets.length > 1 && (
@@ -286,6 +294,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             <div className="stat"><div className="stat-label">Total Borrow</div><div className="stat-value">{borrow}</div></div>
             <div className="stat"><div className="stat-label">Oracle Price</div><div className="stat-value">{price}</div></div>
             <div className="stat"><div className="stat-label">Reserve Factor</div><div className="stat-value">{rfDisplay}</div></div>
+            <div className="stat"><div className="stat-label">Protocol Reserves</div><div className="stat-value">{reservesDisplay}</div></div>
             <div className="stat"><div className="stat-label">Supply Cap Remaining</div><div className="stat-value">{sRem}</div></div>
             <div className="stat"><div className="stat-label">Borrow Cap Remaining</div><div className="stat-value">{bRem}</div></div>
             <div className="stat"><div className="stat-label">Debt Ceiling Remaining</div><div className="stat-value">{dRem}</div></div>
@@ -375,7 +384,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
         >
           {isPending ? "Pending…" : action.charAt(0).toUpperCase() + action.slice(1)}
         </button>
-        <p style={{ marginTop: 8, fontSize: 12, color: "#888" }}>Approve the market to spend tokens before supply / repay / collateral actions. Max uses remaining caps, available liquidity, health capacity, and utilization headroom.</p>
+        <p style={{ marginTop: 8, fontSize: 12, color: "#888" }}>Approve the market to spend tokens before supply / repay / collateral actions. Max uses remaining caps, available liquidity, health capacity, and utilization headroom. Flash loans charge 0.09% premium to protocol reserves.</p>
       </div>
     </div>
   );
