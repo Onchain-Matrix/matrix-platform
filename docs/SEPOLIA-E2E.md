@@ -24,13 +24,14 @@ This guide prepares the environment for the user testing window.
 
 ## Testing Flows with New Features
 
-- **Max button**: Now uses your actual token balance for supply/supplyCollateral and `getAvailableToBorrow` (min of HF, liquidity, util cap, caps, debt ceiling) for borrow.
+- **Max button**: Now uses your actual token balance for supply/supplyCollateral and `getAvailableToBorrow` (min of HF, liquidity, util cap, caps, debt ceiling) for borrow. Position card shows both HF max and constrained available.
 - **Position card**: Shows Available to Borrow (all constraints), your loan/coll balances, distance-to-liq, close factor.
 - **Owner controls**: Set e-mode, RF, pause, incentive, caps, ceiling, withdraw reserves. New events emitted for auditability.
 - **Flash loans**: Paste the deployed FlashLoanReceiver address into the UI.
 - **Liquidation**: Use the dedicated UI after making a position unhealthy (drop oracle price or over-borrow).
-- **Historical charts**: Auto-loads `/snapshots.json` (demo data labeled as such).
+- **Historical charts**: Auto-loads `/snapshots.json` (demo data labeled as such; now with legend and continuous compounding note). Indexer events aligned for live data.
 - **Multi-market**: After factory deploy, new markets appear in the selector.
+- **Timelock**: Deploy via DeployTimelock.s.sol; helpers now include queueTransferOwnership. Use for delayed parameter changes during testing.
 
 ## Upgrade Existing Market (optional)
 
