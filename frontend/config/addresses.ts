@@ -9,7 +9,8 @@
  * Mainnet (Ethereum, BNB, Base) still need deployment via GitHub Actions workflow.
  * Factory addresses are placeholders until deployed for multi-market discovery.
  * After deploying MatrixFactory (or via DeploySepoliaTest.s.sol), update the factory field
- * so MarketsView can dynamically list getDeployedMarkets().
+ * so MarketsView can dynamically list getDeployedMarkets() with symbols.
+ * Timelock: deploy via DeployTimelock.s.sol and set the field for queue helper UI.
  */
 
 export const DEPLOYER = "0x06174575CAa02D508Ce45b194bD868C3b434BeFA" as const;
@@ -23,6 +24,7 @@ export interface ChainAddresses {
   market?: `0x${string}`;
   vault?: `0x${string}`;
   factory?: `0x${string}`;
+  timelock?: `0x${string}`;
 }
 
 export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
@@ -35,6 +37,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
     factory: "0x0000000000000000000000000000000000000000",
+    timelock: "0x0000000000000000000000000000000000000000",
   },
   11155111: {
     chainId: 11155111,
@@ -44,7 +47,8 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
     market: "0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804", // Market Proxy (upgradeable)
     vault: "0x9873a23F57f7bAdA8Db239e51Ae29d1Fe0c33515",  // Vault Proxy (upgradeable)
-    factory: "0x0000000000000000000000000000000000000000", // Deploy MatrixFactory (or one-shot) and update for dynamic market list in MarketsView
+    factory: "0x0000000000000000000000000000000000000000", // Deploy MatrixFactory (or one-shot) and update for dynamic market list + symbols in MarketsView
+    timelock: "0x0000000000000000000000000000000000000000", // Deploy via DeployTimelock.s.sol then update for queue helper UI
   },
   56: {
     chainId: 56,
@@ -55,6 +59,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
     factory: "0x0000000000000000000000000000000000000000",
+    timelock: "0x0000000000000000000000000000000000000000",
   },
   97: {
     chainId: 97,
@@ -65,6 +70,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     market: "0xb0D4240173f09B7A5c5F4Ad0329C158a0213827f",
     vault: "0x7429567F2355Bd98B84cB3d1408D7b6cc2d39dBA",
     factory: "0x0000000000000000000000000000000000000000",
+    timelock: "0x0000000000000000000000000000000000000000",
   },
   8453: {
     chainId: 8453,
@@ -75,6 +81,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
     factory: "0x0000000000000000000000000000000000000000",
+    timelock: "0x0000000000000000000000000000000000000000",
   },
 };
 

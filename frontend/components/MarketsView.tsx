@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { useAccount, useWriteContract, useReadContract, useChainId } from "wagmi";
+import { useAccount, useWriteContract, useReadContract, useChainId, usePublicClient } from "wagmi";
 import { parseUnits, formatUnits, type Address, isAddress } from "viem";
-import { MATRIX_MARKET_ABI, MATRIX_FACTORY_ABI } from "../config/contracts";
+import { MATRIX_MARKET_ABI, MATRIX_FACTORY_ABI, MATRIX_TIMELOCK_ABI } from "../config/contracts";
 import { getAddresses } from "../config/addresses";
 import { getMarketsForChain } from "../config/markets";
 import HistoricalChart from "./HistoricalChart";
@@ -24,8 +24,12 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const [flashAmount, setFlashAmount] = useState("");
   const [ownerParam, setOwnerParam] = useState("");
   const [simulateAmount, setSimulateAmount] = useState("");
+  const [marketSymbols, setMarketSymbols] = useState<Record<string, { loan: string; coll: string }>>({});
 
+  const publicClient = usePublicClient();
   const factory = addresses?.factory && addresses.factory !== ZERO ? addresses.factory : undefined;
+  const timelock = addresses?.timelock && addresses.timelock !== ZERO ? addresses.timelock : undefined;
+
   const { data: deployedMarkets } = useReadContract({
     address: factory,
     abi: MATRIX_FACTORY_ABI,
@@ -46,6 +50,34 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const { data: paused } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "paused" });
   const { data: dist } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getDistanceToLiquidation", args: address ? [address] : undefined });
   const { data: rates } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getAnnualizedRates" });
+  const { data: availLiq } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "availableLiquidity" });
+  const { data: selectedSymbols } = useReadContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: "getSymbols" });
+
+  // Fetch symbols for all factory-discovered markets
+  useEffect(() => {
+    if (!publicClient || !deployedMarkets || !Array.isArray(deployedMarkets)) return;
+    const markets = deployedMarkets as Address[];
+    (async () => {
+      const updates: Record<string, { loan: string; coll: string }> = {};
+      for (const m of markets) {
+        if (marketSymbols[m.toLowerCase()]) continue;
+        try {
+          const result = await publicClient.readContract({
+            address: m,
+            abi: MATRIX_MARKET_ABI,
+            functionName: "getSymbols",
+          });
+          const [loan, coll] = result as [string, string];
+          updates[m.toLowerCase()] = { loan, coll };
+        } catch {
+          updates[m.toLowerCase()] = { loan: "?", coll: "?" };
+        }
+      }
+      if (Object.keys(updates).length) {
+        setMarketSymbols(prev => ({ ...prev, ...updates }));
+      }
+    })();
+  }, [publicClient, deployedMarkets, marketSymbols]);
 
   const hfNum = hf ? Number(formatUnits(hf as bigint, 18)) : 0;
   const utilNum = util ? Number(formatUnits(util as bigint, 18)) * 100 : 0;
@@ -57,11 +89,18 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
   const flashAmtWei = parseUnits(flashAmount || "0", 18);
   const flashPremium = (flashAmtWei * 9n) / 10000n;
   const flashPremiumFmt = Number(formatUnits(flashPremium, 18)).toFixed(6);
+  const flashTotalFmt = Number(formatUnits(flashAmtWei + flashPremium, 18)).toFixed(6);
   const flashReceiverValid = isAddress(flashReceiver);
+  const flashExceedsLiq = availLiq ? flashAmtWei > (availLiq as bigint) : false;
 
   const doAction = (fn: string, args: any[]) => {
     if (!address) return;
     writeContract({ address: market, abi: MATRIX_MARKET_ABI, functionName: fn as any, args, account: address });
+  };
+
+  const doTimelock = (fn: string, args: any[]) => {
+    if (!address || !timelock) return;
+    writeContract({ address: timelock, abi: MATRIX_TIMELOCK_ABI, functionName: fn as any, args, account: address });
   };
 
   const onMax = () => {
@@ -83,18 +122,24 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     if (deployedMarkets && Array.isArray(deployedMarkets)) {
       (deployedMarkets as Address[]).forEach((m) => {
         if (!list.find(x => x.address.toLowerCase() === m.toLowerCase())) {
-          list.push({ address: m, name: `Factory ${m.slice(0, 6)}...${m.slice(-4)}`, loanSymbol: "?", collateralSymbol: "?", lltv: 0 });
+          const sym = marketSymbols[m.toLowerCase()];
+          const name = sym && sym.loan !== "?" ? `${sym.loan} / ${sym.coll}` : `Factory ${m.slice(0, 6)}...${m.slice(-4)}`;
+          list.push({ address: m, name, loanSymbol: sym?.loan || "?", collateralSymbol: sym?.coll || "?", lltv: 0 });
         }
       });
     }
     return list;
-  }, [staticMarkets, deployedMarkets]);
+  }, [staticMarkets, deployedMarkets, marketSymbols]);
+
+  const selectedName = selectedSymbols
+    ? `${(selectedSymbols as any)[0]} / ${(selectedSymbols as any)[1]}`
+    : allMarkets.find(m => m.address.toLowerCase() === market.toLowerCase())?.name || market.slice(0, 8);
 
   return (
     <div style={{ padding: 16, color: "#eee" }}>
       <h2>Isolated Markets — Full Risk Dashboard</h2>
       <p style={{ color: "#aaa", fontSize: 13 }}>
-        Multi-market selector (static + dynamic factory discovery), color-coded HF (green >1.5 / yellow >1.05 / red ≤1.05), util warning, owner controls, flash loans (premium preview), liquidation, rate curve, Max, simulate, historical charts. Ready for Sepolia E2E after Vercel redeploy.
+        Multi-market selector with dynamic factory symbols, color-coded HF/util, flash loans (premium + total repay + liquidity check), Timelock queue helpers, liquidation, rate curve, Max, simulate, historical charts. Ready for Sepolia E2E after Vercel redeploy.
       </p>
 
       {/* Market selector */}
@@ -105,6 +150,7 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
             <option key={m.address} value={m.address}>{m.name}</option>
           ))}
         </select>
+        <span style={{ marginLeft: 12, color: "#60a5fa", fontSize: 12 }}>Selected: {selectedName}</span>
         {factory && <span style={{ marginLeft: 12, color: "#60a5fa", fontSize: 12 }}>Factory: {factory.slice(0, 6)}... ({(deployedMarkets as any)?.length || 0} discovered)</span>}
         {eMode && <span style={{ marginLeft: 12, color: "#60a5fa" }}>E-Mode ON (LLTV {effectiveLltv ? Number(formatUnits(effectiveLltv as bigint, 18)).toFixed(2) : ""})</span>}
         {paused && <span style={{ marginLeft: 12, color: "#f87171" }}>PAUSED</span>}
@@ -131,6 +177,10 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
         <div style={{ background: "#1a1a1a", padding: 10, borderRadius: 6 }}>
           <div style={{ fontSize: 11, color: "#888" }}>Supply / Borrow APY</div>
           <div style={{ fontSize: 16 }}>{rates ? `${Number(formatUnits((rates as any)[1], 18) * 100).toFixed(2)}% / ${Number(formatUnits((rates as any)[0], 18) * 100).toFixed(2)}%` : "—"}</div>
+        </div>
+        <div style={{ background: "#1a1a1a", padding: 10, borderRadius: 6 }}>
+          <div style={{ fontSize: 11, color: "#888" }}>Available Liquidity</div>
+          <div style={{ fontSize: 16 }}>{fmt(availLiq as bigint)}</div>
         </div>
       </div>
 
@@ -177,29 +227,45 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       {/* Flash loan */}
       <div style={{ background: "#1a1a1a", padding: 12, borderRadius: 8, marginBottom: 16 }}>
         <div style={{ fontSize: 13, marginBottom: 6 }}>Flash Loan (9 bps premium to reserves)</div>
-        <input value={flashReceiver} onChange={e => setFlashReceiver(e.target.value)} placeholder="Receiver address" style={{ background: "#222", color: "#fff", padding: 6, marginRight: 8, width: 280 }} />
+        <input value={flashReceiver} onChange={e => setFlashReceiver(e.target.value)} placeholder="Receiver address (must implement onFlashLoan)" style={{ background: "#222", color: "#fff", padding: 6, marginRight: 8, width: 320 }} />
         <input value={flashAmount} onChange={e => setFlashAmount(e.target.value)} placeholder="Amount" style={{ background: "#222", color: "#fff", padding: 6, width: 120 }} />
         <button
-          disabled={isPending || !flashReceiverValid || flashAmtWei === 0n}
+          disabled={isPending || !flashReceiverValid || flashAmtWei === 0n || flashExceedsLiq}
           onClick={() => doAction("flashLoan", [flashReceiver as Address, flashAmtWei, "0x"])}
-          style={{ marginLeft: 8, background: flashReceiverValid ? "#05a" : "#555", color: "#fff" }}
+          style={{ marginLeft: 8, background: flashReceiverValid && !flashExceedsLiq ? "#05a" : "#555", color: "#fff" }}
         >
           Flash
         </button>
-        <div style={{ fontSize: 12, color: "#aaa", marginTop: 6 }}>
-          Premium preview: {flashPremiumFmt} (9 bps) · Receiver {flashReceiverValid ? "valid" : "invalid address"}
+        <div style={{ fontSize: 12, color: flashExceedsLiq ? "#f87171" : "#aaa", marginTop: 6 }}>
+          Premium: {flashPremiumFmt} · Total to repay: {flashTotalFmt} · Available liquidity: {fmt(availLiq as bigint)}
+          {flashExceedsLiq && " · Exceeds available liquidity"}
+          <br />
+          Receiver must implement onFlashLoan(address,uint256,uint256,bytes) and approve the market for amount + premium.
         </div>
       </div>
 
       {/* Owner controls (basic) */}
       <div style={{ background: "#1a1a1a", padding: 12, borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ fontSize: 13, marginBottom: 6 }}>Owner Controls (requires ownership; use Timelock for delayed changes — see docs/TIMELOCK-FRONTEND.md)</div>
+        <div style={{ fontSize: 13, marginBottom: 6 }}>Owner Controls (direct — use when market is owned by EOA; for Timelock see below)</div>
         <input value={ownerParam} onChange={e => setOwnerParam(e.target.value)} placeholder="e.g. 0.15 for RF or LLTV" style={{ background: "#222", color: "#fff", padding: 6, width: 200 }} />
         <button onClick={() => doAction("setReserveFactor", [parseUnits(ownerParam || "0", 18)])} style={{ marginLeft: 8 }}>Set RF</button>
         <button onClick={() => doAction("setEMode", [parseUnits(ownerParam || "0", 18)])} style={{ marginLeft: 8 }}>Set E-Mode</button>
         <button onClick={() => doAction("setPaused", [true])} style={{ marginLeft: 8 }}>Pause</button>
         <button onClick={() => doAction("setPaused", [false])} style={{ marginLeft: 8 }}>Unpause</button>
       </div>
+
+      {/* Timelock queue helpers */}
+      {timelock && (
+        <div style={{ background: "#1a1a1a", padding: 12, borderRadius: 8, marginBottom: 16 }}>
+          <div style={{ fontSize: 13, marginBottom: 6 }}>Timelock Queue Helpers (market ownership must be transferred to Timelock)</div>
+          <div style={{ fontSize: 12, color: "#60a5fa", marginBottom: 6 }}>Timelock: {timelock.slice(0, 6)}...{timelock.slice(-4)} · Delay enforced on-chain</div>
+          <input value={ownerParam} onChange={e => setOwnerParam(e.target.value)} placeholder="RF / LLTV / etc (WAD)" style={{ background: "#222", color: "#fff", padding: 6, width: 180 }} />
+          <button onClick={() => doTimelock("queueSetReserveFactor", [market, parseUnits(ownerParam || "0", 18)])} style={{ marginLeft: 8 }}>Queue RF</button>
+          <button onClick={() => doTimelock("queueSetEMode", [market, parseUnits(ownerParam || "0", 18)])} style={{ marginLeft: 8 }}>Queue E-Mode</button>
+          <button onClick={() => doTimelock("queueSetPaused", [market, true])} style={{ marginLeft: 8 }}>Queue Pause</button>
+          <div style={{ fontSize: 11, color: "#888", marginTop: 6 }}>After delay, call execute(id) from any address. See docs/TIMELOCK-FRONTEND.md and TIMELOCK-EXAMPLES.md.</div>
+        </div>
+      )}
 
       <HistoricalChart />
     </div>
