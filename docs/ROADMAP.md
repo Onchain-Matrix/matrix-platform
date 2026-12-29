@@ -49,6 +49,13 @@
 - [x] Factory market tracking (deployedMarkets array + views)
 - [x] Timelock integration examples (docs/TIMELOCK-EXAMPLES.md)
 - [x] Enhanced Sepolia upgrade / verification notes
+- [x] **UUPS upgrade support** (MatrixMarketUpgradeable inherits UUPSUpgradeable + _authorizeUpgrade)
+- [x] Flash loan safety improvements (balance checks for premium)
+- [x] Protocol reserves withdrawal (withdrawReserves)
+- [x] Factory e-mode deploy (deployMarketWithEMode) + market details view
+- [x] New audit tests (MatrixMarketUUPS.t.sol: upgrade auth, flash premium, reserves, e-mode)
+- [x] Frontend ABI extended for pause / incentive / reserves
+- [x] Updated testing checklist and Sepolia upgrade docs for new flows
 
 ## In Progress / Next
 
@@ -57,8 +64,9 @@
 - [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches)
 - [ ] Actual mainnet deploys + address book population
 - [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — docs added)
-- [ ] UUPS upgrade path verification on Sepolia proxy (impl needs UUPSUpgradeable inheritance for full support)
 - [ ] Frontend flash loan UI (optional)
+- [ ] Owner controls UI for pause and liquidation incentive
+- [ ] Multi-market factory discovery in frontend
 
 ## Testing Window
 
@@ -70,4 +78,4 @@ See `docs/TESTING-DEC29.md` for the checklist.
 
 Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
-Last updated: 2026-12-29 (post e-mode UI + charts auto-fetch + invariants + factory tracking + timelock docs)
+Last updated: 2026-12-29 (post UUPS + flash safety + reserves withdrawal + factory e-mode + new tests + docs)
