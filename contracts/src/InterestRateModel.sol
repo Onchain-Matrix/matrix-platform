@@ -6,8 +6,7 @@ import "./interfaces/IIRM.sol";
 /**
  * @title InterestRateModel
  * @notice Two-slope interest rate model with an optimal utilization kink.
- * Similar in shape to Aave/Compound models: low slope below kink, steep slope above.
- * Rates are per-second so they can be accrued continuously.
+ * Rates are per-second for continuous accrual.
  */
 contract InterestRateModel is IIRM {
     uint256 public immutable optimalUtilization;
@@ -23,6 +22,14 @@ contract InterestRateModel is IIRM {
         slope2PerSecond = _s2;
     }
 
+    /// @notice Default constructor for tests that omit parameters (conservative curve)
+    constructor() {
+        optimalUtilization = 0.8e18;
+        baseRatePerSecond = 0;
+        slope1PerSecond = 0.04e18 / 365 days;
+        slope2PerSecond = 0.6e18 / 365 days;
+    }
+
     function borrowRate(uint256 utilization) public view returns (uint256) {
         if (utilization <= optimalUtilization) {
             return baseRatePerSecond + (utilization * slope1PerSecond) / optimalUtilization;
@@ -31,8 +38,6 @@ contract InterestRateModel is IIRM {
         return baseRatePerSecond + slope1PerSecond + (excess * slope2PerSecond) / (1e18 - optimalUtilization);
     }
 
-    /// @notice Supply rate = borrow rate * utilization * (1 - reserve factor).
-    /// Reserve factor is fixed at 10% for now.
     function supplyRate(uint256 utilization) external view returns (uint256) {
         uint256 br = borrowRate(utilization);
         uint256 reserveFactor = 0.1e18;
