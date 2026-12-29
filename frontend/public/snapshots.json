@@ -174,5 +174,37 @@
     "borrowAPYCont": "6.3%",
     "supplyAPYSimple": "4.0%",
     "borrowAPYSimple": "6.1%"
+  },
+  {
+    "timestamp": 1735639200,
+    "util": "0.78",
+    "supplyAPYCont": "6.2%",
+    "borrowAPYCont": "9.4%",
+    "supplyAPYSimple": "6.0%",
+    "borrowAPYSimple": "9.1%"
+  },
+  {
+    "timestamp": 1735672800,
+    "util": "0.85",
+    "supplyAPYCont": "7.1%",
+    "borrowAPYCont": "11.2%",
+    "supplyAPYSimple": "6.8%",
+    "borrowAPYSimple": "10.7%"
+  },
+  {
+    "timestamp": 1735706400,
+    "util": "0.91",
+    "supplyAPYCont": "8.0%",
+    "borrowAPYCont": "13.5%",
+    "supplyAPYSimple": "7.6%",
+    "borrowAPYSimple": "12.8%"
+  },
+  {
+    "timestamp": 1735740000,
+    "util": "0.68",
+    "supplyAPYCont": "5.2%",
+    "borrowAPYCont": "7.9%",
+    "supplyAPYSimple": "5.0%",
+    "borrowAPYSimple": "7.6%"
   }
 ]

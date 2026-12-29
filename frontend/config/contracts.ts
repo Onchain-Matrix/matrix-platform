@@ -139,6 +139,18 @@ export const MATRIX_FACTORY_ABI = [
     { name: "lltv", type: "uint256" },
     { name: "eModeLLTV", type: "uint256" }
   ], outputs: [{ name: "market", type: "address" }] },
+  { name: "deployMarketFull", type: "function", stateMutability: "nonpayable", inputs: [
+    { name: "loanToken", type: "address" },
+    { name: "collateralToken", type: "address" },
+    { name: "oracle", type: "address" },
+    { name: "irm", type: "address" },
+    { name: "lltv", type: "uint256" },
+    { name: "reserveFactor", type: "uint256" },
+    { name: "supplyCap", type: "uint256" },
+    { name: "borrowCap", type: "uint256" },
+    { name: "debtCeiling", type: "uint256" },
+    { name: "eModeLLTV", type: "uint256" }
+  ], outputs: [{ name: "market", type: "address" }] },
 ] as const;
 
 export const MARKET_ADDRESSES: Record<number, `0x${string}`> = Object.fromEntries(

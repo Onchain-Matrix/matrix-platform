@@ -10,6 +10,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  * One market per collateral/loan pair. Owner-controlled. Supports multi-market deployments.
  * After deploy, update frontend address book / markets.ts.
  * Tracks all deployed markets for discovery. Supports post-deploy parameter setting including e-mode.
+ * Includes deployMarketFull for one-shot configuration of RF, caps, debt ceiling, and e-mode.
  */
 contract MatrixFactory {
     address public immutable implementation;
@@ -82,6 +83,35 @@ contract MatrixFactory {
         uint256 eModeLLTV
     ) external onlyOwner returns (address market) {
         market = deployMarket(loanToken, collateralToken, oracle, irm, lltv);
+        if (eModeLLTV > 0) {
+            MatrixMarketUpgradeable(market).setEMode(eModeLLTV);
+        }
+    }
+
+    /// @notice One-shot deploy with full risk parameters: RF, caps, debt ceiling, and optional e-mode.
+    /// Ideal for RWA markets and mainnet readiness.
+    function deployMarketFull(
+        address loanToken,
+        address collateralToken,
+        address oracle,
+        address irm,
+        uint256 lltv,
+        uint256 reserveFactor,
+        uint256 supplyCap,
+        uint256 borrowCap,
+        uint256 debtCeiling,
+        uint256 eModeLLTV
+    ) external onlyOwner returns (address market) {
+        market = deployMarket(loanToken, collateralToken, oracle, irm, lltv);
+        if (reserveFactor > 0) {
+            MatrixMarketUpgradeable(market).setReserveFactor(reserveFactor);
+        }
+        if (supplyCap > 0 || borrowCap > 0) {
+            MatrixMarketUpgradeable(market).setCaps(supplyCap, borrowCap);
+        }
+        if (debtCeiling > 0) {
+            MatrixMarketUpgradeable(market).setDebtCeiling(debtCeiling);
+        }
         if (eModeLLTV > 0) {
             MatrixMarketUpgradeable(market).setEMode(eModeLLTV);
         }
