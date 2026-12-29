@@ -6,7 +6,7 @@ User available for end-to-end testing on Sepolia.
 - Wallet with Sepolia ETH for gas
 - Sepolia USDC (or mock) for supply/borrow
 - Connected to Sepolia network
-- Frontend redeployed if needed (Vercel) — Owner Controls, flash loan UI, util headroom, distance-to-liquidation, close factor, liquidation UI, rate curve samples, and Max buttons now available
+- Frontend redeployed if needed (Vercel) — Owner Controls, flash loan UI, util headroom, distance-to-liquidation, close factor, liquidation UI, rate curve samples, Max buttons, and Simulate HF preview now available
 
 ## Live addresses (Sepolia)
 - Market Proxy: `0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804`
@@ -43,6 +43,8 @@ User available for end-to-end testing on Sepolia.
 24. **Timelock**: deploy via DeployTimelock.s.sol, transfer ownership, queue a parameter change, wait delay, execute
 
 ## Notes
+- **Important**: MatrixMarketUpgradeable.sol is now a full implementation (previously a placeholder). Deploy a fresh proxy via DeploySepoliaTest.s.sol or upgrade the existing Sepolia proxy from the owner to pick up the new logic.
+
 - Frontend changes need a Vercel redeploy to appear (Owner Controls, flash loan UI, util headroom, dynamic markets, distance/close factor, liquidation UI, rate curve, Max buttons)
 - Contract upgrades require a new implementation + upgrade tx from owner (see docs/SEPOLIA-UPGRADE.md)
 - Caps, reserve factor, debt ceiling, e-mode, pause, and liquidation incentive are owner-configurable via UI or direct calls

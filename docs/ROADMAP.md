@@ -90,6 +90,14 @@
 - [x] **docs/SEPOLIA-E2E.md** for Dec 29 testing window
 - [x] **Audit test for available-to-borrow constraints** (MatrixMarketAvailable.t.sol)
 
+
+- [x] **Full MatrixMarketUpgradeable core implementation** (index-based shares, continuous accrual, e-mode, RF, caps, debt ceiling, util cap, flash loans with exact premium pull, close factor, UUPS, all required views including getAvailableToBorrow / getRiskIndicators / getMarketDetails / getSymbols)
+- [x] InterestRateModel default constructor for test compatibility
+- [x] New audit tests (MatrixMarketCoreParity.t.sol: index consistency, e-mode+util interaction, flash exact, distance under e-mode, available-to-borrow min)
+- [x] Frontend simulate HF preview after action (MarketsView)
+- [x] Enriched historical snapshots.json sample
+- [x] Updated MAINNET-READINESS.md and AUDIT-NOTES.md
+
 ## In Progress / Next
 
 - [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes)
@@ -98,7 +106,7 @@
 - [ ] Actual mainnet deploys + address book population
 - [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — helpers + docs + deploy script added)
 - [ ] Frontend flash loan UI polish (receiver contract examples — now documented + deployable)
-- [ ] Interest accrual preview / simulate HF after action in frontend
+- [x] Interest accrual preview / simulate HF after action in frontend (basic preview added)
 
 ## Testing Window
 
@@ -110,4 +118,4 @@ See `docs/TESTING-DEC29.md` and `docs/SEPOLIA-E2E.md` for the checklist and one-
 
 Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
-Last updated: 2026-12-29 (post getAvailableToBorrow + frontend balances/Max + admin events + Sepolia one-shot deploy + audit test)
+Last updated: 2026-12-30 (full MatrixMarketUpgradeable implementation + core parity tests + simulate HF preview + docs)

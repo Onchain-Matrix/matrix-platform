@@ -337,6 +337,21 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
       </div>
 
       <div className="card" style={{ marginBottom: 16 }}>
+        <h3>Simulate Action (preview)</h3>
+        <p style={{ fontSize: 12, color: "#aaa" }}>
+          Rough estimate of health factor after the selected action (ignores interest accrual during the tx).
+          Useful for testing borrow/withdraw limits on Sepolia before confirming.
+        </p>
+        <div style={{ marginTop: 8, fontSize: 13 }}>
+          {amount && pos && rsk ? (
+            <SimulatePreview action={action} amount={amount} pos={pos} rsk={rsk} details={det} />
+          ) : (
+            <span style={{ color: "#666" }}>Enter an amount to preview HF impact</span>
+          )}
+        </div>
+      </div>
+
+      <div className="card" style={{ marginBottom: 16 }}>
         <h3>Liquidate Unhealthy Position</h3>
         <p style={{ fontSize: 12, color: "#aaa" }}>Enter borrower address and repay amount (respects close factor: 50% or 100% below 0.95 HF). Test by making a position unhealthy via price drop or high borrow.</p>
         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
@@ -402,6 +417,55 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function SimulatePreview({ action, amount, pos, rsk, details }: { action: string; amount: string; pos: any; rsk: any; details: any }) {
+  const amt = Number(amount) || 0;
+  if (amt <= 0 || !pos) return null;
+
+  const supplied = Number(formatUnits(pos[0], 18));
+  const borrowed = Number(formatUnits(pos[1], 18));
+  const collateral = Number(formatUnits(pos[2], 18));
+  const currentHF = pos[3] === BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? Infinity : Number(formatUnits(pos[3], 18));
+  const lltv = details ? Number(details[5]) / 1e18 : 0.8;
+  // Rough price from risk or assume 1 for preview; better if we had price
+  const price = rsk && rsk[2] && borrowed > 0 && collateral > 0
+    ? Number(formatUnits(rsk[2], 18)) * (lltv) // approximate current price from liq price
+    : 1;
+
+  let newDebt = borrowed;
+  let newColl = collateral;
+
+  if (action === "borrow") newDebt += amt;
+  else if (action === "repay") newDebt = Math.max(0, borrowed - amt);
+  else if (action === "supplyCollateral") newColl += amt;
+  else if (action === "withdrawCollateral") newColl = Math.max(0, collateral - amt);
+  // supply/withdraw of loan token don't directly change HF in this simple model
+
+  let newHF = Infinity;
+  if (newDebt > 0 && newColl > 0) {
+    const collValue = newColl * price;
+    const maxDebt = collValue * lltv;
+    newHF = maxDebt / newDebt;
+  } else if (newDebt === 0) {
+    newHF = Infinity;
+  } else {
+    newHF = 0;
+  }
+
+  const delta = currentHF === Infinity ? "—" : (newHF - currentHF).toFixed(3);
+  const color = newHF < 1.05 ? "#f87171" : newHF < 1.2 ? "#fbbf24" : "#4ade80";
+
+  return (
+    <div>
+      Current HF: {currentHF === Infinity ? "∞" : currentHF.toFixed(3)} → Preview HF:{" "}
+      <span style={{ color }}>{newHF === Infinity ? "∞" : newHF.toFixed(3)}</span>
+      {delta !== "—" && <span> (Δ {delta})</span>}
+      <div style={{ fontSize: 11, color: "#888", marginTop: 4 }}>
+        Note: preview uses approximate price from current position; on-chain healthFactor is authoritative after the tx.
+      </div>
     </div>
   );
 }
