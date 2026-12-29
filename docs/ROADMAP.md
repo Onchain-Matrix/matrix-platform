@@ -18,20 +18,25 @@
 - [x] **Flash audit tests** (MatrixMarketAuditFlash.t.sol: exact premium, insufficient liquidity, zero amount, callback failure, paused)
 - [x] **Timelock frontend helper docs** (docs/TIMELOCK-FRONTEND.md for ownership transfer + queue flow)
 - [x] **Expanded sample snapshots** (more historical points for chart range testing)
+- [x] **Dynamic factory market symbols** (MarketsView fetches getSymbols for discovered markets and displays nice names like USDC / RWA in selector + selected label)
+- [x] **Flash loan UI further polish** (total repay amount, available liquidity check with disable + warning, clearer onFlashLoan requirement note)
+- [x] **Timelock queue helper UI** (MarketsView shows queue panel when timelock address is set in addresses.ts; buttons for queueSetReserveFactor / queueSetEMode / queueSetPaused)
+- [x] **Additional flash + symbols audit tests** (MatrixMarketAuditFlashMore.t.sol: exact premium/reserves, liquidity exceed, paused, symbols consistency)
+- [x] **Recent sample snapshots** (snapshots.json updated with Dec 2026-relative timestamps so 24h/7d range selectors filter real sample data)
 
 ## In Progress / Next
 
 - [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes)
 - [ ] More RWA markets on mainnets (deploy via factory)
-- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready)
+- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready and range-tested)
 - [ ] Actual mainnet deploys + address book population
-- [ ] Full Timelock integration with market admin functions (ownership transfer + frontend queue helper UI)
-- [ ] Frontend flash loan UI further polish (receiver validation against onFlashLoan support)
-- [ ] Dynamic factory market discovery symbols (fetch getMarketDetails / getSymbols for nice names once factory set)
+- [ ] Full Timelock integration with market admin functions (ownership transfer + frontend queue helper UI — helper panel now present; needs live address)
+- [ ] Frontend flash loan UI further polish (receiver validation against onFlashLoan support — current version has liquidity + total repay checks)
+- [ ] Dynamic factory market discovery symbols (fetch getMarketDetails / getSymbols for nice names once factory set — implemented)
 
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
-Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory field after deploy for dynamic discovery. Full MarketsView with color-coded risk indicators, chart range selector, sample snapshots, flash premium preview, and all action UIs available after Vercel redeploy.
+Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers. Full MarketsView with color-coded risk indicators, chart range selector (now with recent sample data), flash premium/total/liquidity checks, symbols for factory markets, and Timelock queue panel available after Vercel redeploy.
 
-Last updated: 2026-12-30 (Dynamic factory discovery + flash UI polish + flash audit tests + Timelock docs for Sepolia readiness)
+Last updated: 2026-12-30 (Dynamic symbols + flash liquidity/total polish + Timelock queue UI + extra audit tests + recent chart samples for Sepolia readiness)
