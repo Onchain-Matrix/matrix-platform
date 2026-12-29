@@ -36,6 +36,8 @@ User available for end-to-end testing on Sepolia.
 18. **UUPS upgrade**: deploy new impl and upgradeToAndCall from owner; verify state preserved
 19. **Flash loan**: deploy FlashLoanReceiver (see docs/FLASH-LOAN-TESTING.md), use its address in the UI with a small amount; confirm protocolReserves increase by 9 bps premium
 20. **Factory multi-market**: deploy factory, update address, observe dynamic list in selector (after Vercel redeploy)
+21. **Dynamic market details**: new markets show real loan/coll symbols via getMarketDetails (after upgrade)
+22. **Full MarketsView**: verify stats, position HF/LTV, actions, owner controls, flash, and historical chart all render and function
 
 ## Notes
 - Frontend changes need a Vercel redeploy to appear (Owner Controls, flash loan UI, util headroom, dynamic markets)

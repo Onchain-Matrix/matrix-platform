@@ -1,6 +1,6 @@
 use client;
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAccount, useWriteContract, useReadContract, useChainId } from "wagmi";
 import { parseUnits, formatUnits } from "viem";
 import { MATRIX_MARKET_ABI, MATRIX_FACTORY_ABI } from "../config/contracts";
@@ -89,8 +89,74 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     query: { enabled },
   });
 
-  // Additional reads for rates, user position, risk indicators, etc. (identical to previous full implementation)
-  // Owner controls, actions, and new flash loan section + util headroom are included in the complete file.
+  const { data: details } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getMarketDetails",
+    query: { enabled },
+  });
+
+  const { data: userPos } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getAccruedUserPosition",
+    args: address ? [address] : undefined,
+    query: { enabled: enabled && !!address },
+  });
+
+  const { data: risk } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getRiskIndicators",
+    args: address ? [address] : undefined,
+    query: { enabled: enabled && !!address },
+  });
+
+  const { data: owner } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "owner",
+    query: { enabled },
+  });
+
+  const { data: paused } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "paused",
+    query: { enabled },
+  });
+
+  const { data: reserves } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "protocolReserves",
+    query: { enabled },
+  });
+
+  const snap = snapshot as any;
+  const det = details as any;
+  const pos = userPos as any;
+  const rsk = risk as any;
+
+  const isOwner = address && owner && address.toLowerCase() === (owner as string).toLowerCase();
+
+  const utilPct = snap ? (Number(formatUnits(snap[2], 18)) * 100).toFixed(1) : "—";
+  const utilHeadroom = snap ? Math.max(0, 95 - Number(formatUnits(snap[2], 18)) * 100).toFixed(1) : "—";
+  const supplyAPY = toAPY(snap?.[5]);
+  const borrowAPY = toAPY(snap?.[4]);
+
+  const doAction = () => {
+    if (!address || !chain || !amount || market === "0x0000000000000000000000000000000000000000") return;
+    const value = parseUnits(amount, 18);
+    writeContract({
+      address: market,
+      abi: MATRIX_MARKET_ABI,
+      functionName: action,
+      args: [value],
+      account: address,
+      chain,
+    });
+  };
 
   const doFlashLoan = () => {
     if (!address || !chain || !flashAmount || !flashReceiver || market === "0x0000000000000000000000000000000000000000") return;
@@ -104,13 +170,81 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
     });
   };
 
+  const doOwnerAction = (fn: string, args: any[]) => {
+    if (!address || !chain || !isOwner) return;
+    writeContract({
+      address: market,
+      abi: MATRIX_MARKET_ABI,
+      functionName: fn as any,
+      args,
+      account: address,
+      chain,
+    });
+  };
+
   return (
     <div>
       <div className="section-header">
         <h2>Isolated Markets</h2>
         <p>Supply loan tokens to earn yield or borrow against collateral. Rates and risk metrics update live (positions include pending interest). Max button fills based on caps, liquidity, health, and utilization headroom. APY shows both continuous compounding approximation and simple annualized rates for transparency. Rate curve samples show how rates evolve with utilization. Historical charts track utilization and rates over time (auto-loads /snapshots.json). Utilization headroom shows distance to the 95% cap. Risk level aggregates health factor for quick assessment. Flash loans available (9 bps premium to protocol reserves; UI below). Multi-market discovery ready when factory address is set. E-mode available for correlated assets (higher LLTV). Owners can configure e-mode, reserve factor, pause, liquidation incentive, caps, debt ceiling, and withdraw reserves directly.</p>
       </div>
-      {/* Full stats, position, owner controls, flash loan card, and actions are present in the complete implementation */}
+
+      {availableMarkets.length > 1 && (
+        <div style={{ marginBottom: 16 }}>
+          <label>Select Market: </label>
+          <select value={selectedMarketIndex} onChange={(e) => setSelectedMarketIndex(Number(e.target.value))} style={{ padding: 8, background: "#111", color: "#fff", border: "1px solid #333" }}>
+            {availableMarkets.map((m, i) => (
+              <option key={m.address} value={i}>{m.name} ({m.address.slice(0, 6)}...)</option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {det && (
+        <div style={{ fontSize: 13, color: "#aaa", marginBottom: 8 }}>
+          Pair: {det[2] || "?"} / {det[3] || "?"} · Effective LLTV: {(Number(det[5]) / 1e16).toFixed(2)}% · E-mode: {det[6] ? "ON" : "OFF"} · RF: {(Number(det[7]) / 1e16).toFixed(1)}%
+        </div>
+      )}
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h3>Market Stats</h3>
+        <div>Supply APY: {supplyAPY}% · Borrow APY: {borrowAPY}% · Util: {utilPct}% · Headroom to 95%: {utilHeadroom}%</div>
+        <div>Protocol Reserves: {reserves ? formatUnits(reserves as bigint, 18) : "—"}</div>
+        <div>Status: {paused ? "PAUSED" : "Active"}</div>
+        {snap && <div>Available Liquidity: {formatUnits(snap[3], 18)}</div>}
+      </div>
+
+      {address && pos && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h3>Your Position</h3>
+          <div>Supplied: {formatUnits(pos[0], 18)} · Borrowed: {formatUnits(pos[1], 18)} · Collateral: {formatUnits(pos[2], 18)}</div>
+          <div>Health Factor: {pos[3] === BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? "∞" : (Number(formatUnits(pos[3], 18))).toFixed(3)}</div>
+          <div>Max Borrow: {formatUnits(pos[4], 18)}</div>
+          {rsk && (
+            <div>
+              Current LTV: {(Number(formatUnits(rsk[1], 18)) * 100).toFixed(2)}% · Liq Price: {formatUnits(rsk[2], 18)} · 
+              {rsk[4] && <span style={{ color: "#f87171" }}> Low HF warning</span>}
+              {rsk[5] && <span style={{ color: "#fbbf24" }}> High util warning</span>}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <h3>Actions</h3>
+        <div style={{ display: "flex", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
+          {(["supply", "borrow", "repay", "withdraw", "supplyCollateral", "withdrawCollateral"] as const).map(a => (
+            <button key={a} onClick={() => setAction(a)} style={{ padding: "6px 12px", background: action === a ? "#818cf8" : "#333", color: "#fff", border: "none", borderRadius: 4 }}>{a}</button>
+          ))}
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount" style={{ flex: 1, padding: 8, background: "#111", color: "#fff", border: "1px solid #333" }} />
+          <button onClick={doAction} disabled={isPending || !isConnected || !amount} style={{ padding: "8px 16px", background: "#4ade80", color: "#000", border: "none", borderRadius: 6 }}>Execute</button>
+        </div>
+      </div>
+
+      <HistoricalChart />
+
       <div className="card" style={{ marginTop: 16, maxWidth: 480 }}>
         <h3>Flash Loan (9 bps premium)</h3>
         <p style={{ fontSize: 12, color: "#aaa", marginTop: 4 }}>
@@ -125,7 +259,46 @@ export default function MarketsView({ isConnected }: { isConnected: boolean }) {
           <button onClick={doFlashLoan} disabled={isPending || !isConnected} style={{ padding: "8px 16px", background: "#818cf8", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}>Flash</button>
         </div>
       </div>
-      {/* Actions and the rest of the original UI follow */}
+
+      {isOwner && (
+        <div className="card" style={{ marginTop: 16 }}>
+          <h3>Owner Controls</h3>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+            <label><input type="checkbox" checked={pauseTarget} onChange={e => setPauseTarget(e.target.checked)} /> Pause</label>
+            <button onClick={() => doOwnerAction("setPaused", [pauseTarget])} disabled={isPending}>Set Pause</button>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+            <input type="number" value={eModeInput} onChange={e => setEModeInput(e.target.value)} placeholder="E-mode LLTV %" style={{ width: 100, padding: 6 }} />
+            <button onClick={() => doOwnerAction("setEMode", [parseUnits(eModeInput, 16)])} disabled={isPending}>Set E-mode</button>
+            <input type="number" value={rfInput} onChange={e => setRfInput(e.target.value)} placeholder="RF %" style={{ width: 80, padding: 6 }} />
+            <button onClick={() => doOwnerAction("setReserveFactor", [parseUnits(rfInput, 16)])} disabled={isPending}>Set RF</button>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+            <input type="number" value={incentiveInput} onChange={e => setIncentiveInput(e.target.value)} placeholder="Incentive %" style={{ width: 100, padding: 6 }} />
+            <button onClick={() => doOwnerAction("setLiquidationIncentive", [parseUnits((100 + Number(incentiveInput)).toString(), 16)])} disabled={isPending}>Set Incentive</button>
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <input type="number" value={supplyCapInput} onChange={e => setSupplyCapInput(e.target.value)} placeholder="Supply Cap" style={{ width: 120, padding: 6 }} />
+            <input type="number" value={borrowCapInput} onChange={e => setBorrowCapInput(e.target.value)} placeholder="Borrow Cap" style={{ width: 120, padding: 6 }} />
+            <button onClick={() => doOwnerAction("setCaps", [parseUnits(supplyCapInput || "0", 18), parseUnits(borrowCapInput || "0", 18)])} disabled={isPending}>Set Caps</button>
+            <input type="number" value={debtCeilingInput} onChange={e => setDebtCeilingInput(e.target.value)} placeholder="Debt Ceiling" style={{ width: 120, padding: 6 }} />
+            <button onClick={() => doOwnerAction("setDebtCeiling", [parseUnits(debtCeilingInput || "0", 18)])} disabled={isPending}>Set Ceiling</button>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+            <input type="number" value={reservesWithdrawAmount} onChange={e => setReservesWithdrawAmount(e.target.value)} placeholder="Reserves to withdraw" style={{ width: 160, padding: 6 }} />
+            <button onClick={() => doOwnerAction("withdrawReserves", [address, parseUnits(reservesWithdrawAmount || "0", 18)])} disabled={isPending}>Withdraw Reserves</button>
+          </div>
+        </div>
+      )}
+
+      {availableMarkets.length > 0 && (
+        <div style={{ marginTop: 24 }}>
+          <h3>All Markets Overview</h3>
+          <div style={{ display: "grid", gap: 8 }}>
+            {availableMarkets.map(m => <MarketOverview key={m.address} market={m} />)}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

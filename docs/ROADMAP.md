@@ -70,6 +70,9 @@
 - [x] **FlashLoanReceiver.sol** + DeployFlashReceiver.s.sol + tests for easy end-to-end flash loan testing on Sepolia
 - [x] **docs/FLASH-LOAN-TESTING.md** guide
 - [x] **docs/MAINNET-READINESS.md** checklist
+- [x] **Dynamic market details (getSymbols + getMarketDetails views)** on MatrixMarketUpgradeable for loan/coll symbols, LLTVs, RF, e-mode status
+- [x] **Frontend dynamic market naming & full MarketsView** (complete UI with selector, stats, position, actions, owner controls, flash, charts; uses getMarketDetails for pair display)
+- [x] **MatrixMarketSymbols.t.sol** audit tests for symbols and details (incl. e-mode effect)
 
 ## In Progress / Next
 
@@ -79,7 +82,7 @@
 - [ ] Actual mainnet deploys + address book population
 - [ ] Full Timelock integration with market admin functions (transfer ownership + queue examples — helpers + docs added)
 - [ ] Frontend flash loan UI polish (receiver contract examples — now documented + deployable)
-- [ ] Dynamic market details (loan/coll symbols from getMarketDetails)
+- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches)
 
 ## Testing Window
 
@@ -91,4 +94,4 @@ See `docs/TESTING-DEC29.md` for the checklist.
 
 Multi-market factory, configurable reserve factor, e-mode, historical charts, audit tests, governance stubs, mainnet readiness, risk dashboard polish.
 
-Last updated: 2026-12-29 (post flash receiver + mainnet readiness docs + extra tests)
+Last updated: 2026-12-29 (post dynamic market details + full MarketsView UI + symbols tests)

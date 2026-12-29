@@ -86,6 +86,19 @@ export const MATRIX_MARKET_ABI = [
   { name: "setPaused", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_paused", type: "bool" }], outputs: [] },
   { name: "setLiquidationIncentive", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_incentive", type: "uint256" }], outputs: [] },
   { name: "withdrawReserves", type: "function", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [] },
+  { name: "getSymbols", type: "function", stateMutability: "view", inputs: [], outputs: [{ name: "loanSymbol", type: "string" }, { name: "collSymbol", type: "string" }] },
+  { name: "getMarketDetails", type: "function", stateMutability: "view", inputs: [], outputs: [
+    { name: "loan", type: "address" },
+    { name: "coll", type: "address" },
+    { name: "loanSym", type: "string" },
+    { name: "collSym", type: "string" },
+    { name: "baseLltv", type: "uint256" },
+    { name: "effectiveLltv", type: "uint256" },
+    { name: "eMode", type: "bool" },
+    { name: "rf", type: "uint256" }
+  ] },
+  { name: "loanToken", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+  { name: "collateralToken", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
 ] as const;
 
 export const MATRIX_FACTORY_ABI = [

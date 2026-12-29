@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
@@ -445,6 +446,39 @@ contract MatrixMarketUpgradeable is Ownable, ReentrancyGuard, UUPSUpgradeable {
         borrowCapacity = maxBorrow(user);
         lowHFWarning = hf < 1.2e18 && hf != type(uint256).max;
         highUtilWarning = getUtilization() > 0.8e18;
+    }
+
+
+    function getSymbols() public view returns (string memory loanSymbol, string memory collSymbol) {
+        try IERC20Metadata(loanToken).symbol() returns (string memory s) {
+            loanSymbol = s;
+        } catch {
+            loanSymbol = "UNKNOWN";
+        }
+        try IERC20Metadata(collateralToken).symbol() returns (string memory s) {
+            collSymbol = s;
+        } catch {
+            collSymbol = "UNKNOWN";
+        }
+    }
+
+    function getMarketDetails() public view returns (
+        address loan,
+        address coll,
+        string memory loanSym,
+        string memory collSym,
+        uint256 baseLltv,
+        uint256 effectiveLltv,
+        bool eMode,
+        uint256 rf
+    ) {
+        loan = loanToken;
+        coll = collateralToken;
+        (loanSym, collSym) = getSymbols();
+        baseLltv = baseLLTV;
+        effectiveLltv = getEffectiveLLTV();
+        eMode = eModeEnabled;
+        rf = reserveFactor;
     }
 
     function getFlashLoanPremium(uint256 amount) public pure returns (uint256) {
