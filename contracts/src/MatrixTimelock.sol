@@ -6,15 +6,16 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 /**
  * @title MatrixTimelock
  * @notice Minimal timelock stub for governance of MatrixMarket parameters.
- * Queues parameter changes (reserve factor, caps, e-mode, debt ceiling, pause, incentive, reserves withdraw) with a delay.
+ * Queues parameter changes (reserve factor, caps, e-mode, debt ceiling, pause, incentive, reserves withdraw, ownership transfer) with a delay.
  * For mainnet readiness. Not a full OZ TimelockController; intended as a starting point.
  * Owner (or future DAO) proposes; after delay, anyone can execute.
  * Convenience helpers encode common admin calls for easier queuing.
- * Supports cancel before execution.
+ * Supports cancel before execution. Proposal IDs include a nonce to avoid collisions.
  */
 contract MatrixTimelock is Ownable {
     uint256 public constant MIN_DELAY = 1 hours; // for testing; increase on mainnet
     uint256 public delay = 2 days;
+    uint256 public nonce;
 
     struct Proposal {
         address target;
@@ -42,7 +43,7 @@ contract MatrixTimelock is Ownable {
     }
 
     function _queue(address target, bytes memory data) internal returns (bytes32 id) {
-        id = keccak256(abi.encode(target, data, block.timestamp));
+        id = keccak256(abi.encode(target, data, block.timestamp, nonce++));
         require(proposals[id].eta == 0, "already queued");
         uint256 eta = block.timestamp + delay;
         proposals[id] = Proposal(target, data, eta, false, false);
@@ -82,6 +83,12 @@ contract MatrixTimelock is Ownable {
 
     function queueWithdrawReserves(address market, address to, uint256 amount) external onlyOwner returns (bytes32) {
         bytes memory data = abi.encodeWithSignature("withdrawReserves(address,uint256)", to, amount);
+        return _queue(market, data);
+    }
+
+    /// @notice Queue a transfer of market ownership (e.g. to a DAO or new admin)
+    function queueTransferOwnership(address market, address newOwner) external onlyOwner returns (bytes32) {
+        bytes memory data = abi.encodeWithSignature("transferOwnership(address)", newOwner);
         return _queue(market, data);
     }
 
