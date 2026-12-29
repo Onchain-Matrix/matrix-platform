@@ -1,31 +1,30 @@
-# Audit Readiness Notes
+# Audit Notes
 
-Toward full Aave V3 / Morpho parity and production readiness.
+## Coverage Summary (as of 2026-12-30)
 
-## Current Coverage
-- Core actions (supply/borrow/repay/withdraw/collateral/liquidate) with index-based accrual
-- Caps, debt ceiling, utilization cap, pause
-- E-mode for correlated assets
-- Reserve factor + protocol reserves + flash loan premium (9 bps)
-- Variable close factor (50% / 100% at HF < 0.95)
-- UUPS upgradeable + factory
-- Timelock stub with helpers + cancel
-- Extensive unit / fuzz / edge tests (see contracts/test/)
+Core actions (supply/borrow/repay/withdraw/collateral/liquidate), interest accrual + reserve split, flash loans (9 bps premium), e-mode LLTV, caps, debt ceiling, utilization cap, pause, close factor, UUPS upgrade authorization, and factory tracking are exercised by:
 
-## Recommended Next for Audit
-- Formal verification of health factor / close factor / seize math (e.g., Certora or Foundry invariants)
-- Multi-user simultaneous actions and interest accrual precision under high util
-- Oracle failure modes (stale price, zero price)
-- Flash loan reentrancy / callback safety (already nonReentrant + balance check)
-- Storage layout verification for future upgrades
-- Gas optimization review
-- External audit engagement after more RWA markets deployed
+- MatrixMarketAudit.t.sol / AuditExtra.t.sol
+- MatrixMarketRisk.t.sol / RiskExtra.t.sol
+- MatrixMarketFuzz.t.sol / FuzzExtra.t.sol
+- MatrixMarketInvariants.t.sol
+- MatrixMarketEMode.t.sol
+- MatrixMarketLiquidationEdge.t.sol
+- MatrixMarketAvailable.t.sol
+- MatrixMarketCoreParity.t.sol (new: index consistency, e-mode+util, flash exact pull, distance under e-mode, available-to-borrow min)
+- MatrixMarketFactory.t.sol / MatrixTimelock.t.sol / MatrixMarketUUPS.t.sol / MatrixMarketSymbols.t.sol
 
 ## Formal Verification Candidates
-- `healthFactor >= 1e18` after borrow / withdrawCollateral
-- Close factor logic matches HF threshold
-- Shares * index consistency after accrue + actions
-- Reserves = RF * interest + flash premiums
-- Utilization never exceeds 95% post-borrow
+- Index monotonicity and share-asset consistency under concurrent accrual
+- Health factor never drops below 1 after a successful borrow or collateral withdraw
+- Close-factor enforcement and seize amount ≤ collateral
+- Flash loan premium always accrues to protocolReserves and balance invariant holds
+- Utilization cap and debt ceiling cannot be exceeded
 
-Last updated: 2026-12-29
+## Known Limitations / Next
+- Interest accrual in views is based on last accrued indices (callers should accrueInterest or accept slight staleness)
+- No isolation mode debt ceiling per collateral beyond the single debtCeiling
+- No multi-asset collateral in one market (by design for isolated markets)
+- Timelock is a stub; full DAO integration still open
+
+Recommend professional audit before mainnet TVL > $1M.
