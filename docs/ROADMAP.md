@@ -33,20 +33,24 @@
 - [x] **E-mode bounds fuzz tests** (MatrixMarketFuzzEModeBounds.t.sol: valid/invalid LLTV ranges, maxBorrow scaling)
 - [x] **Risk warning banner** (MarketsView shows caution/critical banner for HF < 1.2 or util > 85%)
 - [x] **Multi-market Sepolia testing guide** (docs/MULTI-MARKET-SEPOLIA.md with step-by-step for factory + e-mode market)
+- [x] **Edge-case audit tests** (MatrixMarketAuditEdges.t.sol: exact util cap, debt ceiling under e-mode, flash premium to reserves, share rounding fairness, multi-user RF fairness, e-mode liquidation capacity)
+- [x] **Indexer frontend export** (backend/indexer.ts now optionally writes normalized snapshots to frontend/public/snapshots.json via FRONTEND_SNAPSHOTS=1 for live chart testing)
+- [x] **Factory full market info** (MatrixFactory.getFullMarketInfo returns base/effective LLTV, caps, ceiling, reserves, paused for richer risk dashboards)
+- [x] **Sepolia E2E checklist** (docs/SEPOLIA-E2E-CHECKLIST.md covering multi-market flows, flash, Timelock, risk observations for the testing window)
 
 ## In Progress / Next
 
-- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz added; more formal still open)
+- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz + edges added; more formal still open)
 - [ ] More RWA markets on mainnets (deploy via factory)
-- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready and range-tested; points toggle added)
+- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready and range-tested; points toggle added; indexer can write frontend file)
 - [ ] Actual mainnet deploys + address book population
 - [ ] Full Timelock integration with market admin functions (ownership transfer + frontend queue helper UI — helper panel now present; needs live address)
 - [ ] Frontend flash loan UI further polish (receiver validation against onFlashLoan support — current version has liquidity + total repay checks)
-- [ ] Dynamic factory market discovery symbols (fetch getMarketDetails / getSymbols for nice names once factory set — implemented + factory helper added)
+- [ ] Dynamic factory market discovery symbols (fetch getMarketDetails / getSymbols for nice names once factory set — implemented + factory helper + full info added)
 
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
-Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers. Full MarketsView with color-coded risk indicators + warning banner, live rate curve, position-aware Max, improved HF simulate, chart range selector + points toggle (with recent sample data), flash premium/total/liquidity checks, symbols for factory markets, and Timelock queue panel available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md.
+Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers. Full MarketsView with color-coded risk indicators + warning banner, live rate curve, position-aware Max, improved HF simulate, chart range selector + points toggle (with recent sample data), flash premium/total/liquidity checks, symbols for factory markets, and Timelock queue panel available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md and the new docs/SEPOLIA-E2E-CHECKLIST.md.
 
-Last updated: 2026-12-30 (Factory symbols helper + e-mode/RF audit + e-mode fuzz + risk banner + multi-market guide for Sepolia readiness)
+Last updated: 2026-12-30 (Edge audit tests + indexer frontend snapshots export + factory full info + Sepolia E2E checklist for testing readiness)
