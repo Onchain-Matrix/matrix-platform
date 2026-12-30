@@ -49,6 +49,7 @@ export default function MarketsView() {
         Isolated markets via MatrixFactory. Aggregate protocol risk indicators for Sepolia e2e and mainnet readiness.
         Utilization bars, high-util warnings, isolation status, and e-mode category notes for correlated asset efficiency.
         Factory exposes getAllMarketsRiskOverview and getIsolationMarketCount for richer heatmaps.
+        Isolation markets recommended for new or RWA collateral (debt ceiling as isolation limit).
       </p>
 
       {factory && factory !== "0x0000000000000000000000000000000000000000" && (
@@ -166,9 +167,9 @@ function MarketCard({ market }: { market: `0x${string}` }) {
         <div><div style={{ color: "#888" }}>RF</div><div>{d ? (Number(d[7] || 0n) / 1e16).toFixed(1) + "%" : "—"}</div></div>
         <div><div style={{ color: "#888" }}>Debt Ceiling Avail</div><div>{availableCeiling ? (availableCeiling === BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff") ? "∞" : fmt(availableCeiling as bigint)) : "—"}</div></div>
       </div>
-      {highUtil && <div style={{ marginTop: 8, fontSize: 12, color: "#fbbf24" }}>High utilization — limited available borrow. Consider e-mode categories for correlated efficiency.</div>}
-      {isolation && <div style={{ marginTop: 4, fontSize: 12, color: "#60a5fa" }}>Isolation mode active — debt ceiling is the isolation limit. Suitable for new or RWA collateral.</div>}
-      {!isolation && <div style={{ marginTop: 4, fontSize: 12, color: "#666" }}>Open market — use setIsolationMode via factory for debt ceiling isolation.</div>}
+      {highUtil && <div style={{ marginTop: 8, fontSize: 12, color: "#fbbf24" }}>High utilization — limited available borrow. Consider e-mode categories for correlated efficiency. Soft 95% util cap on available borrow.</div>}
+      {isolation && <div style={{ marginTop: 4, fontSize: 12, color: "#60a5fa" }}>Isolation mode active — debt ceiling is the isolation limit. Suitable for new or RWA collateral. Use factory.setMarketIsolationMode for ops.</div>}
+      {!isolation && <div style={{ marginTop: 4, fontSize: 12, color: "#666" }}>Open market — use setIsolationMode via factory for debt ceiling isolation on new collateral.</div>}
     </div>
   );
 }

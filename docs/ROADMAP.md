@@ -9,12 +9,12 @@ Last updated: 2026-12-31
 - **New parity test suite** (`MatrixMarketParityFull.t.sol`): e-mode power increase, RF interest routing, multi-constraint available borrow, flash premium, close factor.
 - **Factory multi-market support** already strong (deployMarketFull, batch views, aggregate reserves/liquidity, pauseAll).
 - **Sepolia e2e readiness**: DeploySepoliaTest.s.sol, flash receiver, timelock stubs, address book updates documented.
-- **Frontend historical charts**: Auto-load from `/snapshots.json` with range filters, demo fallback, live/demo status. Expanded sample data for better testing.
+- **Frontend historical charts**: Auto-load from `/snapshots.json` with range filters, demo fallback, live/demo status. Expanded sample data for better testing. Additional continuous compounding points added for longer APY history demo.
 - **Governance stubs**: MatrixTimelock with queue helpers.
-- **Audit-oriented tests**: Extensive existing suite + new coverage.
+- **Audit-oriented tests**: Extensive existing suite + new coverage. New `MatrixMarketFuzzFlashIsolation.t.sol` (flash + isolation edges, reserves under isolation) and `MatrixMarketFactoryRiskInvariants.t.sol` (aggregate consistency, isolation count accuracy). Progress summarized in `docs/AUDIT_FUZZ_PROGRESS.md`.
 - **Fuzz solvency invariants** (`MatrixMarketFuzzSolvency.t.sol`): Share/asset consistency, no insolvency under random actions + accrual, indexes never decrease.
 - **Post-deploy verification script** (`VerifyDeployment.s.sol`): Confirms ownership, LLTV, RF, caps, indexes, factory markets for mainnet/Sepolia readiness. Enhanced with e-mode category notes and isolation count.
-- **Risk dashboard polish** (`MarketsView.tsx`): Aggregate reserves + liquidity from factory, e-mode indicators, high-util warnings, richer per-market cards. Added utilization progress bars, color-coded risk visuals, isolation borders, and category notes. Isolation aggregate indicator added. Now includes isolation count and available under ceiling.
+- **Risk dashboard polish** (`MarketsView.tsx`): Aggregate reserves + liquidity from factory, e-mode indicators, high-util warnings, richer per-market cards. Added utilization progress bars, color-coded risk visuals, isolation borders, and category notes. Isolation aggregate indicator added. Now includes isolation count and available under ceiling. Strengthened risk notes for isolation/RWA and soft util cap.
 - **Address book readiness notes**: Clearer mainnet placeholders, RWA guidance (isolation via factory setter), post-deploy update instructions. Enhanced for multi-market overview. Linked to MAINNET_READINESS.md.
 - **Fuzz liquidation edges** (`MatrixMarketFuzzLiquidation.t.sol`): Close factor enforcement, incentive seize calculation, price drop insolvency checks.
 - **Governance transfer readiness**: `TransferOwnershipToTimelock.s.sol` script + `docs/GOVERNANCE.md` documenting full ownership transfer flow, multi-sig notes, and Sepolia testing steps. Updated with category queue notes.
@@ -29,6 +29,7 @@ Last updated: 2026-12-31
 - **Factory risk overview**: Batch view for isolation flags, available under ceiling, and util across all markets. Isolation setter for operational readiness.
 - **Timelock governance tests**: New `MatrixMarketTimelockGovernance.t.sol` covering queue/execute isolation mode, e-mode categories, cancel, and early-execute revert.
 - **Mainnet readiness docs**: New `docs/MAINNET_READINESS.md` with full pre-deploy checklist, steps, verification, and risk notes.
+- **Audit fuzz progress docs**: `docs/AUDIT_FUZZ_PROGRESS.md` summarizing invariants and remaining targets.
 
 ## Highest-priority remaining
 
@@ -46,9 +47,10 @@ Last updated: 2026-12-31
    - Isolation mode for new collateral (explicit isolationMode + debt ceiling; frontend indicator + factory setter added).
 
 4. **More fuzzing & invariants**
-   - Full Foundry invariant suite for indexes, solvency, share consistency under random actions (partial; FuzzSolvency + FuzzLiquidation + IsolationMore added).
+   - Full Foundry invariant suite for indexes, solvency, share consistency under random actions (partial; FuzzSolvency + FuzzLiquidation + IsolationMore + FlashIsolation + FactoryRisk added).
    - Liquidation incentive and close factor edge cases under price manipulation (FuzzLiquidation covers basics).
    - Category e-mode fuzz for health transitions and inactive categories.
+   - Multi-action time-warp + oracle manipulation invariants.
 
 5. **Historical charts live wiring**
    - Indexer → snapshots.json pipeline for real event data (indexer ready with extended events; sample expanded; status polished).
@@ -74,5 +76,6 @@ Last updated: 2026-12-31
 - New: setEModeCategory + setUserEMode for correlated efficiency testing. Factory.setMarketIsolationMode for isolation ops.
 - Indexer now captures isolation and e-mode category events for history.
 - Timelock unit tests cover isolation and category execution for governance readiness.
+- New fuzz and factory invariant tests ready for local `forge test` before Sepolia.
 
 All changes pushed to `main`. Educational scaffold — not audited.
