@@ -1,1 +1,52 @@
-PLACEHOLDER
+# Onchain Matrix Roadmap — Path to Aave V3 / Morpho Parity
+
+## Completed
+
+[... previous items ...]
+
+- [x] **Fixed one-shot Sepolia deploy** (DeploySepoliaTest.s.sol now uses correct MatrixFactory(impl, owner) constructor + deploys second market via deployMarketFull with e-mode; Timelock delay set to 1h for testing)
+- [x] **New audit tests for factory full deploy** (MatrixMarketFactoryFull.t.sol: param setting, e-mode on/off, ownership)
+- [x] **Historical chart time labels** (first/last timestamps for better live/demo distinction)
+- [x] **Risk dashboard further polish** (color-coded Health Factor: green >1.5, yellow >1.05, red ≤1.05; util warning color)
+- [x] **Full MarketsView restoration + polish** (complete risk dashboard with multi-market selector, color-coded HF/util, owner controls, flash loan UI, liquidation UI, rate curve samples, Max buttons, simulate HF preview, historical charts integration)
+- [x] **Sample snapshots.json for charts** (frontend/public/snapshots.json with realistic util/APY data for immediate testing)
+- [x] **HistoricalChart range selector** (24h / 7d / All buttons for better testing of live vs demo data)
+- [x] **Timelock integration tests** (MatrixTimelockIntegration.t.sol: queue/execute RF and e-mode, delay enforcement, cancel)
+- [x] **Additional fuzz tests for governance params** (MatrixMarketFuzzGovernance.t.sol: RF bounds, e-mode higher-than-base, incentive bounds, debt ceiling enforcement)
+- [x] **Dynamic factory market discovery (frontend)** (MarketsView now reads getDeployedMarkets when factory address is non-zero and appends to selector; ready for multi-market Sepolia testing after address update)
+- [x] **Flash loan UI polish** (premium preview calculated live, basic address validation, clearer labels)
+- [x] **Flash audit tests** (MatrixMarketAuditFlash.t.sol: exact premium, insufficient liquidity, zero amount, callback failure, paused)
+- [x] **Timelock frontend helper docs** (docs/TIMELOCK-FRONTEND.md for ownership transfer + queue flow)
+- [x] **Expanded sample snapshots** (more historical points for chart range testing)
+- [x] **Dynamic factory market symbols** (MarketsView fetches getSymbols for discovered markets and displays nice names like USDC / RWA in selector + selected label)
+- [x] **Flash loan UI further polish** (total repay amount, available liquidity check with disable + warning, clearer onFlashLoan requirement note)
+- [x] **Timelock queue helper UI** (MarketsView shows queue panel when timelock address is set in addresses.ts; buttons for queueSetReserveFactor / queueSetEMode / queueSetPaused)
+- [x] **Additional flash + symbols audit tests** (MatrixMarketAuditFlashMore.t.sol: exact premium/reserves, liquidity exceed, paused, symbols consistency)
+- [x] **Recent sample snapshots** (snapshots.json updated with Dec 2026-relative timestamps so 24h/7d range selectors filter real sample data)
+- [x] **Audit stress tests** (MatrixMarketAuditStress.t.sol: zero-RF interest routing, high-util reserve withdrawal, multi-user share fairness, full close-factor seize bounds, exact util-cap)
+- [x] **Live rate curve samples** (MarketsView now calls getRatesAtUtilization at 0/50/80/95% and displays real annualized rates)
+- [x] **Position-aware Max + improved HF simulate** (Max uses userSupplyAssets / userBorrowAssets / collateralBalance; simulate approximates inverse-debt HF)
+- [x] **HistoricalChart points toggle** (optional data-point circles + point-count status for better live/demo inspection)
+- [x] **Expanded formal verification notes** (AUDIT-NOTES.md updated with stress coverage and additional candidates)
+- [x] **Factory market symbols helper** (MatrixFactory.getMarketSymbols for easier frontend discovery)
+- [x] **E-mode + reserve factor audit tests** (MatrixMarketAuditEModeRF.t.sol: RF accrual under e-mode, routing independence, higher LLTV + RF)
+- [x] **E-mode bounds fuzz tests** (MatrixMarketFuzzEModeBounds.t.sol: valid/invalid LLTV ranges, maxBorrow scaling)
+- [x] **Risk warning banner** (MarketsView shows caution/critical banner for HF < 1.2 or util > 85%)
+- [x] **Multi-market Sepolia testing guide** (docs/MULTI-MARKET-SEPOLIA.md with step-by-step for factory + e-mode market)
+
+## In Progress / Next
+
+- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz added; more formal still open)
+- [ ] More RWA markets on mainnets (deploy via factory)
+- [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready and range-tested; points toggle added)
+- [ ] Actual mainnet deploys + address book population
+- [ ] Full Timelock integration with market admin functions (ownership transfer + frontend queue helper UI — helper panel now present; needs live address)
+- [ ] Frontend flash loan UI further polish (receiver validation against onFlashLoan support — current version has liquidity + total repay checks)
+- [ ] Dynamic factory market discovery symbols (fetch getMarketDetails / getSymbols for nice names once factory set — implemented + factory helper added)
+
+## Testing Window
+
+**Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
+Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers. Full MarketsView with color-coded risk indicators + warning banner, live rate curve, position-aware Max, improved HF simulate, chart range selector + points toggle (with recent sample data), flash premium/total/liquidity checks, symbols for factory markets, and Timelock queue panel available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md.
+
+Last updated: 2026-12-30 (Factory symbols helper + e-mode/RF audit + e-mode fuzz + risk banner + multi-market guide for Sepolia readiness)
