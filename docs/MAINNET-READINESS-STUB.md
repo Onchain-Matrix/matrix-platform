@@ -10,7 +10,7 @@ Placeholder checklist and sequence for Ethereum, BNB, and Base mainnet deploymen
 | BNB       | 0x8AC76a51...     | ETH/RWA    | ETH/USD        | TBD    | TBD     | TBD      |
 | Base      | 0x833589fC...     | WETH/RWA   | ETH/USD        | TBD    | TBD     | TBD      |
 
-Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic multi-market discovery.
+Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic multi-market discovery + aggregate reserves.
 
 ## Deploy Sequence (per chain)
 
@@ -25,13 +25,13 @@ Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic
 
 ## Pre-Mainnet Checks
 
-- [ ] Full test suite green (including aggregate reserves, e-mode, flash, liquidation accuracy, invariants)
+- [ ] Full test suite green (including aggregate reserves, e-mode, flash, liquidation accuracy, invariants, **view constraints / distance-to-liq**, rates consistency)
 - [ ] Professional audit completed (current coverage is audit-oriented but not a substitute)
 - [ ] Oracle freshness and heartbeat validated
 - [ ] Utilization cap, debt ceiling, close factor, and RF routing verified on fork
 - [ ] Timelock delay and execution tested
-- [ ] Frontend address book and factory discovery confirmed
-- [ ] Indexer snapshots endpoint or static file for historical charts
+- [ ] Frontend address book and factory discovery confirmed; risk dashboard shows available-to-borrow + distance-to-liq + aggregate reserves
+- [ ] Indexer snapshots endpoint or static file for historical charts (sample data expanded)
 
 ## Remaining for Parity
 
@@ -40,4 +40,6 @@ Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic
 - Full governance (beyond Timelock stubs)
 - Insurance / bad debt socialization (optional)
 
-Last updated: 2026-12-30 (restored after corruption; expanded with sequence and checks for post-Sepolia path)
+See docs/DEPLOY-CHECKS.md for detailed verification steps.
+
+Last updated: 2026-12-30 (added view audit coverage and dashboard polish references)
