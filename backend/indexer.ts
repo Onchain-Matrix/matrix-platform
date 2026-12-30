@@ -5,14 +5,19 @@
  * Now includes real block timestamps, market snapshot with APYs (simple + continuous),
  * multi-chain support, and periodic market snapshots to snapshots.json for historical rate/utilization charts.
  *
+ * Also writes frontend-compatible snapshots to frontend/public/snapshots.json (last N points, normalized)
+ * so HistoricalChart can immediately consume live data after copy or serving.
+ *
  * Usage: npx ts-node backend/indexer.ts
  * Set MARKETS env var as comma-separated addresses, or uses default Sepolia market.
  * Set CHAIN_ID or RPC_URL for other chains (default Sepolia).
+ * Set FRONTEND_SNAPSHOTS=1 to also overwrite frontend/public/snapshots.json.
  */
 
 import { createPublicClient, http, parseAbiItem, formatUnits } from "viem";
 import { sepolia, mainnet, bsc, base } from "viem/chains";
 import * as fs from "fs";
+import * as path from "path";
 
 const DEFAULT_MARKET = "0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804" as const;
 const MARKETS_ENV = process.env.MARKETS || DEFAULT_MARKET;
@@ -21,6 +26,8 @@ const CHAIN_ID = Number(process.env.CHAIN_ID || "11155111");
 const RPC = process.env.RPC_URL || process.env.SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
 const EVENTS_FILE = "events.json";
 const SNAPSHOTS_FILE = "snapshots.json";
+const FRONTEND_SNAPSHOTS = process.env.FRONTEND_SNAPSHOTS === "1";
+const FRONTEND_PATH = path.join("..", "frontend", "public", "snapshots.json");
 
 const chainMap: Record<number, any> = {
   1: mainnet,
@@ -104,6 +111,24 @@ function loadSnapshots(): any[] {
 
 function saveSnapshots(snaps: any[]) {
   fs.writeFileSync(SNAPSHOTS_FILE, JSON.stringify(snaps, null, 2));
+  if (FRONTEND_SNAPSHOTS) {
+    // Write last 200 points, normalized for HistoricalChart (no market filter for simplicity; chart takes all)
+    const recent = snaps.slice(-200).map(s => ({
+      timestamp: s.timestamp,
+      util: s.util,
+      supplyAPYCont: s.supplyAPYCont,
+      borrowAPYCont: s.borrowAPYCont,
+      supplyAPYSimple: s.supplyAPYSimple,
+      borrowAPYSimple: s.borrowAPYSimple,
+      market: s.market,
+    }));
+    try {
+      fs.writeFileSync(FRONTEND_PATH, JSON.stringify(recent, null, 2));
+      console.log(`Frontend snapshots written to ${FRONTEND_PATH}`);
+    } catch (e) {
+      console.log("Could not write frontend snapshots (path may not exist)");
+    }
+  }
 }
 
 async function getBlockTimestamp(blockNumber: bigint): Promise<number> {
@@ -207,6 +232,9 @@ async function index() {
   }
   console.log(`Events persisted to ${EVENTS_FILE}`);
   console.log(`Snapshots persisted to ${SNAPSHOTS_FILE}`);
+  if (FRONTEND_SNAPSHOTS) {
+    console.log("Frontend public/snapshots.json updated for immediate chart testing.");
+  }
 }
 
 index().catch(console.error);
