@@ -10,7 +10,7 @@ import "../src/MatrixFactory.sol";
 /// Run after DeploySepoliaTest.s.sol or mainnet deploy to confirm ownership, params, and basic health.
 /// Usage: forge script script/VerifyDeployment.s.sol --rpc-url $RPC --private-key $PK
 /// Set MARKET and FACTORY env vars.
-/// Now includes e-mode category readiness notes.
+/// Now includes e-mode category readiness notes and isolation aggregate.
 contract VerifyDeployment is Script {
     function run() external view {
         address marketAddr = vm.envAddress("MARKET");
@@ -44,9 +44,11 @@ contract VerifyDeployment is Script {
         console.log("Total Borrow Assets:", borrow);
         console.log("Protocol Reserves:", reserves);
         console.log("Available Liquidity:", market.availableLiquidity());
+        console.log("Available under Debt Ceiling:", market.availableUnderDebtCeiling());
 
         console.log("\\nE-Mode categories: use setEModeCategory(id, lltv, label) post-deploy for Aave-style correlated efficiency.");
         console.log("Users call setUserEMode(id) to opt in (health-checked).");
+        console.log("Isolation mode can be toggled via factory.setMarketIsolationMode for multi-market ops.");
 
         if (factoryAddr != address(0)) {
             MatrixFactory factory = MatrixFactory(factoryAddr);
@@ -55,6 +57,7 @@ contract VerifyDeployment is Script {
             console.log("Owner:", factory.owner());
             console.log("Implementation:", factory.implementation());
             console.log("Market Count:", factory.marketCount());
+            console.log("Isolation Markets:", factory.getIsolationMarketCount());
             address[] memory markets = factory.getDeployedMarkets();
             for (uint256 i = 0; i < markets.length; i++) {
                 console.log("Deployed Market", i, ":", markets[i]);
@@ -63,5 +66,6 @@ contract VerifyDeployment is Script {
 
         console.log("\\nVerification complete. Update frontend addresses.ts and markets.ts with confirmed values.");
         console.log("For Sepolia testing: run TransferOwnershipToTimelock.s.sol after this.");
+        console.log("Use factory.getAllMarketsRiskOverview for dashboard heatmaps.");
     }
 }
