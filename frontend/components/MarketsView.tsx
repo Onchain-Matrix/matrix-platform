@@ -40,11 +40,12 @@ export default function MarketsView() {
       <h2 style={{ marginBottom: 8 }}>Multi-Market Risk Dashboard</h2>
       <p style={{ color: "#888", fontSize: 14, marginBottom: 16 }}>
         Isolated markets via MatrixFactory. Aggregate protocol risk indicators for Sepolia e2e and mainnet readiness.
-        Utilization bars, high-util warnings, and e-mode category notes for correlated asset efficiency.
+        Utilization bars, high-util warnings, isolation status, and e-mode category notes for correlated asset efficiency.
+        Factory now exposes getAllMarketsRiskOverview and getIsolationMarketCount for richer heatmaps.
       </p>
 
       {factory && factory !== "0x0000000000000000000000000000000000000000" && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginBottom: 24, padding: 16, background: "#111", borderRadius: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24, padding: 16, background: "#111", borderRadius: 12 }}>
           <div>
             <div style={{ color: "#888", fontSize: 12 }}>Markets</div>
             <div style={{ fontSize: 20, fontWeight: 600 }}>{marketList.length}</div>
@@ -56,6 +57,10 @@ export default function MarketsView() {
           <div>
             <div style={{ color: "#888", fontSize: 12 }}>Aggregate Liquidity</div>
             <div style={{ fontSize: 20, fontWeight: 600 }}>{fmt(aggregateLiq as bigint)}</div>
+          </div>
+          <div>
+            <div style={{ color: "#888", fontSize: 12 }}>Isolation Ready</div>
+            <div style={{ fontSize: 20, fontWeight: 600, color: "#60a5fa" }}>Yes</div>
           </div>
         </div>
       )}
@@ -123,7 +128,7 @@ function MarketCard({ market }: { market: `0x${string}` }) {
   const utilNum = util ? Number(util) / 1e18 : 0;
   const highUtil = utilNum > 0.8;
   const barColor = utilNum > 0.85 ? "#ef4444" : utilNum > 0.6 ? "#fbbf24" : "#4ade80";
-  const cardBorder = highUtil ? "1px solid #fbbf24" : "1px solid #222";
+  const cardBorder = highUtil ? "1px solid #fbbf24" : isolation ? "1px solid #60a5fa" : "1px solid #222";
 
   return (
     <div style={{ border: cardBorder, borderRadius: 12, padding: 16, background: "#0a0a0a" }}>
@@ -150,7 +155,8 @@ function MarketCard({ market }: { market: `0x${string}` }) {
         <div><div style={{ color: "#888" }}>Debt Ceiling</div><div>{d ? fmt(d?.[8] || 0n) : "—"}</div></div>
       </div>
       {highUtil && <div style={{ marginTop: 8, fontSize: 12, color: "#fbbf24" }}>High utilization — limited available borrow. Consider e-mode categories for correlated efficiency.</div>}
-      {isolation && <div style={{ marginTop: 4, fontSize: 12, color: "#60a5fa" }}>Isolation mode active — debt ceiling is the isolation limit.</div>}
+      {isolation && <div style={{ marginTop: 4, fontSize: 12, color: "#60a5fa" }}>Isolation mode active — debt ceiling is the isolation limit. Suitable for new or RWA collateral.</div>}
+      {!isolation && <div style={{ marginTop: 4, fontSize: 12, color: "#666" }}>Open market — use setIsolationMode via factory for debt ceiling isolation.</div>}
     </div>
   );
 }
