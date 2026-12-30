@@ -13,13 +13,14 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 - [ ] Confirm MarketsView discovers both markets with **real symbols** (from getAllMarketSymbols) and e-mode indicator
 - [ ] Confirm factory batch view (`getAllMarketsFullInfo`) returns consistent data (optional on-chain check)
 - [ ] Confirm overview cards show symbols, LLTV, RF, reserves, and optional caps
+- [ ] Confirm risk dashboard shows **Current LTV** and **Liquidation Price**
 
 ## Core flows (both markets)
 
 - [ ] Supply loan token (use faucet if needed)
 - [ ] Supply collateral
 - [ ] Borrow up to max (note higher capacity on e-mode market)
-- [ ] Observe color-coded HF (green/yellow/red), util color, risk warning banner, distance-to-liq, **close factor**, **supply/borrow caps**, **debt ceiling**, **liq incentive**
+- [ ] Observe color-coded HF (green/yellow/red), util color, risk warning banner, distance-to-liq, **close factor**, **supply/borrow caps**, **debt ceiling**, **liq incentive**, **Current LTV**, **Liquidation Price**
 - [ ] Simulate additional borrow — projected HF updates
 - [ ] Max button uses position amounts (supply/borrow/collateral)
 - [ ] Repay, withdraw, withdraw collateral
@@ -31,7 +32,7 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 - [ ] Liquidation (drop price via mock oracle if testing severe close factor)
 - [ ] Timelock queue (if address set): queueSetReserveFactor / queueSetEMode / queueSetPaused / queueSetDebtCeiling / queueSetLiquidationIncentive / **queueSetCaps** / **queueWithdrawReserves**, wait delay, execute
 - [ ] Rate curve samples show live getRatesAtUtilization values
-- [ ] Historical chart: range selector (24h/7d/All), points toggle, sample or live data from /snapshots.json
+- [ ] Historical chart: range selector (24h/7d/All), points toggle, sample or live data from /snapshots.json (now denser)
 
 ## Risk / audit observations
 
@@ -41,6 +42,7 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 - [ ] Health factor never allows unhealthy borrow
 - [ ] Close factor switches to 100% when HF < 0.95
 - [ ] Supply/borrow caps enforce remaining capacity
+- [ ] Flash does not permanently increase debt or bypass ceilings (see e-mode/flash tests)
 
 ## Post-test
 
@@ -50,4 +52,4 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 
 See also `docs/MULTI-MARKET-SEPOLIA.md` and `docs/FLASH-LOAN-TESTING.md`.
 
-Last updated: 2026-12-30 (added real symbols confirmation, caps/ceiling/incentive observations, expanded Timelock queue items)
+Last updated: 2026-12-30 (added LTV/liq-price confirmation, denser snapshots note, e-mode/flash isolation observation)
