@@ -1,6 +1,6 @@
 # Onchain Matrix Platform — Roadmap to Aave V3 / Morpho Parity
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 ## Completed this cycle
 
@@ -20,6 +20,12 @@ Last updated: 2026-12-30
 - **Governance transfer readiness**: `TransferOwnershipToTimelock.s.sol` script + `docs/GOVERNANCE.md` documenting full ownership transfer flow, multi-sig notes, and Sepolia testing steps. Updated with category queue notes.
 - **Historical charts expansion**: Additional snapshots in `/snapshots.json` for longer continuous compounding / APY history demo.
 - **Category-based e-mode (Aave-style)**: Added EModeCategory struct, setEModeCategory (owner), setUserEMode (user-opt-in with health check), getUserEffectiveLLTV. Higher LLTV for correlated assets without global toggle. New test suite `MatrixMarketEModeCategories.t.sol`.
+- **Isolation mode**: Explicit `isolationMode` flag + `setIsolationMode` on MatrixMarketUpgradeable. Debt ceiling acts as isolation limit when enabled. Timelock queue helper added. Frontend dashboard shows isolation status.
+- **Fuzz isolation + category e-mode**: New `MatrixMarketFuzzIsolationEMode.t.sol` covering ceiling enforcement under isolation, category LLTV health transitions, and healthy position preservation.
+- **Governance helpers**: `queueSetIsolationMode` and `queueSetEModeCategory` in MatrixTimelock for parameter changes via delay.
+- **Risk dashboard polish**: MarketsView shows isolation vs open, better status notes for high util and isolation.
+- **Verification**: VerifyDeployment.s.sol now logs isolationMode for post-deploy checks.
+- **Charts wiring note**: HistoricalChart status clarifies indexer pipeline for live `/snapshots.json`.
 
 ## Highest-priority remaining
 
@@ -34,7 +40,7 @@ Last updated: 2026-12-30
 
 3. **Advanced e-mode / correlated assets**
    - Category-based e-mode (Aave style) instead of single toggle. (Implemented: categories + user opt-in).
-   - Isolation mode for new collateral (debt ceiling already used as isolation; further category support).
+   - Isolation mode for new collateral (explicit isolationMode + debt ceiling; frontend indicator added).
 
 4. **More fuzzing & invariants**
    - Full Foundry invariant suite for indexes, solvency, share consistency under random actions (partial; FuzzSolvency + FuzzLiquidation added).

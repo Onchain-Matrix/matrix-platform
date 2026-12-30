@@ -72,6 +72,16 @@ contract MatrixTimelock is Ownable {
         return _queue(market, data);
     }
 
+    function queueSetIsolationMode(address market, bool enabled) external onlyOwner returns (bytes32) {
+        bytes memory data = abi.encodeWithSignature("setIsolationMode(bool)", enabled);
+        return _queue(market, data);
+    }
+
+    function queueSetEModeCategory(address market, uint8 id, uint256 lltv, string calldata label) external onlyOwner returns (bytes32) {
+        bytes memory data = abi.encodeWithSignature("setEModeCategory(uint8,uint256,string)", id, lltv, label);
+        return _queue(market, data);
+    }
+
     function queueSetPaused(address market, bool paused) external onlyOwner returns (bytes32) {
         bytes memory data = abi.encodeWithSignature("setPaused(bool)", paused);
         return _queue(market, data);

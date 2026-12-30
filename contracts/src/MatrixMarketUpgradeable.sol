@@ -56,6 +56,7 @@ contract MatrixMarketUpgradeable is
     uint256 public supplyCap;
     uint256 public borrowCap;
     uint256 public debtCeiling;
+    bool public isolationMode; // When true, debtCeiling acts as strict isolation limit for this collateral
 
     mapping(address => uint256) public supplyShares;
     mapping(address => uint256) public borrowShares;
@@ -75,6 +76,7 @@ contract MatrixMarketUpgradeable is
     event LiquidationIncentiveSet(uint256 incentive);
     event CapsSet(uint256 supplyCap, uint256 borrowCap);
     event DebtCeilingSet(uint256 ceiling);
+    event IsolationModeSet(bool enabled);
     event ReservesWithdrawn(address to, uint256 amount);
     event EModeCategorySet(uint8 indexed id, uint256 lltv, string label);
     event UserEModeSet(address indexed user, uint8 categoryId);
@@ -343,6 +345,12 @@ contract MatrixMarketUpgradeable is
         emit DebtCeilingSet(ceiling);
     }
 
+    /// @notice Enable isolation mode. When active, debtCeiling is the isolation debt limit (Aave-style).
+    function setIsolationMode(bool enabled) external onlyOwner {
+        isolationMode = enabled;
+        emit IsolationModeSet(enabled);
+    }
+
     function setPaused(bool _paused) external onlyOwner {
         if (_paused) _pause();
         else _unpause();
@@ -412,6 +420,10 @@ contract MatrixMarketUpgradeable is
     function availableLiquidity() public view returns (uint256) {
         uint256 bal = loanToken.balanceOf(address(this));
         return bal > protocolReserves ? bal - protocolReserves : 0;
+    }
+
+    function isInIsolationMode() external view returns (bool) {
+        return isolationMode;
     }
 
     function availableUnderDebtCeiling() external view returns (uint256) {

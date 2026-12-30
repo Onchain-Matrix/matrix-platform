@@ -73,7 +73,7 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
   const capLine = `M ${pad} ${capY} L ${width - pad} ${capY}`;
 
   const isLive = snapshots.length > 0 && !propSnapshots;
-  const status = isLive ? `live (${snapshots.length} points from /snapshots.json)` : "demo (replace via indexer)";
+  const status = isLive ? `live (${snapshots.length} points from /snapshots.json — indexer pipeline)` : "demo fallback (wire backend/indexer.ts for real snapshots)";
   const pointsInfo = showPoints ? ` · showing ${data.length} points` : "";
 
   const firstT = new Date(data[0].t * 1000).toLocaleDateString([], { month: "short", day: "numeric" });

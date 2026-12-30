@@ -109,6 +109,11 @@ function MarketCard({ market }: { market: `0x${string}` }) {
     abi: MATRIX_MARKET_ABI,
     functionName: "eModeEnabled",
   });
+  const { data: isolation } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "isolationMode",
+  });
 
   const d = details as any;
   const s = symbols as [string, string] | undefined;
@@ -125,7 +130,7 @@ function MarketCard({ market }: { market: `0x${string}` }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <strong>{s ? `${s[0]} / ${s[1]}` : market.slice(0, 10) + "..."}</strong>
         <span style={{ fontSize: 12, color: eMode ? "#4ade80" : "#888" }}>
-          {eMode ? "E-Mode" : "Standard"} · Categories available · {market.slice(0, 6)}...{market.slice(-4)}
+          {eMode ? "E-Mode" : "Standard"} · {isolation ? "Isolation" : "Open"} · Categories · {market.slice(0, 6)}...{market.slice(-4)}
         </span>
       </div>
       <div style={{ marginTop: 12 }}>
@@ -145,6 +150,7 @@ function MarketCard({ market }: { market: `0x${string}` }) {
         <div><div style={{ color: "#888" }}>Debt Ceiling</div><div>{d ? fmt(d?.[8] || 0n) : "—"}</div></div>
       </div>
       {highUtil && <div style={{ marginTop: 8, fontSize: 12, color: "#fbbf24" }}>High utilization — limited available borrow. Consider e-mode categories for correlated efficiency.</div>}
+      {isolation && <div style={{ marginTop: 4, fontSize: 12, color: "#60a5fa" }}>Isolation mode active — debt ceiling is the isolation limit.</div>}
     </div>
   );
 }

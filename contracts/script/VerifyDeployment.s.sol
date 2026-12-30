@@ -31,6 +31,7 @@ contract VerifyDeployment is Script {
         console.log("Supply Cap:", market.supplyCap());
         console.log("Borrow Cap:", market.borrowCap());
         console.log("Debt Ceiling:", market.debtCeiling());
+        console.log("Isolation Mode:", market.isolationMode());
         console.log("Paused:", market.paused());
         console.log("Supply Index:", market.supplyIndex());
         console.log("Borrow Index:", market.borrowIndex());

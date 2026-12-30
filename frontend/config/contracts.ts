@@ -100,6 +100,8 @@ export const MATRIX_MARKET_ABI = [
   ] },
   { name: "loanToken", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
   { name: "collateralToken", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+  { name: "isolationMode", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "bool" }] },
+  { name: "isInIsolationMode", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "bool" }] },
 ] as const;
 
 export const MATRIX_FACTORY_ABI = [
