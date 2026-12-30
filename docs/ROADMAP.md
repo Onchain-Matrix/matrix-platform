@@ -54,10 +54,14 @@
 - [x] **Factory ABI + frontend aggregate reserves** (getAggregateReserves added to MATRIX_FACTORY_ABI; MarketsView displays protocol-wide reserves)
 - [x] **Expanded sample snapshots** (additional recent points in snapshots.json for better chart range testing)
 - [x] **Deploy checks refinement** (docs/DEPLOY-CHECKS.md updated with new view tests and aggregate verification steps)
+- [x] **Isolation / debt ceiling audit tests** (MatrixMarketAuditIsolation.t.sol: ceiling binds available-to-borrow, multi-user remaining capacity, e-mode + ceiling, fuzz never exceeded, unlimited when zero)
+- [x] **Multi-market overview cards rendering** (MarketsView parses getAllMarketsFullInfo into clickable cards showing LLTV, RF, reserves, paused status; selected highlight)
+- [x] **Further expanded snapshots** (additional recent points for denser 24h/7d chart testing)
+- [x] **Address book + mainnet stub updates** (isolation notes, overview cards, expanded sample data references)
 
 ## In Progress / Next
 
-- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz + edges + more edges + invariants + liquidation accuracy + aggregate + **view constraints** added; professional audit still required)
+- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz + edges + more edges + invariants + liquidation accuracy + aggregate + **view constraints** + **isolation** added; professional audit still required)
 - [ ] More RWA markets on mainnets (deploy via factory; see MAINNET-READINESS-STUB.md)
 - [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready and range-tested with extra points; points toggle added; indexer can write frontend file)
 - [ ] Actual mainnet deploys + address book population
@@ -68,6 +72,6 @@
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
-Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers + multi-market overview. Full MarketsView (restored) with color-coded risk indicators + warning banner + close factor + **available-to-borrow + distance-to-liq** + multi-market overview cards + aggregate reserves, live rate curve, position-aware Max (now uses available-to-borrow), improved HF simulate, chart range selector + points toggle (with expanded recent sample data), flash premium/total/liquidity checks + receiver note, symbols for factory markets, and expanded Timelock queue panel available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md, docs/SEPOLIA-E2E-CHECKLIST.md, docs/FLASH-RECEIVER-VALIDATION.md, and docs/DEPLOY-CHECKS.md. Mainnet path outlined in docs/MAINNET-READINESS-STUB.md.
+Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers + multi-market overview cards. Full MarketsView (restored) with color-coded risk indicators + warning banner + close factor + **available-to-borrow + distance-to-liq** + multi-market overview cards + aggregate reserves, live rate curve, position-aware Max (now uses available-to-borrow), improved HF simulate, chart range selector + points toggle (with expanded recent sample data), flash premium/total/liquidity checks + receiver note, symbols for factory markets, and expanded Timelock queue panel available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md, docs/SEPOLIA-E2E-CHECKLIST.md, docs/FLASH-RECEIVER-VALIDATION.md, and docs/DEPLOY-CHECKS.md. Mainnet path outlined in docs/MAINNET-READINESS-STUB.md.
 
-Last updated: 2026-12-30 (view audit tests + risk dashboard available-to-borrow/distance/aggregate polish + expanded snapshots + deploy checks for Sepolia testability and continued parity)
+Last updated: 2026-12-30 (isolation audit tests + multi-market overview cards rendering + further expanded snapshots + address book updates for Sepolia testability and continued parity)
