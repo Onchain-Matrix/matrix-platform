@@ -113,6 +113,37 @@ export const MATRIX_FACTORY_ABI = [
     { name: "eMode", type: "bool" },
     { name: "rf", type: "uint256" }
   ] },
+  { name: "getFullMarketInfo", type: "function", stateMutability: "view", inputs: [{ name: "market", type: "address" }], outputs: [
+    { name: "loan", type: "address" },
+    { name: "coll", type: "address" },
+    { name: "baseLltv", type: "uint256" },
+    { name: "effectiveLltv", type: "uint256" },
+    { name: "eMode", type: "bool" },
+    { name: "rf", type: "uint256" },
+    { name: "supplyCap", type: "uint256" },
+    { name: "borrowCap", type: "uint256" },
+    { name: "debtCeiling", type: "uint256" },
+    { name: "reserves", type: "uint256" },
+    { name: "paused", type: "bool" }
+  ] },
+  { name: "getAllMarketsFullInfo", type: "function", stateMutability: "view", inputs: [], outputs: [
+    { name: "markets", type: "address[]" },
+    { name: "loans", type: "address[]" },
+    { name: "colls", type: "address[]" },
+    { name: "baseLltvs", type: "uint256[]" },
+    { name: "effectiveLltvs", type: "uint256[]" },
+    { name: "eModes", type: "bool[]" },
+    { name: "rfs", type: "uint256[]" },
+    { name: "supplyCaps", type: "uint256[]" },
+    { name: "borrowCaps", type: "uint256[]" },
+    { name: "debtCeilings", type: "uint256[]" },
+    { name: "reservesList", type: "uint256[]" },
+    { name: "pausedList", type: "bool[]" }
+  ] },
+  { name: "getMarketSymbols", type: "function", stateMutability: "view", inputs: [{ name: "market", type: "address" }], outputs: [
+    { name: "loanSymbol", type: "string" },
+    { name: "collSymbol", type: "string" }
+  ] },
   { name: "deployMarket", type: "function", stateMutability: "nonpayable", inputs: [
     { name: "loanToken", type: "address" },
     { name: "collateralToken", type: "address" },
