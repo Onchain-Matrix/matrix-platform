@@ -58,20 +58,25 @@
 - [x] **Multi-market overview cards rendering** (MarketsView parses getAllMarketsFullInfo into clickable cards showing LLTV, RF, reserves, paused status; selected highlight)
 - [x] **Further expanded snapshots** (additional recent points for denser 24h/7d chart testing)
 - [x] **Address book + mainnet stub updates** (isolation notes, overview cards, expanded sample data references)
+- [x] **Factory batch symbols view** (getAllMarketSymbols returns parallel loan/coll symbol arrays for efficient frontend labeling)
+- [x] **Interest routing audit tests** (MatrixMarketAuditInterestRouting.t.sol: exact RF split on accrual, zero-RF all-to-suppliers, multi-user share fairness after interest, RF independence of flash)
+- [x] **Real multi-market symbols in UI** (MarketsView uses getAllMarketSymbols for selector + overview cards; no more hardcoded placeholders when factory is set)
+- [x] **Risk dashboard caps/ceiling/incentive** (supply/borrow caps, debt ceiling, liquidation incentive displayed in cards and overview)
+- [x] **Expanded Timelock queue helpers** (queueSetCaps and queueWithdrawReserves buttons added for fuller governance testing)
 
 ## In Progress / Next
 
-- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz + edges + more edges + invariants + liquidation accuracy + aggregate + **view constraints** + **isolation** added; professional audit still required)
+- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz + edges + more edges + invariants + liquidation accuracy + aggregate + **view constraints** + **isolation** + **interest routing** added; professional audit still required)
 - [ ] More RWA markets on mainnets (deploy via factory; see MAINNET-READINESS-STUB.md)
 - [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready and range-tested with extra points; points toggle added; indexer can write frontend file)
 - [ ] Actual mainnet deploys + address book population
-- [ ] Full Timelock integration with market admin functions (ownership transfer + frontend queue helper UI — helper panel now present with more actions; needs live address)
+- [ ] Full Timelock integration with market admin functions (ownership transfer + frontend queue helper UI — helper panel now present with more actions including caps and reserves withdraw; needs live address)
 - [ ] Frontend flash loan UI further polish (receiver validation against onFlashLoan support — current version has liquidity + total repay checks + docs)
-- [ ] Dynamic factory market discovery symbols (fetch getMarketDetails / getSymbols for nice names once factory set — implemented + factory helper + full info + batch view + overview added)
+- [ ] Dynamic factory market discovery symbols (fetch getMarketDetails / getSymbols for nice names once factory set — implemented + factory helper + full info + batch view + overview + **batch symbols** added)
 
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
-Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers + multi-market overview cards. Full MarketsView (restored) with color-coded risk indicators + warning banner + close factor + **available-to-borrow + distance-to-liq** + multi-market overview cards + aggregate reserves, live rate curve, position-aware Max (now uses available-to-borrow), improved HF simulate, chart range selector + points toggle (with expanded recent sample data), flash premium/total/liquidity checks + receiver note, symbols for factory markets, and expanded Timelock queue panel available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md, docs/SEPOLIA-E2E-CHECKLIST.md, docs/FLASH-RECEIVER-VALIDATION.md, and docs/DEPLOY-CHECKS.md. Mainnet path outlined in docs/MAINNET-READINESS-STUB.md.
+Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers + multi-market overview cards + **real symbols**. Full MarketsView (restored) with color-coded risk indicators + warning banner + close factor + **available-to-borrow + distance-to-liq** + **caps/ceiling/incentive** + multi-market overview cards (with symbols) + aggregate reserves, live rate curve, position-aware Max (now uses available-to-borrow), improved HF simulate, chart range selector + points toggle (with expanded recent sample data), flash premium/total/liquidity checks + receiver note, symbols for factory markets, and expanded Timelock queue panel (now includes caps + withdraw reserves) available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md, docs/SEPOLIA-E2E-CHECKLIST.md, docs/FLASH-RECEIVER-VALIDATION.md, and docs/DEPLOY-CHECKS.md. Mainnet path outlined in docs/MAINNET-READINESS-STUB.md.
 
-Last updated: 2026-12-30 (isolation audit tests + multi-market overview cards rendering + further expanded snapshots + address book updates for Sepolia testability and continued parity)
+Last updated: 2026-12-30 (batch symbols + interest routing tests + risk dashboard caps/ceiling/incentive + expanded Timelock helpers for continued Sepolia testability and parity)

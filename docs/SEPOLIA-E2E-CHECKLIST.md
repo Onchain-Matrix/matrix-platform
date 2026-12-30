@@ -10,25 +10,26 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 - [ ] Record Factory, Market (primary), Market2 (e-mode), Timelock, FlashReceiver, mock tokens
 - [ ] Update `addresses.ts` (chain 11155111): set `factory` and optionally `timelock`
 - [ ] Redeploy frontend (Vercel or local `npm run dev`)
-- [ ] Confirm MarketsView discovers both markets with symbols (sUSDC / sRWA, sUSDC / sRWA2) and e-mode indicator
+- [ ] Confirm MarketsView discovers both markets with **real symbols** (from getAllMarketSymbols) and e-mode indicator
 - [ ] Confirm factory batch view (`getAllMarketsFullInfo`) returns consistent data (optional on-chain check)
+- [ ] Confirm overview cards show symbols, LLTV, RF, reserves, and optional caps
 
 ## Core flows (both markets)
 
 - [ ] Supply loan token (use faucet if needed)
 - [ ] Supply collateral
 - [ ] Borrow up to max (note higher capacity on e-mode market)
-- [ ] Observe color-coded HF (green/yellow/red), util color, risk warning banner, distance-to-liq, **close factor**
+- [ ] Observe color-coded HF (green/yellow/red), util color, risk warning banner, distance-to-liq, **close factor**, **supply/borrow caps**, **debt ceiling**, **liq incentive**
 - [ ] Simulate additional borrow — projected HF updates
 - [ ] Max button uses position amounts (supply/borrow/collateral)
 - [ ] Repay, withdraw, withdraw collateral
-- [ ] Switch markets in selector — data refreshes
+- [ ] Switch markets in selector — data refreshes; symbols persist
 
 ## Advanced
 
 - [ ] Flash loan to FlashLoanReceiver (approve market for amount + premium; check total repay preview)
 - [ ] Liquidation (drop price via mock oracle if testing severe close factor)
-- [ ] Timelock queue (if address set): queueSetReserveFactor / queueSetEMode / queueSetPaused, wait delay, execute
+- [ ] Timelock queue (if address set): queueSetReserveFactor / queueSetEMode / queueSetPaused / queueSetDebtCeiling / queueSetLiquidationIncentive / **queueSetCaps** / **queueWithdrawReserves**, wait delay, execute
 - [ ] Rate curve samples show live getRatesAtUtilization values
 - [ ] Historical chart: range selector (24h/7d/All), points toggle, sample or live data from /snapshots.json
 
@@ -39,6 +40,7 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 - [ ] Protocol reserves increase from interest (RF) and flash premiums
 - [ ] Health factor never allows unhealthy borrow
 - [ ] Close factor switches to 100% when HF < 0.95
+- [ ] Supply/borrow caps enforce remaining capacity
 
 ## Post-test
 
@@ -48,4 +50,4 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 
 See also `docs/MULTI-MARKET-SEPOLIA.md` and `docs/FLASH-LOAN-TESTING.md`.
 
-Last updated: 2026-12-30 (added close factor observation, factory batch note, mainnet stub reference)
+Last updated: 2026-12-30 (added real symbols confirmation, caps/ceiling/incentive observations, expanded Timelock queue items)

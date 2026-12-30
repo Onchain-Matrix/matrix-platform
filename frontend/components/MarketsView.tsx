@@ -38,24 +38,37 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
     query: { enabled: factory !== "0x0000000000000000000000000000000000000000" },
   });
 
+  // Batch symbols for efficient labeling
+  const { data: allSymbols } = useReadContract({
+    address: factory as `0x${string}`,
+    abi: MATRIX_FACTORY_ABI,
+    functionName: "getAllMarketSymbols",
+    query: { enabled: factory !== "0x0000000000000000000000000000000000000000" },
+  });
+
   useEffect(() => {
     if (deployed && Array.isArray(deployed)) {
       const list = [primaryMarket, ...deployed.filter((m: string) => m !== primaryMarket)];
       setFactoryMarkets(list);
       if (!list.includes(selectedMarket)) setSelectedMarket(list[0] || primaryMarket);
+
+      // Map symbols from batch call
+      const syms: Record<string, string> = {};
+      if (allSymbols && Array.isArray(allSymbols[0]) && allSymbols[0].length === deployed.length) {
+        deployed.forEach((m: string, i: number) => {
+          const loanS = allSymbols[0][i] || "Loan";
+          const collS = allSymbols[1]?.[i] || "Coll";
+          syms[m] = `${loanS} / ${collS}`;
+        });
+      }
+      // Fallback for primary if not in factory list
+      if (!syms[primaryMarket]) syms[primaryMarket] = "USDC / RWA";
+      setMarketSymbols(syms);
     } else {
       setFactoryMarkets([primaryMarket]);
+      setMarketSymbols({ [primaryMarket]: "USDC / RWA" });
     }
-  }, [deployed, primaryMarket]);
-
-  // Symbols placeholder (real fetch would use getSymbols per market)
-  useEffect(() => {
-    const syms: Record<string, string> = {};
-    factoryMarkets.forEach((m) => {
-      syms[m] = "USDC / RWA";
-    });
-    setMarketSymbols(syms);
-  }, [factoryMarkets]);
+  }, [deployed, allSymbols, primaryMarket]);
 
   // Batch overview from factory
   const { data: allInfo } = useReadContract({
@@ -93,6 +106,10 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
   const { data: owner } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "owner" });
   const { data: availBorrow } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "getAvailableToBorrow", args: [address || "0x0000000000000000000000000000000000000000"] });
   const { data: distToLiq } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "getDistanceToLiquidation", args: [address || "0x0000000000000000000000000000000000000000"] });
+  const { data: supplyCap } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "supplyCap" });
+  const { data: borrowCap } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "borrowCap" });
+  const { data: debtCeiling } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "debtCeiling" });
+  const { data: liqIncentive } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "liquidationIncentive" });
 
   // Rate curve samples
   const { data: rate0 } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "getRatesAtUtilization", args: [0n] });
@@ -139,6 +156,8 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
     if (newDebt === 0) return Infinity;
     return (hfNum * currentDebt) / newDebt;
   }, [simBorrow, hf, userBorrow, hfNum]);
+
+  const formatCap = (val: bigint | undefined) => val && val > 0n ? formatUnits(val, 6) : "unlimited";
 
   return (
     <div style={{ padding: 16, color: "#eee", fontFamily: "system-ui" }}>
@@ -193,6 +212,22 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
           <div>Distance to Liq</div>
           <div>{distNum > 0 ? (distNum * 100).toFixed(1) + "%" : "0%"}</div>
         </div>
+        <div style={{ background: "#1a1a1a", padding: 12, borderRadius: 8 }}>
+          <div>Supply Cap</div>
+          <div>{formatCap(supplyCap as bigint | undefined)}</div>
+        </div>
+        <div style={{ background: "#1a1a1a", padding: 12, borderRadius: 8 }}>
+          <div>Borrow Cap</div>
+          <div>{formatCap(borrowCap as bigint | undefined)}</div>
+        </div>
+        <div style={{ background: "#1a1a1a", padding: 12, borderRadius: 8 }}>
+          <div>Debt Ceiling</div>
+          <div>{formatCap(debtCeiling as bigint | undefined)}</div>
+        </div>
+        <div style={{ background: "#1a1a1a", padding: 12, borderRadius: 8 }}>
+          <div>Liq Incentive</div>
+          <div>{liqIncentive ? ((Number(liqIncentive) / 1e18 - 1) * 100).toFixed(1) + "%" : "\u2014"}</div>
+        </div>
       </div>
 
       {aggReserves !== undefined && (
@@ -211,16 +246,18 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
               const reservesVal = overview[10]?.[i] ? formatUnits(overview[10][i] as bigint, 6) : "0";
               const pausedM = overview[11]?.[i];
               const effLltv = overview[4]?.[i] ? (Number(overview[4][i]) / 1e18 * 100).toFixed(0) + "%" : "—";
+              const sym = marketSymbols[m] || m.slice(0, 8) + "...";
+              const capInfo = overview[7]?.[i] && overview[7][i] > 0n ? `SCap ${formatUnits(overview[7][i] as bigint, 6)}` : "";
               return (
                 <div key={m} style={{ background: pausedM ? "#3f1f1f" : "#1a1a1a", padding: 12, borderRadius: 8, border: selectedMarket === m ? "1px solid #4ade80" : "1px solid #333", cursor: "pointer" }} onClick={() => setSelectedMarket(m)}>
-                  <div style={{ fontWeight: 600, marginBottom: 4 }}>{m.slice(0, 8)}... {eModeOn ? "(e-mode)" : ""}</div>
-                  <div style={{ fontSize: 12, color: "#aaa" }}>LLTV: {effLltv} · RF: {rfVal.toFixed(1)}%</div>
+                  <div style={{ fontWeight: 600, marginBottom: 4 }}>{sym} {eModeOn ? "(e-mode)" : ""}</div>
+                  <div style={{ fontSize: 12, color: "#aaa" }}>LLTV: {effLltv} · RF: {rfVal.toFixed(1)}% {capInfo}</div>
                   <div style={{ fontSize: 12 }}>Reserves: {reservesVal} {pausedM ? "· PAUSED" : ""}</div>
                 </div>
               );
             })}
           </div>
-          <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>Click a card to select. Data from getAllMarketsFullInfo. Symbols via getSymbols when wired.</div>
+          <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>Click a card to select. Symbols from getAllMarketSymbols. Full info from getAllMarketsFullInfo.</div>
         </div>
       )}
 
@@ -282,12 +319,14 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
           <button onClick={() => writeContract({ address: timelock as `0x${string}`, abi: MATRIX_TIMELOCK_ABI, functionName: "queueSetPaused", args: [selectedMarket, true] })}>Queue Pause</button>
           <button onClick={() => writeContract({ address: timelock as `0x${string}`, abi: MATRIX_TIMELOCK_ABI, functionName: "queueSetDebtCeiling", args: [selectedMarket, parseUnits("1000000", 6)] })}>Queue Debt Ceiling</button>
           <button onClick={() => writeContract({ address: timelock as `0x${string}`, abi: MATRIX_TIMELOCK_ABI, functionName: "queueSetLiquidationIncentive", args: [selectedMarket, parseUnits("1.08", 18)] })}>Queue Incentive 8%</button>
+          <button onClick={() => writeContract({ address: timelock as `0x${string}`, abi: MATRIX_TIMELOCK_ABI, functionName: "queueSetCaps", args: [selectedMarket, parseUnits("5000000", 6), parseUnits("3000000", 6)] })}>Queue Caps</button>
+          <button onClick={() => writeContract({ address: timelock as `0x${string}`, abi: MATRIX_TIMELOCK_ABI, functionName: "queueWithdrawReserves", args: [selectedMarket, address || "0x0000000000000000000000000000000000000000", parseUnits("100", 6)] })}>Queue Withdraw Reserves</button>
         </div>
       )}
 
       {isPending && <div>Confirm in wallet...</div>}
       {isConfirming && <div>Waiting for confirmation...</div>}
-      {isSuccess && <div style={{ color: "#4ade80" }}>Transaction confirmed.</div>}
+      {isSuccess && <div style={{ color: "#4ade80" }}>Transaction confirmed!</div>}
     </div>
   );
 }

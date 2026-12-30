@@ -10,7 +10,7 @@ Placeholder checklist and sequence for Ethereum, BNB, and Base mainnet deploymen
 | BNB       | 0x8AC76a51...     | ETH/RWA    | ETH/USD        | TBD    | TBD     | TBD      |
 | Base      | 0x833589fC...     | WETH/RWA   | ETH/USD        | TBD    | TBD     | TBD      |
 
-Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic multi-market discovery + aggregate reserves + overview cards.
+Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic multi-market discovery + aggregate reserves + overview cards + **batch symbols**.
 
 ## Deploy Sequence (per chain)
 
@@ -25,12 +25,12 @@ Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic
 
 ## Pre-Mainnet Checks
 
-- [ ] Full test suite green (including aggregate reserves, e-mode, flash, liquidation accuracy, invariants, **view constraints / distance-to-liq**, rates consistency, **isolation / debt ceiling multi-constraint**)
+- [ ] Full test suite green (including aggregate reserves, e-mode, flash, liquidation accuracy, invariants, **view constraints / distance-to-liq**, rates consistency, **isolation / debt ceiling multi-constraint**, **interest routing exactness**)
 - [ ] Professional audit completed (current coverage is audit-oriented but not a substitute)
 - [ ] Oracle freshness and heartbeat validated
 - [ ] Utilization cap, debt ceiling, close factor, and RF routing verified on fork
-- [ ] Timelock delay and execution tested
-- [ ] Frontend address book and factory discovery confirmed; risk dashboard shows available-to-borrow + distance-to-liq + aggregate reserves + multi-market overview cards
+- [ ] Timelock delay and execution tested (including caps and reserves withdraw)
+- [ ] Frontend address book and factory discovery confirmed; risk dashboard shows available-to-borrow + distance-to-liq + aggregate reserves + multi-market overview cards + **real symbols + caps/ceiling/incentive**
 - [ ] Indexer snapshots endpoint or static file for historical charts (sample data expanded with recent points)
 
 ## Remaining for Parity
@@ -42,4 +42,4 @@ Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic
 
 See docs/DEPLOY-CHECKS.md for detailed verification steps.
 
-Last updated: 2026-12-30 (added isolation audit tests and multi-market overview card references)
+Last updated: 2026-12-30 (added batch symbols, interest routing tests, caps/ceiling display, expanded Timelock helpers)
