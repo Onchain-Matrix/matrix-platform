@@ -11,6 +11,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  * After deploy, update frontend address book / markets.ts.
  * Tracks all deployed markets for discovery. Supports post-deploy parameter setting including e-mode.
  * Includes deployMarketFull for one-shot configuration of RF, caps, debt ceiling, and e-mode.
+ * Batch views for efficient frontend risk dashboards.
  */
 contract MatrixFactory {
     address public immutable implementation;
@@ -166,6 +167,54 @@ contract MatrixFactory {
         debtCeiling = m.debtCeiling();
         reserves = m.protocolReserves();
         paused = m.paused();
+    }
+
+    /// @notice Batch version for efficient frontend multi-market risk dashboards.
+    /// Returns parallel arrays of full info for all deployed markets.
+    function getAllMarketsFullInfo() external view returns (
+        address[] memory markets,
+        address[] memory loans,
+        address[] memory colls,
+        uint256[] memory baseLltvs,
+        uint256[] memory effectiveLltvs,
+        bool[] memory eModes,
+        uint256[] memory rfs,
+        uint256[] memory supplyCaps,
+        uint256[] memory borrowCaps,
+        uint256[] memory debtCeilings,
+        uint256[] memory reservesList,
+        bool[] memory pausedList
+    ) {
+        uint256 n = deployedMarkets.length;
+        markets = new address[](n);
+        loans = new address[](n);
+        colls = new address[](n);
+        baseLltvs = new uint256[](n);
+        effectiveLltvs = new uint256[](n);
+        eModes = new bool[](n);
+        rfs = new uint256[](n);
+        supplyCaps = new uint256[](n);
+        borrowCaps = new uint256[](n);
+        debtCeilings = new uint256[](n);
+        reservesList = new uint256[](n);
+        pausedList = new bool[](n);
+
+        for (uint256 i = 0; i < n; i++) {
+            address mAddr = deployedMarkets[i];
+            markets[i] = mAddr;
+            MatrixMarketUpgradeable m = MatrixMarketUpgradeable(mAddr);
+            loans[i] = address(m.loanToken());
+            colls[i] = address(m.collateralToken());
+            baseLltvs[i] = m.baseLLTV();
+            effectiveLltvs[i] = m.getEffectiveLLTV();
+            eModes[i] = m.eModeEnabled();
+            rfs[i] = m.reserveFactor();
+            supplyCaps[i] = m.supplyCap();
+            borrowCaps[i] = m.borrowCap();
+            debtCeilings[i] = m.debtCeiling();
+            reservesList[i] = m.protocolReserves();
+            pausedList[i] = m.paused();
+        }
     }
 
     /// @notice Convenience for frontend discovery: returns token symbols for a market.

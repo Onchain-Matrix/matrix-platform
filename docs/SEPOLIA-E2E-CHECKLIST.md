@@ -11,13 +11,14 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 - [ ] Update `addresses.ts` (chain 11155111): set `factory` and optionally `timelock`
 - [ ] Redeploy frontend (Vercel or local `npm run dev`)
 - [ ] Confirm MarketsView discovers both markets with symbols (sUSDC / sRWA, sUSDC / sRWA2) and e-mode indicator
+- [ ] Confirm factory batch view (`getAllMarketsFullInfo`) returns consistent data (optional on-chain check)
 
 ## Core flows (both markets)
 
 - [ ] Supply loan token (use faucet if needed)
 - [ ] Supply collateral
 - [ ] Borrow up to max (note higher capacity on e-mode market)
-- [ ] Observe color-coded HF (green/yellow/red), util color, risk warning banner
+- [ ] Observe color-coded HF (green/yellow/red), util color, risk warning banner, distance-to-liq, **close factor**
 - [ ] Simulate additional borrow — projected HF updates
 - [ ] Max button uses position amounts (supply/borrow/collateral)
 - [ ] Repay, withdraw, withdraw collateral
@@ -37,12 +38,14 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 - [ ] Debt ceiling binds even under e-mode
 - [ ] Protocol reserves increase from interest (RF) and flash premiums
 - [ ] Health factor never allows unhealthy borrow
+- [ ] Close factor switches to 100% when HF < 0.95
 
 ## Post-test
 
 - [ ] Note any UI friction or missing views for the roadmap
 - [ ] If live charts desired: run backend/indexer.ts with FRONTEND_SNAPSHOTS=1 and redeploy
+- [ ] Review docs/MAINNET-READINESS-STUB.md for next steps after successful testing
 
 See also `docs/MULTI-MARKET-SEPOLIA.md` and `docs/FLASH-LOAN-TESTING.md`.
 
-Last updated: 2026-12-30
+Last updated: 2026-12-30 (added close factor observation, factory batch note, mainnet stub reference)

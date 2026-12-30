@@ -37,20 +37,25 @@
 - [x] **Indexer frontend export** (backend/indexer.ts now optionally writes normalized snapshots to frontend/public/snapshots.json via FRONTEND_SNAPSHOTS=1 for live chart testing)
 - [x] **Factory full market info** (MatrixFactory.getFullMarketInfo returns base/effective LLTV, caps, ceiling, reserves, paused for richer risk dashboards)
 - [x] **Sepolia E2E checklist** (docs/SEPOLIA-E2E-CHECKLIST.md covering multi-market flows, flash, Timelock, risk observations for the testing window)
+- [x] **Factory batch market info** (MatrixFactory.getAllMarketsFullInfo returns parallel arrays for efficient multi-market discovery and dashboards)
+- [x] **More edge audit tests** (MatrixMarketAuditMoreEdges.t.sol: RF=0 routing, max RF, exact reserves withdraw, e-mode ceiling binding, flash RF independence, factory multi-market isolation)
+- [x] **Additional invariant tests** (MatrixMarketAuditInvariantsMore.t.sol: index monotonicity, shares stable on pure accrual, HF bounds after max borrow, hard util cap)
+- [x] **Frontend close-factor display** (MarketsView risk indicators now show getCloseFactor for better liquidation awareness during testing)
+- [x] **Mainnet readiness stub** (docs/MAINNET-READINESS-STUB.md with checklist, placeholder address table, and deploy sequence)
 
 ## In Progress / Next
 
-- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz + edges added; more formal still open)
-- [ ] More RWA markets on mainnets (deploy via factory)
+- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz + edges + more edges + invariants added; professional audit still required)
+- [ ] More RWA markets on mainnets (deploy via factory; see MAINNET-READINESS-STUB.md)
 - [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready and range-tested; points toggle added; indexer can write frontend file)
 - [ ] Actual mainnet deploys + address book population
 - [ ] Full Timelock integration with market admin functions (ownership transfer + frontend queue helper UI — helper panel now present; needs live address)
 - [ ] Frontend flash loan UI further polish (receiver validation against onFlashLoan support — current version has liquidity + total repay checks)
-- [ ] Dynamic factory market discovery symbols (fetch getMarketDetails / getSymbols for nice names once factory set — implemented + factory helper + full info added)
+- [ ] Dynamic factory market discovery symbols (fetch getMarketDetails / getSymbols for nice names once factory set — implemented + factory helper + full info + batch view added)
 
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
-Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers. Full MarketsView with color-coded risk indicators + warning banner, live rate curve, position-aware Max, improved HF simulate, chart range selector + points toggle (with recent sample data), flash premium/total/liquidity checks, symbols for factory markets, and Timelock queue panel available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md and the new docs/SEPOLIA-E2E-CHECKLIST.md.
+Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers. Full MarketsView with color-coded risk indicators + warning banner + close factor, live rate curve, position-aware Max, improved HF simulate, chart range selector + points toggle (with recent sample data), flash premium/total/liquidity checks, symbols for factory markets, and Timelock queue panel available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md and docs/SEPOLIA-E2E-CHECKLIST.md. Mainnet path outlined in docs/MAINNET-READINESS-STUB.md.
 
-Last updated: 2026-12-30 (Edge audit tests + indexer frontend snapshots export + factory full info + Sepolia E2E checklist for testing readiness)
+Last updated: 2026-12-30 (Factory batch info + more edge/invariant audit tests + close-factor UI + mainnet readiness stub for continued parity progress)
