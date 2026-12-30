@@ -73,7 +73,7 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
   const capLine = `M ${pad} ${capY} L ${width - pad} ${capY}`;
 
   const isLive = snapshots.length > 0 && !propSnapshots;
-  const status = isLive ? `live (${snapshots.length} points from /snapshots.json — indexer pipeline)` : "demo fallback (wire backend/indexer.ts for real snapshots)";
+  const status = isLive ? `live (${snapshots.length} points from /snapshots.json — indexer pipeline ready for Sepolia)` : "demo fallback (run backend/indexer.ts with FRONTEND_SNAPSHOTS=1 for live data)";
   const pointsInfo = showPoints ? ` · showing ${data.length} points` : "";
 
   const firstT = new Date(data[0].t * 1000).toLocaleDateString([], { month: "short", day: "numeric" });
@@ -111,10 +111,10 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
         <text x={pad} y={16} fill="#888" fontSize="10">Util (yellow) · Supply (green) · Borrow (blue) · Cap (red dashed)</text>
         <text x={pad} y={height - 20} fill="#666" fontSize="9">{firstT}</text>
         <text x={width - pad - 40} y={height - 20} fill="#666" fontSize="9">{lastT}</text>
-        <text x={pad} y={height - 8} fill="#666" fontSize="9">{isLive ? "Updated by backend/indexer.ts — ready for production serving" : "Run indexer to populate live data"}</text>
+        <text x={pad} y={height - 8} fill="#666" fontSize="9">{isLive ? "Updated by backend/indexer.ts — ready for Sepolia production serving" : "Run indexer to populate live data"}</text>
       </svg>
       <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>
-        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (sample data included for testing) and are ready for live indexer output. 95% utilization cap shown for risk context. Range selector (incl. 30d/90d) + time labels. Toggle Points to see data density. Ideal for Sepolia e2e chart validation.
+        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (sample data for testing) and are ready for live indexer output. 95% utilization cap shown for risk context. Range selector (incl. 30d/90d) + time labels. Toggle Points to see data density. Ideal for Sepolia e2e chart validation and mainnet history tracking.
       </div>
     </div>
   );
