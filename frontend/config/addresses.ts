@@ -13,6 +13,7 @@
  * - Transfer ownership to MatrixTimelock (or multi-sig) after verification.
  * - For RWA: deploy isolated markets via factory.deployMarketFull with lower LLTV (e.g. 62% for equities) then factory.setMarketIsolationMode(true).
  * - Use factory.getAllMarketsRiskOverview and getIsolationMarketCount for risk dashboards.
+ * - See docs/MAINNET_READINESS.md for full checklist.
  *
  * Factory addresses are placeholders until deployed for multi-market discovery.
  * After deploying MatrixFactory (or via DeploySepoliaTest.s.sol), update the factory field
