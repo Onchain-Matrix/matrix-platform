@@ -69,6 +69,14 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
     if (allInfo) setOverview(allInfo);
   }, [allInfo]);
 
+  // Aggregate reserves
+  const { data: aggReserves } = useReadContract({
+    address: factory as `0x${string}`,
+    abi: MATRIX_FACTORY_ABI,
+    functionName: "getAggregateReserves",
+    query: { enabled: factory !== "0x0000000000000000000000000000000000000000" },
+  });
+
   // Selected market reads
   const { data: util } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "getUtilization" });
   const { data: hf } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "healthFactor", args: [address || "0x0000000000000000000000000000000000000000"] });
@@ -83,6 +91,8 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
   const { data: reserves } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "protocolReserves" });
   const { data: paused } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "paused" });
   const { data: owner } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "owner" });
+  const { data: availBorrow } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "getAvailableToBorrow", args: [address || "0x0000000000000000000000000000000000000000"] });
+  const { data: distToLiq } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "getDistanceToLiquidation", args: [address || "0x0000000000000000000000000000000000000000"] });
 
   // Rate curve samples
   const { data: rate0 } = useReadContract({ address: selectedMarket as `0x${string}`, abi: MATRIX_MARKET_ABI, functionName: "getRatesAtUtilization", args: [0n] });
@@ -95,6 +105,7 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
 
   const hfNum = hf ? Number(hf) / 1e18 : Infinity;
   const utilNum = util ? Number(util) / 1e18 : 0;
+  const distNum = distToLiq ? Number(distToLiq) / 1e18 : 0;
   const hfColor = hfNum > 1.5 ? "#4ade80" : hfNum > 1.05 ? "#fbbf24" : "#f87171";
   const utilColor = utilNum > 0.85 ? "#f87171" : utilNum > 0.6 ? "#fbbf24" : "#4ade80";
   const warning = hfNum < 1.2 || utilNum > 0.85;
@@ -115,7 +126,7 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
 
   const handleMax = (type: "supply" | "borrow" | "repay" | "coll") => {
     if (type === "supply") setAmount(userSupply ? formatUnits(userSupply as bigint, 6) : "0");
-    if (type === "borrow") setAmount(userBorrow ? formatUnits(userBorrow as bigint, 6) : "0");
+    if (type === "borrow") setAmount(availBorrow ? formatUnits(availBorrow as bigint, 6) : "0");
     if (type === "repay") setAmount(userBorrow ? formatUnits(userBorrow as bigint, 6) : "0");
     if (type === "coll") setAmount(collBal ? formatUnits(collBal as bigint, 18) : "0");
   };
@@ -174,7 +185,21 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
           <div>Available Liquidity</div>
           <div>{availLiq ? formatUnits(availLiq as bigint, 6) : "0"}</div>
         </div>
+        <div style={{ background: "#1a1a1a", padding: 12, borderRadius: 8 }}>
+          <div>Available to Borrow</div>
+          <div>{availBorrow ? formatUnits(availBorrow as bigint, 6) : "0"}</div>
+        </div>
+        <div style={{ background: "#1a1a1a", padding: 12, borderRadius: 8 }}>
+          <div>Distance to Liq</div>
+          <div>{distNum > 0 ? (distNum * 100).toFixed(1) + "%" : "0%"}</div>
+        </div>
       </div>
+
+      {aggReserves !== undefined && (
+        <div style={{ marginBottom: 8, fontSize: 13, color: "#aaa" }}>
+          Aggregate Protocol Reserves (all markets): {formatUnits(aggReserves as bigint, 6)}
+        </div>
+      )}
 
       {overview && (
         <div style={{ marginBottom: 16 }}>
