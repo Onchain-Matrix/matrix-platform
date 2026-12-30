@@ -8,7 +8,7 @@
 - [x] **New audit tests for factory full deploy** (MatrixMarketFactoryFull.t.sol: param setting, e-mode on/off, ownership)
 - [x] **Historical chart time labels** (first/last timestamps for better live/demo distinction)
 - [x] **Risk dashboard further polish** (color-coded Health Factor: green >1.5, yellow >1.05, red ≤1.05; util warning color)
-- [x] **Full MarketsView restoration + polish** (complete risk dashboard with multi-market selector, color-coded HF/util, owner controls, flash loan UI, liquidation UI, rate curve samples, Max buttons, simulate HF preview, historical charts integration)
+- [x] **Full MarketsView restoration + polish** (complete risk dashboard with multi-market selector, color-coded HF/util, owner controls, flash loan UI, liquidation UI, rate curve samples, Max buttons, simulate HF preview, historical charts integration) — restored after corruption
 - [x] **Sample snapshots.json for charts** (frontend/public/snapshots.json with realistic util/APY data for immediate testing)
 - [x] **HistoricalChart range selector** (24h / 7d / All buttons for better testing of live vs demo data)
 - [x] **Timelock integration tests** (MatrixTimelockIntegration.t.sol: queue/execute RF and e-mode, delay enforcement, cancel)
@@ -41,25 +41,28 @@
 - [x] **More edge audit tests** (MatrixMarketAuditMoreEdges.t.sol: RF=0 routing, max RF, exact reserves withdraw, e-mode ceiling binding, flash RF independence, factory multi-market isolation)
 - [x] **Additional invariant tests** (MatrixMarketAuditInvariantsMore.t.sol: index monotonicity, shares stable on pure accrual, HF bounds after max borrow, hard util cap)
 - [x] **Frontend close-factor display** (MarketsView risk indicators now show getCloseFactor for better liquidation awareness during testing)
-- [x] **Mainnet readiness stub** (docs/MAINNET-READINESS-STUB.md with checklist, placeholder address table, and deploy sequence)
+- [x] **Mainnet readiness stub** (docs/MAINNET-READINESS-STUB.md with checklist, placeholder address table, and deploy sequence) — restored and expanded
 - [x] **Factory aggregate reserves view** (getAggregateReserves sums protocolReserves across all markets for protocol-wide monitoring)
 - [x] **Liquidation accuracy audit tests** (MatrixMarketAuditLiquidationMore.t.sol: seize matches estimateSeize, close-factor switch at 0.95 HF, incentive bounds, seize ≤ collateral, fuzz for positive seize)
 - [x] **Frontend multi-market overview** (MarketsView renders batch getAllMarketsFullInfo as compact risk cards: e-mode, RF, reserves, paused)
 - [x] **Expanded Timelock queue helpers** (additional buttons for queueSetDebtCeiling and queueSetLiquidationIncentive)
+- [x] **Aggregate reserves + isolation audit tests** (MatrixMarketAuditAggregate.t.sol: sum across markets matches getAggregateReserves, markets isolated)
+- [x] **Flash receiver validation guidance** (docs/FLASH-RECEIVER-VALIDATION.md + MarketsView address/liquidity/premium checks + onFlashLoan note)
+- [x] **Audit notes restoration** (AUDIT-NOTES.md restored with aggregate and stress coverage)
 
 ## In Progress / Next
 
-- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz + edges + more edges + invariants + liquidation accuracy added; professional audit still required)
+- [ ] Full audit readiness (more edge-case tests, invariants, formal verification notes — stress + e-mode/RF + bounds fuzz + edges + more edges + invariants + liquidation accuracy + aggregate added; professional audit still required)
 - [ ] More RWA markets on mainnets (deploy via factory; see MAINNET-READINESS-STUB.md)
 - [ ] Live historical charts serving (host snapshots.json or indexer endpoint — frontend now auto-fetches and labels status; sample data ready and range-tested; points toggle added; indexer can write frontend file)
 - [ ] Actual mainnet deploys + address book population
 - [ ] Full Timelock integration with market admin functions (ownership transfer + frontend queue helper UI — helper panel now present with more actions; needs live address)
-- [ ] Frontend flash loan UI further polish (receiver validation against onFlashLoan support — current version has liquidity + total repay checks)
+- [ ] Frontend flash loan UI further polish (receiver validation against onFlashLoan support — current version has liquidity + total repay checks + docs)
 - [ ] Dynamic factory market discovery symbols (fetch getMarketDetails / getSymbols for nice names once factory set — implemented + factory helper + full info + batch view + overview added)
 
 ## Testing Window
 
 **Dec 29 morning EST** — User available for end-to-end testing on Sepolia.
-Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers + multi-market overview. Full MarketsView with color-coded risk indicators + warning banner + close factor + multi-market overview cards, live rate curve, position-aware Max, improved HF simulate, chart range selector + points toggle (with recent sample data), flash premium/total/liquidity checks, symbols for factory markets, and expanded Timelock queue panel available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md and docs/SEPOLIA-E2E-CHECKLIST.md. Mainnet path outlined in docs/MAINNET-READINESS-STUB.md.
+Use the **fixed** DeploySepoliaTest.s.sol for a fresh multi-market stack (includes e-mode market). Update addresses.ts factory and (optionally) timelock fields after deploy for dynamic discovery + queue helpers + multi-market overview. Full MarketsView (restored) with color-coded risk indicators + warning banner + close factor + multi-market overview cards, live rate curve, position-aware Max, improved HF simulate, chart range selector + points toggle (with recent sample data), flash premium/total/liquidity checks + receiver note, symbols for factory markets, and expanded Timelock queue panel available after Vercel redeploy. See docs/MULTI-MARKET-SEPOLIA.md, docs/SEPOLIA-E2E-CHECKLIST.md, and docs/FLASH-RECEIVER-VALIDATION.md. Mainnet path outlined in docs/MAINNET-READINESS-STUB.md.
 
-Last updated: 2026-12-30 (Factory aggregate reserves + liquidation audit tests + frontend multi-market overview + expanded Timelock helpers for continued parity and Sepolia testability)
+Last updated: 2026-12-30 (MarketsView full restoration + aggregate audit tests + mainnet/audit notes restored + flash validation docs for Sepolia testability and continued parity)
