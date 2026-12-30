@@ -17,6 +17,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  * Batch utilization and rates for richer multi-market overview.
  * Aggregate available liquidity and emergency pauseAll for operational readiness.
  * Batch available liquidity for multi-market risk dashboards.
+ * New: risk overview batch (isolation flags, available under ceiling) + isolation setter for multi-market ops.
  */
 contract MatrixFactory {
     address public immutable implementation;
@@ -28,6 +29,7 @@ contract MatrixFactory {
     event MarketDeployed(address indexed market, address loanToken, address collateralToken, uint256 lltv);
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
     event MarketsPaused(bool paused);
+    event MarketIsolationSet(address indexed market, bool enabled);
 
     constructor(address _implementation, address _owner) {
         implementation = _implementation;
@@ -122,6 +124,13 @@ contract MatrixFactory {
         if (eModeLLTV > 0) {
             MatrixMarketUpgradeable(market).setEMode(eModeLLTV);
         }
+    }
+
+    /// @notice Enable isolation mode on an existing market (debt ceiling becomes isolation limit).
+    function setMarketIsolationMode(address market, bool enabled) external onlyOwner {
+        require(isMarket[market], "not a factory market");
+        MatrixMarketUpgradeable(market).setIsolationMode(enabled);
+        emit MarketIsolationSet(market, enabled);
     }
 
     /// @notice Emergency pause/unpause all markets. Owner only.
@@ -289,6 +298,39 @@ contract MatrixFactory {
             MatrixMarketUpgradeable m = MatrixMarketUpgradeable(deployedMarkets[i]);
             utils[i] = m.getUtilization();
             (borrowRates[i], supplyRates[i]) = m.getRates();
+        }
+    }
+
+    /// @notice Batch risk overview: isolation flags, available under debt ceiling, and util for dashboard heatmaps.
+    function getAllMarketsRiskOverview() external view returns (
+        address[] memory markets,
+        bool[] memory isolationModes,
+        uint256[] memory availableUnderCeilings,
+        uint256[] memory utils
+    ) {
+        uint256 n = deployedMarkets.length;
+        markets = new address[](n);
+        isolationModes = new bool[](n);
+        availableUnderCeilings = new uint256[](n);
+        utils = new uint256[](n);
+
+        for (uint256 i = 0; i < n; i++) {
+            address mAddr = deployedMarkets[i];
+            markets[i] = mAddr;
+            MatrixMarketUpgradeable m = MatrixMarketUpgradeable(mAddr);
+            isolationModes[i] = m.isolationMode();
+            availableUnderCeilings[i] = m.availableUnderDebtCeiling();
+            utils[i] = m.getUtilization();
+        }
+    }
+
+    /// @notice Count of markets currently in isolation mode for protocol risk summary.
+    function getIsolationMarketCount() external view returns (uint256 count) {
+        uint256 n = deployedMarkets.length;
+        for (uint256 i = 0; i < n; i++) {
+            if (MatrixMarketUpgradeable(deployedMarkets[i]).isolationMode()) {
+                count++;
+            }
         }
     }
 }
