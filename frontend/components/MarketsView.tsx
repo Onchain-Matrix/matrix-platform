@@ -40,6 +40,7 @@ export default function MarketsView() {
       <h2 style={{ marginBottom: 8 }}>Multi-Market Risk Dashboard</h2>
       <p style={{ color: "#888", fontSize: 14, marginBottom: 16 }}>
         Isolated markets via MatrixFactory. Aggregate protocol risk indicators for Sepolia e2e and mainnet readiness.
+        Utilization bars and high-util warnings for better risk visibility.
       </p>
 
       {factory && factory !== "0x0000000000000000000000000000000000000000" && (
@@ -88,11 +89,6 @@ function MarketCard({ market }: { market: `0x${string}` }) {
     abi: MATRIX_MARKET_ABI,
     functionName: "getSymbols",
   });
-  const { data: risk } = useReadContract({
-    address: market,
-    abi: MATRIX_MARKET_ABI,
-    functionName: "getRiskIndicators",
-  });
   const { data: util } = useReadContract({
     address: market,
     abi: MATRIX_MARKET_ABI,
@@ -113,14 +109,21 @@ function MarketCard({ market }: { market: `0x${string}` }) {
     abi: MATRIX_MARKET_ABI,
     functionName: "eModeEnabled",
   });
+  const { data: distance } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getDistanceToLiquidation",
+    args: ["0x0000000000000000000000000000000000000000"], // placeholder; real user in production
+  });
 
   const d = details as any;
   const s = symbols as [string, string] | undefined;
-  const r = risk as any;
 
   const fmt = (v?: bigint) => (v ? (Number(v) / 1e18).toFixed(2) : "—");
-  const utilPct = util ? (Number(util) / 1e16).toFixed(1) + "%" : "—";
-  const highUtil = util && Number(util) > 0.8e18;
+  const utilPct = util ? (Number(util) / 1e16).toFixed(1) : "0";
+  const utilNum = util ? Number(util) / 1e18 : 0;
+  const highUtil = utilNum > 0.8;
+  const barColor = utilNum > 0.85 ? "#ef4444" : utilNum > 0.6 ? "#fbbf24" : "#4ade80";
 
   return (
     <div style={{ border: "1px solid #222", borderRadius: 12, padding: 16, background: "#0a0a0a" }}>
@@ -130,16 +133,23 @@ function MarketCard({ market }: { market: `0x${string}` }) {
           {eMode ? "E-Mode" : "Standard"} · {market.slice(0, 6)}...{market.slice(-4)}
         </span>
       </div>
+      <div style={{ marginTop: 12 }}>
+        <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>Utilization {utilPct}%</div>
+        <div style={{ height: 8, background: "#222", borderRadius: 4, overflow: "hidden" }}>
+          <div style={{ width: `${Math.min(utilNum * 100, 100)}%`, height: "100%", background: barColor }} />
+        </div>
+      </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginTop: 12, fontSize: 13 }}>
         <div><div style={{ color: "#888" }}>Supply</div><div>{fmt(d?.[0])}</div></div>
         <div><div style={{ color: "#888" }}>Borrow</div><div>{fmt(d?.[1])}</div></div>
-        <div><div style={{ color: highUtil ? "#fbbf24" : "#888" }}>Util</div><div style={{ color: highUtil ? "#fbbf24" : "inherit" }}>{utilPct}</div></div>
+        <div><div style={{ color: highUtil ? "#fbbf24" : "#888" }}>Util</div><div style={{ color: highUtil ? "#fbbf24" : "inherit" }}>{utilPct}%</div></div>
         <div><div style={{ color: "#888" }}>LLTV</div><div>{d ? (Number(d[3] || d?.[5] || 0n) / 1e16).toFixed(0) + "%" : "—"}</div></div>
         <div><div style={{ color: "#888" }}>Reserves</div><div>{fmt(reserves as bigint)}</div></div>
         <div><div style={{ color: "#888" }}>Available</div><div>{fmt(available as bigint)}</div></div>
         <div><div style={{ color: "#888" }}>RF</div><div>{d ? (Number(d[7] || 0n) / 1e16).toFixed(1) + "%" : "—"}</div></div>
         <div><div style={{ color: "#888" }}>Debt Ceiling</div><div>{d ? fmt(d?.[8] || 0n) : "—"}</div></div>
       </div>
+      {highUtil && <div style={{ marginTop: 8, fontSize: 12, color: "#fbbf24" }}>High utilization — limited available borrow</div>}
     </div>
   );
 }

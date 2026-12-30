@@ -126,5 +126,21 @@
     "borrowAPYCont": "8.21%",
     "supplyAPYSimple": "5.03%",
     "borrowAPYSimple": "7.99%"
+  },
+  {
+    "timestamp": 1798521538,
+    "util": "0.7205",
+    "supplyAPYCont": "5.17%",
+    "borrowAPYCont": "8.24%",
+    "supplyAPYSimple": "5.05%",
+    "borrowAPYSimple": "8.02%"
+  },
+  {
+    "timestamp": 1798525138,
+    "util": "0.7220",
+    "supplyAPYCont": "5.18%",
+    "borrowAPYCont": "8.26%",
+    "supplyAPYSimple": "5.06%",
+    "borrowAPYSimple": "8.04%"
   }
 ]

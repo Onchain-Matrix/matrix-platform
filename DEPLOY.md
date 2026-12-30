@@ -21,7 +21,8 @@ forge script script/Deploy.s.sol --rpc-url $RPC --private-key $PRIVATE_KEY --bro
 1. Copy logged addresses.
 2. Update `frontend/config/addresses.ts` and `frontend/config/markets.ts`.
 3. Redeploy frontend (Vercel).
-4. For governance: deploy MatrixTimelock, transfer market ownership to it.
+4. For governance: deploy MatrixTimelock (or use DeploySepoliaTest), run VerifyDeployment.s.sol, then TransferOwnershipToTimelock.s.sol.
+   See docs/GOVERNANCE.md for full transfer flow and multi-sig notes.
 
 ## Supported chains
 - Ethereum (1), BNB Chain (56), Base (8453), Sepolia (11155111), BNB Testnet (97)
