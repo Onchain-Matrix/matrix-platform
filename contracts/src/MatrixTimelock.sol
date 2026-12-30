@@ -11,6 +11,7 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
  * Owner (or future DAO) proposes; after delay, anyone can execute.
  * Convenience helpers encode common admin calls for easier queuing.
  * Supports cancel before execution. Proposal IDs include a nonce to avoid collisions.
+ * Includes status view for frontend queue monitoring.
  */
 contract MatrixTimelock is Ownable {
     uint256 public constant MIN_DELAY = 1 hours; // for testing; increase on mainnet
@@ -107,5 +108,21 @@ contract MatrixTimelock is Ownable {
         (bool success, ) = p.target.call(p.data);
         require(success, "execution failed");
         emit ProposalExecuted(id);
+    }
+
+    /// @notice View helper for frontend: returns status of a proposal.
+    function getProposalStatus(bytes32 id) external view returns (
+        address target,
+        uint256 eta,
+        bool executed,
+        bool canceled,
+        bool ready
+    ) {
+        Proposal storage p = proposals[id];
+        target = p.target;
+        eta = p.eta;
+        executed = p.executed;
+        canceled = p.canceled;
+        ready = p.eta > 0 && !p.executed && !p.canceled && block.timestamp >= p.eta;
     }
 }
