@@ -9,13 +9,14 @@
  * Mainnet readiness (Ethereum / Base / BNB):
  * - Placeholders below use real USDC / WETH / Chainlink feeds.
  * - After GitHub Actions or manual deploy of MatrixFactory + markets, update market/factory/timelock fields.
- * - Run VerifyDeployment.s.sol post-deploy to confirm ownership, LLTV, RF, caps, indexes.
+ * - Run VerifyDeployment.s.sol post-deploy to confirm ownership, LLTV, RF, caps, indexes, isolation count.
  * - Transfer ownership to MatrixTimelock (or multi-sig) after verification.
- * - For RWA: deploy isolated markets via factory.deployMarketFull with lower LLTV (e.g. 62% for equities).
+ * - For RWA: deploy isolated markets via factory.deployMarketFull with lower LLTV (e.g. 62% for equities) then factory.setMarketIsolationMode(true).
+ * - Use factory.getAllMarketsRiskOverview and getIsolationMarketCount for risk dashboards.
  *
  * Factory addresses are placeholders until deployed for multi-market discovery.
  * After deploying MatrixFactory (or via DeploySepoliaTest.s.sol), update the factory field
- * so MarketsView can dynamically list getDeployedMarkets() + aggregate reserves/liquidity.
+ * so MarketsView can dynamically list getDeployedMarkets() + aggregate reserves/liquidity + isolation status.
  * Timelock: deploy via DeployTimelock.s.sol (or included in Sepolia script) and set the field for queue helper UI.
  */
 
@@ -53,7 +54,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
     market: "0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804", // Market Proxy (upgradeable)
     vault: "0x9873a23F57f7bAdA8Db239e51Ae29d1Fe0c33515",  // Vault Proxy (upgradeable)
-    factory: "0x0000000000000000000000000000000000000000", // Update after DeploySepoliaTest.s.sol for dynamic MarketsView + aggregate risk
+    factory: "0x0000000000000000000000000000000000000000", // Update after DeploySepoliaTest.s.sol for dynamic MarketsView + aggregate risk + isolation overview
     timelock: "0x0000000000000000000000000000000000000000", // Update after DeploySepoliaTest.s.sol for queue helpers
   },
   56: {
