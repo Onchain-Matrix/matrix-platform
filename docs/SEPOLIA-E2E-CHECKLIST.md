@@ -14,6 +14,7 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 - [ ] Confirm factory batch view (`getAllMarketsFullInfo`) returns consistent data (optional on-chain check)
 - [ ] Confirm overview cards show symbols, LLTV, RF, reserves, and optional caps
 - [ ] Confirm risk dashboard shows **Current LTV** and **Liquidation Price**
+- [ ] Optional: run `forge script script/CheckMultiMarket.s.sol --rpc-url $SEPOLIA_RPC` (set FACTORY env) for post-deploy verification
 
 ## Core flows (both markets)
 
@@ -32,7 +33,7 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 - [ ] Liquidation (drop price via mock oracle if testing severe close factor)
 - [ ] Timelock queue (if address set): queueSetReserveFactor / queueSetEMode / queueSetPaused / queueSetDebtCeiling / queueSetLiquidationIncentive / **queueSetCaps** / **queueWithdrawReserves**, wait delay, execute
 - [ ] Rate curve samples show live getRatesAtUtilization values
-- [ ] Historical chart: range selector (24h/7d/All), points toggle, sample or live data from /snapshots.json (now denser)
+- [ ] Historical chart: range selector (24h/7d/30d/90d/All), points toggle, sample or live data from /snapshots.json (now denser)
 
 ## Risk / audit observations
 
@@ -43,13 +44,14 @@ Use this after deploying the multi-market stack via `DeploySepoliaTest.s.sol` an
 - [ ] Close factor switches to 100% when HF < 0.95
 - [ ] Supply/borrow caps enforce remaining capacity
 - [ ] Flash does not permanently increase debt or bypass ceilings (see e-mode/flash tests)
+- [ ] RF changes do not break existing healthy positions (see RF stress fuzz)
 
 ## Post-test
 
 - [ ] Note any UI friction or missing views for the roadmap
 - [ ] If live charts desired: run backend/indexer.ts with FRONTEND_SNAPSHOTS=1 and redeploy
-- [ ] Review docs/MAINNET-READINESS-STUB.md for next steps after successful testing
+- [ ] Review docs/MAINNET-READINESS-STUB.md and docs/AUDIT-PROGRESS.md for next steps after successful testing
 
 See also `docs/MULTI-MARKET-SEPOLIA.md` and `docs/FLASH-LOAN-TESTING.md`.
 
-Last updated: 2026-12-30 (added LTV/liq-price confirmation, denser snapshots note, e-mode/flash isolation observation)
+Last updated: 2026-12-30 (added check script note, 90d chart, RF stress observation)

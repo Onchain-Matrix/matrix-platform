@@ -16,6 +16,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  * Batch symbols view for efficient multi-market discovery and UI labeling.
  * Batch utilization and rates for richer multi-market overview.
  * Aggregate available liquidity and emergency pauseAll for operational readiness.
+ * Batch available liquidity for multi-market risk dashboards.
  */
 contract MatrixFactory {
     address public immutable implementation;
@@ -262,6 +263,15 @@ contract MatrixFactory {
         uint256 n = deployedMarkets.length;
         for (uint256 i = 0; i < n; i++) {
             total += MatrixMarketUpgradeable(deployedMarkets[i]).availableLiquidity();
+        }
+    }
+
+    /// @notice Batch available liquidity for all markets — useful for multi-market risk dashboards and capacity overview.
+    function getAllMarketsAvailableLiquidity() external view returns (uint256[] memory availableList) {
+        uint256 n = deployedMarkets.length;
+        availableList = new uint256[](n);
+        for (uint256 i = 0; i < n; i++) {
+            availableList[i] = MatrixMarketUpgradeable(deployedMarkets[i]).availableLiquidity();
         }
     }
 
