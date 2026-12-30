@@ -144,6 +144,7 @@ export const MATRIX_FACTORY_ABI = [
     { name: "loanSymbol", type: "string" },
     { name: "collSymbol", type: "string" }
   ] },
+  { name: "getAggregateReserves", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { name: "deployMarket", type: "function", stateMutability: "nonpayable", inputs: [
     { name: "loanToken", type: "address" },
     { name: "collateralToken", type: "address" },
