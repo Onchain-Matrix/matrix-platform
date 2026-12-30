@@ -14,6 +14,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  * Batch views for efficient frontend risk dashboards.
  * Aggregate reserves view for protocol-wide risk monitoring.
  * Batch symbols view for efficient multi-market discovery and UI labeling.
+ * Batch utilization and rates for richer multi-market overview.
  */
 contract MatrixFactory {
     address public immutable implementation;
@@ -242,6 +243,23 @@ contract MatrixFactory {
         uint256 n = deployedMarkets.length;
         for (uint256 i = 0; i < n; i++) {
             total += MatrixMarketUpgradeable(deployedMarkets[i]).protocolReserves();
+        }
+    }
+
+    /// @notice Batch utilization and rates for multi-market overview dashboards.
+    function getAllMarketsUtilization() external view returns (
+        uint256[] memory utils,
+        uint256[] memory supplyRates,
+        uint256[] memory borrowRates
+    ) {
+        uint256 n = deployedMarkets.length;
+        utils = new uint256[](n);
+        supplyRates = new uint256[](n);
+        borrowRates = new uint256[](n);
+        for (uint256 i = 0; i < n; i++) {
+            MatrixMarketUpgradeable m = MatrixMarketUpgradeable(deployedMarkets[i]);
+            utils[i] = m.getUtilization();
+            (borrowRates[i], supplyRates[i]) = m.getRates();
         }
     }
 }
