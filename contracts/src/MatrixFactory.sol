@@ -140,6 +140,34 @@ contract MatrixFactory {
         rf = m.reserveFactor();
     }
 
+    /// @notice Richer view for risk dashboards and frontend discovery.
+    function getFullMarketInfo(address market) external view returns (
+        address loan,
+        address coll,
+        uint256 baseLltv,
+        uint256 effectiveLltv,
+        bool eMode,
+        uint256 rf,
+        uint256 supplyCap,
+        uint256 borrowCap,
+        uint256 debtCeiling,
+        uint256 reserves,
+        bool paused
+    ) {
+        MatrixMarketUpgradeable m = MatrixMarketUpgradeable(market);
+        loan = address(m.loanToken());
+        coll = address(m.collateralToken());
+        baseLltv = m.baseLLTV();
+        effectiveLltv = m.getEffectiveLLTV();
+        eMode = m.eModeEnabled();
+        rf = m.reserveFactor();
+        supplyCap = m.supplyCap();
+        borrowCap = m.borrowCap();
+        debtCeiling = m.debtCeiling();
+        reserves = m.protocolReserves();
+        paused = m.paused();
+    }
+
     /// @notice Convenience for frontend discovery: returns token symbols for a market.
     function getMarketSymbols(address market) external view returns (string memory loanSymbol, string memory collSymbol) {
         return MatrixMarketUpgradeable(market).getSymbols();
