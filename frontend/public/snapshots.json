@@ -1,1 +1,62 @@
-$(cat /tmp/matrix-updates/snapshots.json)
+[
+  {
+    "timestamp": 1798463938,
+    "util": "0.5000",
+    "supplyAPYCont": "4.50%",
+    "borrowAPYCont": "7.00%"
+  },
+  {
+    "timestamp": 1798467538,
+    "util": "0.5332",
+    "supplyAPYCont": "4.63%",
+    "borrowAPYCont": "7.20%"
+  },
+  {
+    "timestamp": 1798471138,
+    "util": "0.5654",
+    "supplyAPYCont": "4.76%",
+    "borrowAPYCont": "7.39%"
+  },
+  {
+    "timestamp": 1798474738,
+    "util": "0.5959",
+    "supplyAPYCont": "4.88%",
+    "borrowAPYCont": "7.58%"
+  },
+  {
+    "timestamp": 1798478338,
+    "util": "0.6241",
+    "supplyAPYCont": "5.00%",
+    "borrowAPYCont": "7.74%"
+  },
+  {
+    "timestamp": 1798481938,
+    "util": "0.6494",
+    "supplyAPYCont": "5.10%",
+    "borrowAPYCont": "7.90%"
+  },
+  {
+    "timestamp": 1798485538,
+    "util": "0.6713",
+    "supplyAPYCont": "5.19%",
+    "borrowAPYCont": "8.03%"
+  },
+  {
+    "timestamp": 1798489138,
+    "util": "0.6894",
+    "supplyAPYCont": "5.26%",
+    "borrowAPYCont": "8.14%"
+  },
+  {
+    "timestamp": 1798492738,
+    "util": "0.7033",
+    "supplyAPYCont": "5.31%",
+    "borrowAPYCont": "8.22%"
+  },
+  {
+    "timestamp": 1798496338,
+    "util": "0.7128",
+    "supplyAPYCont": "5.35%",
+    "borrowAPYCont": "8.28%"
+  }
+]
