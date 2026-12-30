@@ -1,1 +1,43 @@
-$(cat /tmp/MAINNET-READINESS-STUB.md)
+# Mainnet Readiness Stub
+
+Placeholder checklist and sequence for Ethereum, BNB, and Base mainnet deployments once Sepolia testing is complete.
+
+## Address Book (update after deploy)
+
+| Chain     | Loan Token (USDC) | Collateral | Chainlink Feed | Market | Factory | Timelock |
+|-----------|-------------------|------------|----------------|--------|---------|----------|
+| Ethereum  | 0xA0b86991...     | WETH/RWA   | ETH/USD        | TBD    | TBD     | TBD      |
+| BNB       | 0x8AC76a51...     | ETH/RWA    | ETH/USD        | TBD    | TBD     | TBD      |
+| Base      | 0x833589fC...     | WETH/RWA   | ETH/USD        | TBD    | TBD     | TBD      |
+
+Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic multi-market discovery.
+
+## Deploy Sequence (per chain)
+
+1. Deploy InterestRateModel, Oracle adapter (Chainlink or Dual), MatrixMarketUpgradeable implementation.
+2. Deploy MatrixFactory(impl, owner).
+3. Deploy MatrixTimelock(delay, owner) — recommend 2 days for mainnet.
+4. Deploy first market via factory.deployMarketFull(...) with conservative RF, caps, optional e-mode for correlated pairs.
+5. Transfer market ownership to Timelock.
+6. Deploy additional RWA markets.
+7. Verify all contracts, update address book, redeploy frontend.
+8. Seed initial liquidity, set risk parameters via Timelock queue.
+
+## Pre-Mainnet Checks
+
+- [ ] Full test suite green (including aggregate reserves, e-mode, flash, liquidation accuracy, invariants)
+- [ ] Professional audit completed (current coverage is audit-oriented but not a substitute)
+- [ ] Oracle freshness and heartbeat validated
+- [ ] Utilization cap, debt ceiling, close factor, and RF routing verified on fork
+- [ ] Timelock delay and execution tested
+- [ ] Frontend address book and factory discovery confirmed
+- [ ] Indexer snapshots endpoint or static file for historical charts
+
+## Remaining for Parity
+
+- Live historical chart serving
+- Additional RWA collateral markets
+- Full governance (beyond Timelock stubs)
+- Insurance / bad debt socialization (optional)
+
+Last updated: 2026-12-30 (restored after corruption; expanded with sequence and checks for post-Sepolia path)
