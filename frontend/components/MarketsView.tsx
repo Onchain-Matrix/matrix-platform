@@ -17,17 +17,51 @@ export default function MarketsView() {
     query: { enabled: !!factory && factory !== "0x0000000000000000000000000000000000000000" },
   });
 
+  const { data: aggregateReserves } = useReadContract({
+    address: factory,
+    abi: MATRIX_FACTORY_ABI,
+    functionName: "getAggregateReserves",
+    query: { enabled: !!factory && factory !== "0x0000000000000000000000000000000000000000" },
+  });
+
+  const { data: aggregateLiq } = useReadContract({
+    address: factory,
+    abi: MATRIX_FACTORY_ABI,
+    functionName: "getAggregateAvailableLiquidity",
+    query: { enabled: !!factory && factory !== "0x0000000000000000000000000000000000000000" },
+  });
+
   const marketList = (markets as `0x${string}`[]) || [];
+
+  const fmt = (v?: bigint) => (v ? (Number(v) / 1e18).toFixed(2) : "—");
 
   return (
     <div style={{ padding: 24, maxWidth: 900, margin: "0 auto" }}>
-      <h2 style={{ marginBottom: 8 }}>Multi-Market Overview</h2>
+      <h2 style={{ marginBottom: 8 }}>Multi-Market Risk Dashboard</h2>
       <p style={{ color: "#888", fontSize: 14, marginBottom: 16 }}>
-        Isolated markets deployed via MatrixFactory. Risk indicators update live from on-chain state.
+        Isolated markets via MatrixFactory. Aggregate protocol risk indicators for Sepolia e2e and mainnet readiness.
       </p>
+
+      {factory && factory !== "0x0000000000000000000000000000000000000000" && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginBottom: 24, padding: 16, background: "#111", borderRadius: 12 }}>
+          <div>
+            <div style={{ color: "#888", fontSize: 12 }}>Markets</div>
+            <div style={{ fontSize: 20, fontWeight: 600 }}>{marketList.length}</div>
+          </div>
+          <div>
+            <div style={{ color: "#888", fontSize: 12 }}>Aggregate Reserves</div>
+            <div style={{ fontSize: 20, fontWeight: 600 }}>{fmt(aggregateReserves as bigint)}</div>
+          </div>
+          <div>
+            <div style={{ color: "#888", fontSize: 12 }}>Aggregate Liquidity</div>
+            <div style={{ fontSize: 20, fontWeight: 600 }}>{fmt(aggregateLiq as bigint)}</div>
+          </div>
+        </div>
+      )}
+
       {marketList.length === 0 ? (
         <div style={{ padding: 32, border: "1px dashed #333", borderRadius: 12, textAlign: "center", color: "#666" }}>
-          No markets discovered. Deploy via factory or update address book.
+          No markets discovered. Deploy via factory (DeploySepoliaTest.s.sol) or update address book.
         </div>
       ) : (
         <div style={{ display: "grid", gap: 12 }}>
@@ -59,26 +93,52 @@ function MarketCard({ market }: { market: `0x${string}` }) {
     abi: MATRIX_MARKET_ABI,
     functionName: "getRiskIndicators",
   });
+  const { data: util } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "getUtilization",
+  });
+  const { data: reserves } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "protocolReserves",
+  });
+  const { data: available } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "availableLiquidity",
+  });
+  const { data: eMode } = useReadContract({
+    address: market,
+    abi: MATRIX_MARKET_ABI,
+    functionName: "eModeEnabled",
+  });
 
-  const d = details as [bigint, bigint, bigint, bigint, bigint] | undefined;
+  const d = details as any;
   const s = symbols as [string, string] | undefined;
-  const r = risk as [bigint, bigint, bigint, bigint] | undefined;
+  const r = risk as any;
 
   const fmt = (v?: bigint) => (v ? (Number(v) / 1e18).toFixed(2) : "—");
+  const utilPct = util ? (Number(util) / 1e16).toFixed(1) + "%" : "—";
+  const highUtil = util && Number(util) > 0.8e18;
 
   return (
     <div style={{ border: "1px solid #222", borderRadius: 12, padding: 16, background: "#0a0a0a" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <strong>{s ? `${s[0]} / ${s[1]}` : market.slice(0, 10) + "..."}</strong>
-        <span style={{ fontSize: 12, color: "#888" }}>{market.slice(0, 6)}...{market.slice(-4)}</span>
+        <span style={{ fontSize: 12, color: eMode ? "#4ade80" : "#888" }}>
+          {eMode ? "E-Mode" : "Standard"} · {market.slice(0, 6)}...{market.slice(-4)}
+        </span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginTop: 12, fontSize: 13 }}>
         <div><div style={{ color: "#888" }}>Supply</div><div>{fmt(d?.[0])}</div></div>
         <div><div style={{ color: "#888" }}>Borrow</div><div>{fmt(d?.[1])}</div></div>
-        <div><div style={{ color: "#888" }}>Util</div><div>{d ? (Number(d[2]) / 1e16).toFixed(1) + "%" : "—"}</div></div>
-        <div><div style={{ color: "#888" }}>LLTV</div><div>{d ? (Number(d[3]) / 1e16).toFixed(0) + "%" : "—"}</div></div>
-        <div><div style={{ color: "#888" }}>Reserves</div><div>{fmt(r?.[2])}</div></div>
-        <div><div style={{ color: "#888" }}>Available</div><div>{fmt(r?.[3])}</div></div>
+        <div><div style={{ color: highUtil ? "#fbbf24" : "#888" }}>Util</div><div style={{ color: highUtil ? "#fbbf24" : "inherit" }}>{utilPct}</div></div>
+        <div><div style={{ color: "#888" }}>LLTV</div><div>{d ? (Number(d[3] || d?.[5] || 0n) / 1e16).toFixed(0) + "%" : "—"}</div></div>
+        <div><div style={{ color: "#888" }}>Reserves</div><div>{fmt(reserves as bigint)}</div></div>
+        <div><div style={{ color: "#888" }}>Available</div><div>{fmt(available as bigint)}</div></div>
+        <div><div style={{ color: "#888" }}>RF</div><div>{d ? (Number(d[7] || 0n) / 1e16).toFixed(1) + "%" : "—"}</div></div>
+        <div><div style={{ color: "#888" }}>Debt Ceiling</div><div>{d ? fmt(d?.[8] || 0n) : "—"}</div></div>
       </div>
     </div>
   );
