@@ -3,14 +3,20 @@
  * All contracts deployed from the same owner: 0x06174575CAa02D508Ce45b194bD868C3b434BeFA
  *
  * Live testnet deployments:
- * - Sepolia: upgradeable market + vault (UUPS proxies)
+ * - Sepolia: upgradeable market + vault (UUPS proxies) — use DeploySepoliaTest.s.sol for full e2e (factory + e-mode market + flash + timelock)
  * - BNB Testnet: market + vault set (older non-upgradeable)
  *
- * Mainnet (Ethereum, BNB, Base) still need deployment via GitHub Actions workflow.
+ * Mainnet readiness (Ethereum / Base / BNB):
+ * - Placeholders below use real USDC / WETH / Chainlink feeds.
+ * - After GitHub Actions or manual deploy of MatrixFactory + markets, update market/factory/timelock fields.
+ * - Run VerifyDeployment.s.sol post-deploy to confirm ownership, LLTV, RF, caps, indexes.
+ * - Transfer ownership to MatrixTimelock (or multi-sig) after verification.
+ * - For RWA: deploy isolated markets via factory.deployMarketFull with lower LLTV (e.g. 62% for equities).
+ *
  * Factory addresses are placeholders until deployed for multi-market discovery.
  * After deploying MatrixFactory (or via DeploySepoliaTest.s.sol), update the factory field
- * so MarketsView can dynamically list getDeployedMarkets() with symbols.
- * Timelock: deploy via DeployTimelock.s.sol and set the field for queue helper UI.
+ * so MarketsView can dynamically list getDeployedMarkets() + aggregate reserves/liquidity.
+ * Timelock: deploy via DeployTimelock.s.sol (or included in Sepolia script) and set the field for queue helper UI.
  */
 
 export const DEPLOYER = "0x06174575CAa02D508Ce45b194bD868C3b434BeFA" as const;
@@ -32,7 +38,7 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
     chainId: 1,
     name: "Ethereum",
     loanToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", // USDC
-    collateralToken: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", // WETH (placeholder)
+    collateralToken: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", // WETH (or RWA like NVDAon)
     chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", // ETH/USD
     market: "0x0000000000000000000000000000000000000000",
     vault: "0x0000000000000000000000000000000000000000",
@@ -42,13 +48,13 @@ export const ADDRESS_BOOK: Record<number, ChainAddresses> = {
   11155111: {
     chainId: 11155111,
     name: "Sepolia",
-    loanToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    loanToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", // replace with mock from DeploySepoliaTest if using mocks
     collateralToken: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
     chainlinkFeed: "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419",
     market: "0xc0A714129B32A6E68b8B664eCD6b4C79CFfd4804", // Market Proxy (upgradeable)
     vault: "0x9873a23F57f7bAdA8Db239e51Ae29d1Fe0c33515",  // Vault Proxy (upgradeable)
-    factory: "0x0000000000000000000000000000000000000000", // Deploy MatrixFactory (or one-shot) and update for dynamic market list + symbols in MarketsView
-    timelock: "0x0000000000000000000000000000000000000000", // Deploy via DeployTimelock.s.sol then update for queue helper UI
+    factory: "0x0000000000000000000000000000000000000000", // Update after DeploySepoliaTest.s.sol for dynamic MarketsView + aggregate risk
+    timelock: "0x0000000000000000000000000000000000000000", // Update after DeploySepoliaTest.s.sol for queue helpers
   },
   56: {
     chainId: 56,
