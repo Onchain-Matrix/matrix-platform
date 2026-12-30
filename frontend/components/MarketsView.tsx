@@ -48,7 +48,7 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
     }
   }, [deployed, primaryMarket]);
 
-  // Symbols placeholder (real fetch would use getSymbols)
+  // Symbols placeholder (real fetch would use getSymbols per market)
   useEffect(() => {
     const syms: Record<string, string> = {};
     factoryMarkets.forEach((m) => {
@@ -201,10 +201,26 @@ export default function MarketsView({ isConnected }: MarketsViewProps) {
         </div>
       )}
 
-      {overview && (
+      {overview && Array.isArray(overview[0]) && overview[0].length > 0 && (
         <div style={{ marginBottom: 16 }}>
-          <h3>Multi-Market Overview (Factory batch)</h3>
-          <div style={{ fontSize: 13, color: "#aaa" }}>getAllMarketsFullInfo loaded for dashboard cards (e-mode, RF, reserves, paused).</div>
+          <h3>Multi-Market Overview</h3>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
+            {overview[0].map((m: string, i: number) => {
+              const eModeOn = overview[5]?.[i];
+              const rfVal = overview[6]?.[i] ? Number(overview[6][i]) / 1e18 * 100 : 0;
+              const reservesVal = overview[10]?.[i] ? formatUnits(overview[10][i] as bigint, 6) : "0";
+              const pausedM = overview[11]?.[i];
+              const effLltv = overview[4]?.[i] ? (Number(overview[4][i]) / 1e18 * 100).toFixed(0) + "%" : "—";
+              return (
+                <div key={m} style={{ background: pausedM ? "#3f1f1f" : "#1a1a1a", padding: 12, borderRadius: 8, border: selectedMarket === m ? "1px solid #4ade80" : "1px solid #333", cursor: "pointer" }} onClick={() => setSelectedMarket(m)}>
+                  <div style={{ fontWeight: 600, marginBottom: 4 }}>{m.slice(0, 8)}... {eModeOn ? "(e-mode)" : ""}</div>
+                  <div style={{ fontSize: 12, color: "#aaa" }}>LLTV: {effLltv} · RF: {rfVal.toFixed(1)}%</div>
+                  <div style={{ fontSize: 12 }}>Reserves: {reservesVal} {pausedM ? "· PAUSED" : ""}</div>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>Click a card to select. Data from getAllMarketsFullInfo. Symbols via getSymbols when wired.</div>
         </div>
       )}
 
