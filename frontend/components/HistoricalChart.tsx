@@ -13,7 +13,7 @@ interface Snapshot {
 
 export default function HistoricalChart({ snapshots: propSnapshots }: { snapshots?: Snapshot[] }) {
   const [fetched, setFetched] = useState<Snapshot[] | null>(null);
-  const [range, setRange] = useState<"24h" | "7d" | "all">("all");
+  const [range, setRange] = useState<"24h" | "7d" | "30d" | "all">("all");
   const [showPoints, setShowPoints] = useState(false);
 
   useEffect(() => {
@@ -30,7 +30,9 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
     let filtered = snapshots;
     if (range !== "all" && snapshots.length > 0) {
       const now = Math.floor(Date.now() / 1000);
-      const cutoff = range === "24h" ? now - 86400 : now - 7 * 86400;
+      let cutoff = now - 86400;
+      if (range === "7d") cutoff = now - 7 * 86400;
+      if (range === "30d") cutoff = now - 30 * 86400;
       filtered = snapshots.filter(s => s.timestamp >= cutoff);
     }
     if (!filtered || filtered.length < 2) {
@@ -42,7 +44,7 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
         borrow: 4.6 + Math.sin(i / 2.5) * 1.8,
       }));
     }
-    return filtered.slice(-48).map((s) => ({
+    return filtered.slice(-64).map((s) => ({
       t: s.timestamp,
       util: parseFloat(s.util) * 100,
       supply: parseFloat((s.supplyAPYCont || s.supplyAPYSimple || "0").replace("%", "")),
@@ -72,7 +74,7 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
   const isLive = snapshots.length > 0 && !propSnapshots;
   const status = isLive ? `live (${snapshots.length} points from /snapshots.json)` : "demo (replace via indexer)";
 
-  const firstT = new Date(data[0].t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const firstT = new Date(data[0].t * 1000).toLocaleDateString([], { month: "short", day: "numeric" });
   const lastT = new Date(data[data.length - 1].t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   return (
@@ -85,6 +87,7 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
           <button onClick={() => setShowPoints(!showPoints)} style={{ background: showPoints ? "#333" : "#222", color: "#fff", border: "1px solid #444", marginRight: 8 }}>Points</button>
           <button onClick={() => setRange("24h")} style={{ background: range === "24h" ? "#333" : "#222", color: "#fff", border: "1px solid #444", marginRight: 4 }}>24h</button>
           <button onClick={() => setRange("7d")} style={{ background: range === "7d" ? "#333" : "#222", color: "#fff", border: "1px solid #444", marginRight: 4 }}>7d</button>
+          <button onClick={() => setRange("30d")} style={{ background: range === "30d" ? "#333" : "#222", color: "#fff", border: "1px solid #444", marginRight: 4 }}>30d</button>
           <button onClick={() => setRange("all")} style={{ background: range === "all" ? "#333" : "#222", color: "#fff", border: "1px solid #444" }}>All</button>
         </div>
       </div>
@@ -108,7 +111,7 @@ export default function HistoricalChart({ snapshots: propSnapshots }: { snapshot
         <text x={pad} y={height - 8} fill="#666" fontSize="9">{isLive ? "Updated by backend/indexer.ts — ready for production serving" : "Run indexer to populate live data"}</text>
       </svg>
       <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>
-        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (sample data included for testing) and are ready for live indexer output. 95% utilization cap shown for risk context. Range selector + time labels on first/last point. Toggle Points to see data density.
+        Continuous APY ≈ e^(rate × year) - 1. Simple APY = rate × 365 days. Charts auto-load from /snapshots.json (sample data included for testing) and are ready for live indexer output. 95% utilization cap shown for risk context. Range selector (incl. 30d) + time labels. Toggle Points to see data density. Ideal for Sepolia e2e chart validation.
       </div>
     </div>
   );
