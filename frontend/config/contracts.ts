@@ -149,11 +149,14 @@ export const MATRIX_FACTORY_ABI = [
     { name: "collSymbols", type: "string[]" }
   ] },
   { name: "getAggregateReserves", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { name: "getAggregateAvailableLiquidity", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { name: "getAllMarketsAvailableLiquidity", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256[]" }] },
   { name: "getAllMarketsUtilization", type: "function", stateMutability: "view", inputs: [], outputs: [
     { name: "utils", type: "uint256[]" },
     { name: "supplyRates", type: "uint256[]" },
     { name: "borrowRates", type: "uint256[]" }
   ] },
+  { name: "pauseAll", type: "function", stateMutability: "nonpayable", inputs: [{ name: "_paused", type: "bool" }], outputs: [] },
   { name: "deployMarket", type: "function", stateMutability: "nonpayable", inputs: [
     { name: "loanToken", type: "address" },
     { name: "collateralToken", type: "address" },
