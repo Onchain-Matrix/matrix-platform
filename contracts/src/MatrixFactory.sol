@@ -15,6 +15,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  * Aggregate reserves view for protocol-wide risk monitoring.
  * Batch symbols view for efficient multi-market discovery and UI labeling.
  * Batch utilization and rates for richer multi-market overview.
+ * Aggregate available liquidity and emergency pauseAll for operational readiness.
  */
 contract MatrixFactory {
     address public immutable implementation;
@@ -25,6 +26,7 @@ contract MatrixFactory {
 
     event MarketDeployed(address indexed market, address loanToken, address collateralToken, uint256 lltv);
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event MarketsPaused(bool paused);
 
     constructor(address _implementation, address _owner) {
         implementation = _implementation;
@@ -119,6 +121,15 @@ contract MatrixFactory {
         if (eModeLLTV > 0) {
             MatrixMarketUpgradeable(market).setEMode(eModeLLTV);
         }
+    }
+
+    /// @notice Emergency pause/unpause all markets. Owner only.
+    function pauseAll(bool _paused) external onlyOwner {
+        uint256 n = deployedMarkets.length;
+        for (uint256 i = 0; i < n; i++) {
+            MatrixMarketUpgradeable(deployedMarkets[i]).setPaused(_paused);
+        }
+        emit MarketsPaused(_paused);
     }
 
     function getDeployedMarkets() external view returns (address[] memory) {
@@ -243,6 +254,14 @@ contract MatrixFactory {
         uint256 n = deployedMarkets.length;
         for (uint256 i = 0; i < n; i++) {
             total += MatrixMarketUpgradeable(deployedMarkets[i]).protocolReserves();
+        }
+    }
+
+    /// @notice Sum of available liquidity across all markets.
+    function getAggregateAvailableLiquidity() external view returns (uint256 total) {
+        uint256 n = deployedMarkets.length;
+        for (uint256 i = 0; i < n; i++) {
+            total += MatrixMarketUpgradeable(deployedMarkets[i]).availableLiquidity();
         }
     }
 
