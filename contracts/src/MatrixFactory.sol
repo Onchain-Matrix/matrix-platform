@@ -13,6 +13,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  * Includes deployMarketFull for one-shot configuration of RF, caps, debt ceiling, and e-mode.
  * Batch views for efficient frontend risk dashboards.
  * Aggregate reserves view for protocol-wide risk monitoring.
+ * Batch symbols view for efficient multi-market discovery and UI labeling.
  */
 contract MatrixFactory {
     address public immutable implementation;
@@ -221,6 +222,19 @@ contract MatrixFactory {
     /// @notice Convenience for frontend discovery: returns token symbols for a market.
     function getMarketSymbols(address market) external view returns (string memory loanSymbol, string memory collSymbol) {
         return MatrixMarketUpgradeable(market).getSymbols();
+    }
+
+    /// @notice Batch symbols for all deployed markets — efficient for selector and overview cards.
+    function getAllMarketSymbols() external view returns (
+        string[] memory loanSymbols,
+        string[] memory collSymbols
+    ) {
+        uint256 n = deployedMarkets.length;
+        loanSymbols = new string[](n);
+        collSymbols = new string[](n);
+        for (uint256 i = 0; i < n; i++) {
+            (loanSymbols[i], collSymbols[i]) = MatrixMarketUpgradeable(deployedMarkets[i]).getSymbols();
+        }
     }
 
     /// @notice Sum of protocolReserves across all deployed markets for aggregate risk monitoring.
