@@ -10,14 +10,14 @@ Placeholder checklist and sequence for Ethereum, BNB, and Base mainnet deploymen
 | BNB       | 0x8AC76a51...     | ETH/RWA    | ETH/USD        | TBD    | TBD     | TBD      |
 | Base      | 0x833589fC...     | WETH/RWA   | ETH/USD        | TBD    | TBD     | TBD      |
 
-Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic multi-market discovery + aggregate reserves.
+Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic multi-market discovery + aggregate reserves + overview cards.
 
 ## Deploy Sequence (per chain)
 
 1. Deploy InterestRateModel, Oracle adapter (Chainlink or Dual), MatrixMarketUpgradeable implementation.
 2. Deploy MatrixFactory(impl, owner).
 3. Deploy MatrixTimelock(delay, owner) — recommend 2 days for mainnet.
-4. Deploy first market via factory.deployMarketFull(...) with conservative RF, caps, optional e-mode for correlated pairs.
+4. Deploy first market via factory.deployMarketFull(...) with conservative RF, caps, optional e-mode for correlated pairs, and debt ceiling for isolation.
 5. Transfer market ownership to Timelock.
 6. Deploy additional RWA markets.
 7. Verify all contracts, update address book, redeploy frontend.
@@ -25,13 +25,13 @@ Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic
 
 ## Pre-Mainnet Checks
 
-- [ ] Full test suite green (including aggregate reserves, e-mode, flash, liquidation accuracy, invariants, **view constraints / distance-to-liq**, rates consistency)
+- [ ] Full test suite green (including aggregate reserves, e-mode, flash, liquidation accuracy, invariants, **view constraints / distance-to-liq**, rates consistency, **isolation / debt ceiling multi-constraint**)
 - [ ] Professional audit completed (current coverage is audit-oriented but not a substitute)
 - [ ] Oracle freshness and heartbeat validated
 - [ ] Utilization cap, debt ceiling, close factor, and RF routing verified on fork
 - [ ] Timelock delay and execution tested
-- [ ] Frontend address book and factory discovery confirmed; risk dashboard shows available-to-borrow + distance-to-liq + aggregate reserves
-- [ ] Indexer snapshots endpoint or static file for historical charts (sample data expanded)
+- [ ] Frontend address book and factory discovery confirmed; risk dashboard shows available-to-borrow + distance-to-liq + aggregate reserves + multi-market overview cards
+- [ ] Indexer snapshots endpoint or static file for historical charts (sample data expanded with recent points)
 
 ## Remaining for Parity
 
@@ -42,4 +42,4 @@ Update `frontend/config/addresses.ts` after each deploy. Factory enables dynamic
 
 See docs/DEPLOY-CHECKS.md for detailed verification steps.
 
-Last updated: 2026-12-30 (added view audit coverage and dashboard polish references)
+Last updated: 2026-12-30 (added isolation audit tests and multi-market overview card references)
