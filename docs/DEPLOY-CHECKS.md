@@ -5,7 +5,7 @@ Use this checklist before any mainnet deploy of MatrixMarketUpgradeable, MatrixF
 ## Pre-Deploy
 
 - [ ] Run full Foundry test suite: `forge test --match-contract MatrixMarket -vv`
-- [ ] Confirm coverage of audit tests (MatrixMarketAudit*.t.sol, Fuzz*, Invariants, LiquidationEdge, Available, CoreParity, UUPS, Factory, Timelock)
+- [ ] Confirm coverage of audit tests (MatrixMarketAudit*.t.sol including Views, Aggregate, EModeRF, Edges, MoreEdges, InvariantsMore, LiquidationMore, Flash*, Fuzz*, Invariants, LiquidationEdge, Available, CoreParity, UUPS, Factory, Timelock)
 - [ ] Verify InterestRateModel parameters are conservative for the target market
 - [ ] Confirm oracle is dual or Chainlink with heartbeat checks (DualOracle / ChainlinkOracle)
 - [ ] Tokens are verified, non-rebasing, and have sufficient decimals handling
@@ -21,12 +21,13 @@ Use this checklist before any mainnet deploy of MatrixMarketUpgradeable, MatrixF
 
 - [ ] Call `getMarketDetails()` and confirm loan/coll symbols, LLTV, RF, e-mode status
 - [ ] Call `getMarketSnapshot()` and confirm initial zero state
+- [ ] Call `getAllMarketsFullInfo` / `getAggregateReserves` for multi-market consistency
 - [ ] Test supply / supplyCollateral / borrow / repay on a small amount with the owner
 - [ ] Confirm flash loan with FlashLoanReceiver works and premium accrues to protocolReserves
 - [ ] Set and verify caps, debt ceiling, pause, liquidation incentive via owner or Timelock
 - [ ] Update `frontend/config/addresses.ts` and `docs/ADDRESS_BOOK.md`
 - [ ] Verify contracts on Etherscan / Basescan / BscScan
-- [ ] Redeploy frontend so MarketsView reflects new addresses and dynamic factory discovery
+- [ ] Redeploy frontend so MarketsView reflects new addresses, dynamic factory discovery, available-to-borrow, distance-to-liq, and aggregate reserves
 
 ## Risk Parameters (recommended starting points for RWA)
 
@@ -50,6 +51,6 @@ Use this checklist before any mainnet deploy of MatrixMarketUpgradeable, MatrixF
 
 - Indexer (`backend/indexer.ts`) collecting snapshots for historical charts
 - Alert on HF < 1.05, util > 90%, large liquidations
-- Track protocolReserves and available liquidity
+- Track protocolReserves (per market + aggregate) and available liquidity
 
-See also `docs/MAINNET-READINESS.md` and `docs/AUDIT-NOTES.md`.
+See also `docs/MAINNET-READINESS-STUB.md` and `docs/AUDIT-NOTES.md`.
