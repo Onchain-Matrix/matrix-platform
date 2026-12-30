@@ -12,6 +12,8 @@
  * Set MARKETS env var as comma-separated addresses, or uses default Sepolia market.
  * Set CHAIN_ID or RPC_URL for other chains (default Sepolia).
  * Set FRONTEND_SNAPSHOTS=1 to also overwrite frontend/public/snapshots.json.
+ *
+ * Extended with IsolationModeSet, EModeCategorySet, UserEModeSet for category e-mode and isolation tracking.
  */
 
 import { createPublicClient, http, parseAbiItem, formatUnits } from "viem";
@@ -60,6 +62,9 @@ const events = [
   parseAbiItem("event ReservesWithdrawn(address indexed to, uint256 amount)"),
   parseAbiItem("event EModeSet(uint256 lltv)"),
   parseAbiItem("event ReserveFactorSet(uint256 rf)"),
+  parseAbiItem("event IsolationModeSet(bool enabled)"),
+  parseAbiItem("event EModeCategorySet(uint8 indexed id, uint256 lltv, string label)"),
+  parseAbiItem("event UserEModeSet(address indexed user, uint8 categoryId)"),
 ];
 
 const snapshotAbi = parseAbiItem("function getMarketSnapshot() view returns (uint256 supplyAssets, uint256 borrowAssets, uint256 util, uint256 availLiq, uint256 borrowRate, uint256 supplyRate, uint256 price, uint256 supplyCap_, uint256 borrowCap_)");
